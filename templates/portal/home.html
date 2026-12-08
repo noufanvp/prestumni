@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} | Alumni Portal{% endblock %}
+{% block page_title %}{{ section.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .home-top-grid {
+        display: grid;
+        grid-template-columns: 3fr 1fr;
+        gap: 20px;
+        margin-bottom: 22px;
+        align-items: stretch;
+    }
+
+    .home-welcome-card {
+        background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+        color: #ffffff;
+        border-radius: var(--radius-md);
+        padding: 28px 30px;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    .home-welcome-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background-color: rgba(255, 255, 255, 0.16);
+        color: #e0e7ff;
+        font-size: 0.78rem;
+        font-weight: 600;
+        align-self: flex-start;
+    }
+
+    .home-welcome-title {
+        margin: 8px 0 6px;
+        font-size: 1.65rem;
+        font-weight: 700;
+        line-height: 1.25;
+        color: #ffffff;
+    }
+
+    .home-welcome-sub {
+        margin: 0;
+        font-size: 0.94rem;
+        line-height: 1.55;
+        color: #e0e7ff;
+        max-width: 620px;
+    }
+
+    .home-quick-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 4px;
+    }
+
+    .home-quick-btn {
+        display: inline-flex;
+        align-items: center;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: var(--radius-sm);
+        background-color: #ffffff;
+        color: var(--accent);
+        font-size: 0.84rem;
+        font-weight: 600;
+        transition: opacity var(--transition);
+    }
+
+    .home-quick-btn:hover {
+        opacity: 0.92;
+    }
+
+    .home-quick-btn.is-ghost {
+        background-color: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+    }
+
+    .home-side-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 20px;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .home-side-title {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .home-stat-list {
+        display: grid;
+        gap: 10px;
+    }
+
+    .home-stat-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 10px;
+        border-radius: var(--radius-sm);
+        background-color: #f8fafc;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+
+    .home-stat-row strong {
+        color: var(--accent);
+        font-size: 0.95rem;
+    }
+
+    .home-view-all-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.84rem;
+        font-weight: 600;
+        transition: background-color var(--transition);
+    }
+
+    .home-view-all-btn:hover {
+        background-color: var(--accent-hover);
+    }
+
+    .home-bottom-grid {
+        display: grid;
+        grid-template-columns: 3fr 1fr;
+        gap: 20px;
+        align-items: stretch;
+    }
+
+    .home-news-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 24px 26px;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+    }
+
+    .home-event-card {
+        grid-column: 2;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .home-event-photo {
+        width: 100%;
+        height: 130px;
+        object-fit: cover;
+        display: block;
+        background-color: #f1f5f9;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .home-event-body {
+        padding: 16px 20px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+        flex: 1;
+    }
+
+    .home-event-title {
+        margin: 0;
+        font-size: 0.96rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .home-event-desc {
+        margin: 0;
+        font-size: 0.84rem;
+        line-height: 1.5;
+        color: var(--text-secondary);
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .home-news-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .home-news-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.76rem;
+        font-weight: 600;
+    }
+
+    .home-news-title {
+        margin: 8px 0 6px;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .home-news-desc {
+        margin: 0;
+        font-size: 0.94rem;
+        line-height: 1.6;
+        color: var(--text-secondary);
+    }
+
+    .home-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+    }
+
+    .home-feature-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 20px;
+        box-shadow: var(--shadow-sm);
+        transition: border-color var(--transition), transform var(--transition);
+    }
+
+    .home-feature-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+    }
+
+    .home-feature-card h3 {
+        margin: 0 0 8px;
+        font-size: 1.02rem;
+        color: var(--text-primary);
+    }
+
+    .home-feature-card p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.55;
+    }
+
+    @media (max-width: 900px) {
+        .home-top-grid,
+        .home-bottom-grid {
+            grid-template-columns: 1fr;
+        }
+        .home-event-card {
+            grid-column: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="home-top-grid">
+    <!-- Top-Left 75%: Welcome Back Banner -->
+    <section class="home-welcome-card">
+        <div>
+            <span class="home-welcome-eyebrow">
+                {% if user.is_authenticated %}{{ user_role_label }}{% else %}Guest View{% endif %}
+            </span>
+            <h2 class="home-welcome-title">
+                Welcome back, {% if user.is_authenticated %}{{ user.get_full_name|default:user.username }}{% else %}Guest{% endif %}
+            </h2>
+            <p class="home-welcome-sub">{{ section.description }}</p>
+        </div>
+    </section>
+
+    <!-- Top-Right 25%: Latest Job Vacancies -->
+    <aside class="home-side-card">
+        <h3 class="home-side-title">Latest Job Vacancies</h3>
+        <div class="home-stat-list">
+            {% for job in latest_jobs %}
+            <a href="{% url 'career_hub' %}" class="home-stat-row">
+                <span>{{ job.title }}</span>
+            </a>
+            {% empty %}
+            <div class="home-stat-row" style="color: var(--text-muted);">
+                <span>No job vacancies yet.</span>
+            </div>
+            {% endfor %}
+        </div>
+        <a href="{% url 'career_hub' %}" class="home-view-all-btn">View All</a>
+    </aside>
+</div>
+
+<div class="home-bottom-grid">
+    <!-- Bottom-Right 25%: Latest Event with Photo & Description -->
+    <aside class="home-event-card">
+        {% if latest_event and latest_event.poster %}
+        <img src="{{ latest_event.poster.url }}" alt="{{ latest_event.title }}" class="home-event-photo">
+        {% endif %}
+        <div class="home-event-body">
+            <div>
+                <div class="home-news-header" style="margin-bottom: 6px;">
+                    <span class="home-news-badge">Latest Event</span>
+                </div>
+                {% if latest_event %}
+                <h3 class="home-event-title">{{ latest_event.title }}</h3>
+                <p class="home-event-desc">{{ latest_event.description }}</p>
+                {% else %}
+                <h3 class="home-event-title">No events yet</h3>
+                <p class="home-event-desc">Upcoming school events and reunions will appear here.</p>
+                {% endif %}
+            </div>
+            <a href="{% url 'events' %}" class="home-view-all-btn">View All</a>
+        </div>
+    </aside>
+</div>
+{% endblock %}
+

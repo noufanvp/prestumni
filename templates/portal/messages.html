@@ -1,0 +1,828 @@
+{% extends "base.html" %}
+
+{% block title %}Messages &amp; Groups | Alumni Portal{% endblock %}
+{% block page_title %}Messages &amp; Groups{% endblock %}
+
+{% block page_actions %}
+{% if user.is_authenticated %}
+<a href="{% url 'create_chat_group' %}" class="action-btn">+ Create Group</a>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.88rem;
+        font-weight: 600;
+        transition: background-color var(--transition);
+    }
+
+    .action-btn:hover {
+        background-color: var(--accent-hover);
+    }
+
+    .wa-shell {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        height: calc(100vh - 160px);
+        min-height: 520px;
+        max-height: 760px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .wa-sidebar {
+        border-right: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        background-color: #ffffff;
+        min-height: 0;
+    }
+
+    .wa-sidebar-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 12px;
+        border-bottom: 1px solid var(--border-color);
+        background-color: #f8fafc;
+    }
+
+    .wa-tab-btn {
+        height: 36px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        background-color: #ffffff;
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: all var(--transition);
+    }
+
+    .wa-tab-btn.active {
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+    }
+
+    .wa-search-box {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border-color);
+        position: relative;
+    }
+
+    .wa-search-input {
+        width: 100%;
+        height: 36px;
+        padding: 0 12px 0 34px;
+        border: 1px solid var(--border-color);
+        border-radius: 999px;
+        background-color: #f1f5f9;
+        font-size: 0.86rem;
+        font-family: inherit;
+        outline: none;
+    }
+
+    .wa-search-input:focus {
+        background-color: #ffffff;
+        border-color: var(--accent);
+    }
+
+    .wa-search-icon {
+        position: absolute;
+        left: 23px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        pointer-events: none;
+    }
+
+    .wa-list {
+        flex: 1;
+        overflow-y: auto;
+        min-height: 0;
+    }
+
+    .wa-list-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-bottom: 1px solid #f1f5f9;
+        transition: background-color var(--transition);
+    }
+
+    .wa-list-item:hover {
+        background-color: #f8fafc;
+    }
+
+    .wa-list-item.active {
+        background-color: var(--accent-soft);
+    }
+
+    .wa-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.85rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        text-transform: uppercase;
+    }
+
+    .wa-avatar.is-group {
+        background-color: #0f766e;
+    }
+
+    .wa-item-info {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .wa-item-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+    }
+
+    .wa-item-name {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .wa-item-time {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        flex-shrink: 0;
+    }
+
+    .wa-item-preview {
+        margin-top: 3px;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Right Chat Area */
+    .wa-chat {
+        display: flex;
+        flex-direction: column;
+        background-color: #efeae2;
+        min-height: 0;
+    }
+
+    .wa-chat-header {
+        padding: 12px 18px;
+        background-color: #f8fafc;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .wa-chat-peer {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .wa-chat-title {
+        font-size: 0.96rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .wa-chat-sub {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+    }
+
+    .wa-recipient-pill {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .wa-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+    }
+
+    .wa-bubble {
+        max-width: 72%;
+        padding: 9px 13px 7px;
+        border-radius: 12px;
+        background-color: #ffffff;
+        color: var(--text-primary);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        align-self: flex-start;
+        font-size: 0.9rem;
+        line-height: 1.45;
+    }
+
+    .wa-bubble.is-outgoing {
+        align-self: flex-end;
+        background-color: #d9fdd3;
+    }
+
+    .wa-bubble-sender {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 3px;
+    }
+
+    .wa-bubble-text {
+        white-space: pre-line;
+        word-break: break-word;
+    }
+
+    .wa-shared-card {
+        margin-top: 6px;
+        padding: 8px 10px;
+        border-radius: var(--radius-sm);
+        background-color: rgba(15, 23, 42, 0.05);
+        border-left: 3px solid var(--accent);
+        font-size: 0.82rem;
+    }
+
+    .wa-shared-card a,
+    .wa-shared-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 30px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.78rem;
+        font-weight: 600;
+        margin-top: 6px;
+        transition: background-color var(--transition);
+    }
+
+    .wa-shared-card a:hover,
+    .wa-shared-btn:hover {
+        background-color: var(--accent-hover);
+    }
+
+    .wa-bubble-time {
+        margin-top: 4px;
+        font-size: 0.68rem;
+        color: var(--text-muted);
+        text-align: right;
+    }
+
+    .wa-empty-chat {
+        margin: auto;
+        text-align: center;
+        padding: 20px 24px;
+        border-radius: var(--radius-md);
+        background-color: rgba(255, 255, 255, 0.85);
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .wa-composer {
+        padding: 10px 14px;
+        background-color: #f8fafc;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .wa-composer-input {
+        flex: 1;
+        height: 40px;
+        padding: 0 14px;
+        border: 1px solid var(--border-color);
+        border-radius: 999px;
+        background-color: #ffffff;
+        font-size: 0.9rem;
+        font-family: inherit;
+        outline: none;
+    }
+
+    .wa-composer-input:focus {
+        border-color: var(--accent);
+    }
+
+    .wa-send-btn {
+        height: 40px;
+        padding: 0 18px;
+        border-radius: 999px;
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .wa-send-btn:hover {
+        background-color: var(--accent-hover);
+    }
+
+    .wa-manage-btn {
+        height: 34px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        background-color: #ffffff;
+        color: var(--text-primary);
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .wa-manage-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .wa-group-panel {
+        display: none;
+        padding: 14px 18px;
+        background-color: #ffffff;
+        border-bottom: 1px solid var(--border-color);
+        gap: 14px;
+        flex-direction: column;
+    }
+
+    .wa-group-panel.open {
+        display: flex;
+    }
+
+    .wa-members-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .wa-member-pill {
+        padding: 3px 10px;
+        border-radius: 999px;
+        background-color: #f1f5f9;
+        color: var(--text-secondary);
+        font-size: 0.76rem;
+        font-weight: 600;
+    }
+
+    .wa-panel-forms {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .wa-panel-box {
+        padding: 10px 12px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        background-color: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .wa-panel-box-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .wa-panel-row {
+        display: flex;
+        gap: 6px;
+    }
+
+    .wa-panel-select,
+    .wa-panel-input {
+        flex: 1;
+        min-width: 0;
+        height: 34px;
+        padding: 0 8px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        background-color: #ffffff;
+        font-size: 0.82rem;
+        font-family: inherit;
+    }
+
+    .wa-panel-submit {
+        height: 34px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .wa-invite-card {
+        margin-top: 8px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        background-color: #f8fafc;
+        border: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .wa-join-btn {
+        height: 32px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        align-self: flex-start;
+    }
+
+    .wa-joined-badge {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background-color: #ecfdf5;
+        color: #047857;
+        font-size: 0.75rem;
+        font-weight: 600;
+        align-self: flex-start;
+    }
+
+    @media (max-width: 768px) {
+        .wa-shell {
+            grid-template-columns: 1fr;
+            height: auto;
+            max-height: none;
+        }
+        .wa-sidebar {
+            max-height: 280px;
+            border-right: none;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .wa-chat {
+            min-height: 420px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wa-shell">
+    <!-- Left Sidebar: Users & Groups with Search -->
+    <aside class="wa-sidebar">
+        <div class="wa-sidebar-tabs">
+            <button type="button" class="wa-tab-btn {% if active_tab == 'messages' %}active{% endif %}" data-list-tab="messages">
+                Chats ({{ contacts_data|length }})
+            </button>
+            <button type="button" class="wa-tab-btn {% if active_tab == 'groups' %}active{% endif %}" data-list-tab="groups">
+                Groups ({{ groups_data|length }})
+            </button>
+        </div>
+
+        <div class="wa-search-box">
+            <svg class="wa-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" id="waSearchInput" class="wa-search-input" placeholder="{% if active_tab == 'groups' %}Search for groups...{% else %}Search for people...{% endif %}">
+        </div>
+
+        <div class="wa-list" id="waContactsList" {% if active_tab == 'groups' %}style="display: none;"{% endif %}>
+            {% for entry in contacts_data %}
+            <a href="{% url 'messages' %}?user={{ entry.user.id }}" class="wa-list-item {% if active_user and active_user.id == entry.user.id %}active{% endif %}" data-search="{{ entry.user.get_full_name|default:entry.user.username|lower }} {{ entry.user.profile.get_role_display|lower }} {{ entry.user.profile.batch|lower }}">
+                <div class="wa-avatar">{{ entry.user.get_full_name|default:entry.user.username|slice:":2" }}</div>
+                <div class="wa-item-info">
+                    <div class="wa-item-top">
+                        <span class="wa-item-name">{{ entry.user.get_full_name|default:entry.user.username }}</span>
+                        {% if entry.last_message %}
+                        <span class="wa-item-time">{{ entry.last_message.created_at|time:"g:i A" }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="wa-item-preview">
+                        {% if entry.last_message %}
+                            {{ entry.last_message.body|truncatechars:36 }}
+                        {% else %}
+                            {{ entry.user.profile.get_role_display }}{% if entry.user.profile.batch %} · Batch {{ entry.user.profile.batch }}{% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <div style="padding: 20px; text-align: center; font-size: 0.86rem; color: var(--text-muted);">No contacts found.</div>
+            {% endfor %}
+        </div>
+
+        <div class="wa-list" id="waGroupsList" {% if active_tab != 'groups' %}style="display: none;"{% endif %}>
+            {% for entry in groups_data %}
+            <a href="{% url 'messages' %}?group={{ entry.group.id }}" class="wa-list-item {% if active_group and active_group.id == entry.group.id %}active{% endif %}" data-search="{{ entry.group.name|lower }} {{ entry.group.description|lower }}">
+                <div class="wa-avatar is-group">{{ entry.group.name|slice:":2" }}</div>
+                <div class="wa-item-info">
+                    <div class="wa-item-top">
+                        <span class="wa-item-name">{{ entry.group.name }}</span>
+                        {% if entry.last_message %}
+                        <span class="wa-item-time">{{ entry.last_message.created_at|time:"g:i A" }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="wa-item-preview">
+                        {% if entry.last_message %}
+                            {{ entry.last_message.sender.first_name|default:entry.last_message.sender.username }}: {{ entry.last_message.body|truncatechars:28 }}
+                        {% else %}
+                            {{ entry.group.description|default:"Group chat" }}
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <div style="padding: 20px; text-align: center; font-size: 0.86rem; color: var(--text-muted);">No groups available.</div>
+            {% endfor %}
+        </div>
+    </aside>
+
+    <!-- Right Side: Active WhatsApp-style Chat -->
+    <section class="wa-chat">
+        <div class="wa-chat-header">
+            {% if active_group %}
+            <div class="wa-chat-peer">
+                <div class="wa-avatar is-group">{{ active_group.name|slice:":2" }}</div>
+                <div>
+                    <div class="wa-chat-title">{{ active_group.name }}</div>
+                    <div class="wa-chat-sub">
+                        {{ active_group_members|length }} member{{ active_group_members|length|pluralize }}
+                        {% if active_group.group_type == 'all_alumni' %}· Default for all Alumni
+                        {% elif active_group.group_type == 'batch' %}· Auto-added by Batch
+                        {% elif active_group.description %}· {{ active_group.description }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% if user.is_authenticated and active_group.group_type == 'custom' %}
+            <button type="button" class="wa-manage-btn" id="toggleGroupPanelBtn">+ Add Member / Invite</button>
+            {% endif %}
+            {% elif active_user %}
+            <div class="wa-chat-peer">
+                <div class="wa-avatar">{{ active_user.get_full_name|default:active_user.username|slice:":2" }}</div>
+                <div>
+                    <div class="wa-chat-title">{{ active_user.get_full_name|default:active_user.username }}</div>
+                    <div class="wa-chat-sub">
+                        {{ active_user.profile.get_role_display }}{% if active_user.profile.batch %} · Batch {{ active_user.profile.batch }}{% endif %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="wa-chat-peer">
+                <div>
+                    <div class="wa-chat-title">{{ chat_recipient|default:"Messages & Groups" }}</div>
+                    <div class="wa-chat-sub">Select a contact or group from the left</div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if chat_recipient %}
+            <span class="wa-recipient-pill">Starting conversation with: {{ chat_recipient }}</span>
+            {% endif %}
+        </div>
+
+        {% if active_group and active_group.group_type == 'custom' and user.is_authenticated %}
+        <div class="wa-group-panel" id="waGroupPanel">
+            <div>
+                <div class="wa-panel-box-title" style="margin-bottom: 6px;">Members ({{ active_group_members|length }})</div>
+                <div class="wa-members-pills">
+                    {% for m in active_group_members %}
+                    <span class="wa-member-pill">{{ m.get_full_name|default:m.username }}</span>
+                    {% empty %}
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">No members yet.</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% if non_member_users %}
+            <div class="wa-panel-forms">
+                <form method="post" action="{% url 'add_group_member' active_group.id %}" class="wa-panel-box">
+                    {% csrf_token %}
+                    <div class="wa-panel-box-title">Add Member Directly</div>
+                    <div class="wa-panel-row">
+                        <select name="user_id" class="wa-panel-select" required>
+                            {% for u in non_member_users %}
+                            <option value="{{ u.id }}">{{ u.get_full_name|default:u.username }} ({{ u.profile.get_role_display }})</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="wa-panel-submit">Add</button>
+                    </div>
+                </form>
+
+                <form method="post" action="{% url 'invite_to_group' active_group.id %}" class="wa-panel-box">
+                    {% csrf_token %}
+                    <div class="wa-panel-box-title">Share Group Invitation as Message</div>
+                    <div class="wa-panel-row">
+                        <select name="recipient_id" class="wa-panel-select" required>
+                            {% for u in non_member_users %}
+                            <option value="{{ u.id }}">{{ u.get_full_name|default:u.username }} ({{ u.profile.get_role_display }})</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="wa-panel-submit">Send Invite</button>
+                    </div>
+                    <input type="text" name="note" class="wa-panel-input" placeholder="Optional invitation note...">
+                </form>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="wa-messages" id="waMessagesThread">
+            {% for msg in thread_messages %}
+            <div class="wa-bubble {% if user.is_authenticated and msg.sender_id == user.id %}is-outgoing{% endif %}">
+                {% if active_group and msg.sender_id != user.id %}
+                <div class="wa-bubble-sender">{{ msg.sender.get_full_name|default:msg.sender.username }}</div>
+                {% endif %}
+                {% if msg.body %}
+                <div class="wa-bubble-text">{{ msg.body }}</div>
+                {% endif %}
+                {% if msg.shared_reel %}
+                <div class="wa-shared-card">
+                    <div><strong>{{ msg.shared_reel.get_post_type_display }}:</strong> {{ msg.shared_reel.caption|truncatechars:100 }}</div>
+                    <a href="{% url 'reels' %}?tab={{ msg.shared_reel.post_type }}#reel-{{ msg.shared_reel_id }}" class="wa-shared-btn">View in Reels</a>
+                </div>
+                {% endif %}
+                {% if msg.invited_group %}
+                <div class="wa-invite-card">
+                    <div><strong>Group Invitation:</strong> {{ msg.invited_group.name }}</div>
+                    {% if msg.invited_group.description %}
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">{{ msg.invited_group.description }}</div>
+                    {% endif %}
+                    {% if user.is_authenticated %}
+                        {% if msg.invited_group_id in user_group_ids %}
+                        <span class="wa-joined-badge">Joined</span>
+                        {% else %}
+                        <form method="post" action="{% url 'join_group' msg.invited_group_id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="wa-join-btn">Accept &amp; Join Group</button>
+                        </form>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                {% endif %}
+                <div class="wa-bubble-time">{{ msg.created_at|time:"g:i A" }}</div>
+            </div>
+            {% empty %}
+            <div class="wa-empty-chat">
+                No messages yet. Say hello to start the conversation!
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if user.is_authenticated and active_group or user.is_authenticated and active_user %}
+        <form method="post" action="{% url 'send_chat_message' %}" class="wa-composer" id="waComposerForm">
+            {% csrf_token %}
+            {% if active_group %}
+            <input type="hidden" name="group_id" value="{{ active_group.id }}">
+            {% elif active_user %}
+            <input type="hidden" name="recipient_id" value="{{ active_user.id }}">
+            {% endif %}
+            <input type="text" name="body" id="waComposerInput" class="wa-composer-input" placeholder="Type a message..." required maxlength="1500" autocomplete="off">
+            <button type="submit" class="wa-send-btn">Send</button>
+        </form>
+        {% elif not user.is_authenticated %}
+        <div class="wa-composer" style="justify-content: center;">
+            <a href="{% url 'login' %}?next={% url 'messages' %}" style="color: var(--accent); font-size: 0.88rem; font-weight: 600;">Sign in to send messages</a>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const searchInput = document.getElementById('waSearchInput');
+        const contactsList = document.getElementById('waContactsList');
+        const groupsList = document.getElementById('waGroupsList');
+        const thread = document.getElementById('waMessagesThread');
+        const composerForm = document.getElementById('waComposerForm');
+        const composerInput = document.getElementById('waComposerInput');
+        const toggleGroupPanelBtn = document.getElementById('toggleGroupPanelBtn');
+        const waGroupPanel = document.getElementById('waGroupPanel');
+
+        if (toggleGroupPanelBtn && waGroupPanel) {
+            toggleGroupPanelBtn.addEventListener('click', function () {
+                waGroupPanel.classList.toggle('open');
+            });
+        }
+
+        if (thread) {
+            thread.scrollTop = thread.scrollHeight;
+        }
+
+        // Left sidebar Chats / Groups tab toggle
+        document.querySelectorAll('.wa-tab-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.wa-tab-btn').forEach(function (b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                const tab = btn.getAttribute('data-list-tab');
+                if (tab === 'groups') {
+                    contactsList.style.display = 'none';
+                    groupsList.style.display = 'block';
+                    if (searchInput) searchInput.placeholder = 'Search for groups...';
+                } else {
+                    groupsList.style.display = 'none';
+                    contactsList.style.display = 'block';
+                    if (searchInput) searchInput.placeholder = 'Search for people...';
+                }
+            });
+        });
+
+        // Live search bar for left-side users & groups
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                const q = searchInput.value.trim().toLowerCase();
+                document.querySelectorAll('.wa-list-item').forEach(function (item) {
+                    const haystack = item.getAttribute('data-search') || '';
+                    item.style.display = haystack.includes(q) ? 'flex' : 'none';
+                });
+            });
+        }
+
+        // AJAX send message
+        if (composerForm && thread) {
+            composerForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                const text = composerInput.value.trim();
+                if (!text) return;
+
+                fetch(composerForm.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: new FormData(composerForm),
+                })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.body) {
+                            const empty = thread.querySelector('.wa-empty-chat');
+                            if (empty) empty.remove();
+
+                            const bubble = document.createElement('div');
+                            bubble.className = 'wa-bubble is-outgoing';
+
+                            const bodyDiv = document.createElement('div');
+                            bodyDiv.className = 'wa-bubble-text';
+                            bodyDiv.textContent = data.body;
+
+                            const timeDiv = document.createElement('div');
+                            timeDiv.className = 'wa-bubble-time';
+                            timeDiv.textContent = data.time;
+
+                            bubble.appendChild(bodyDiv);
+                            bubble.appendChild(timeDiv);
+                            thread.appendChild(bubble);
+                            thread.scrollTop = thread.scrollHeight;
+                            composerInput.value = '';
+                        }
+                    });
+            });
+        }
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} | Alumni Portal{% endblock %}
+{% block page_title %}{{ section.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .section-subtitle {
+        margin: 4px 0 0;
+        color: var(--text-secondary);
+        font-size: 0.96rem;
+    }
+
+    .section-banner {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .section-banner p {
+        margin: 0;
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+
+    .search-pill {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .section-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+    }
+
+    .section-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 20px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .section-card h3 {
+        margin: 0 0 8px;
+        font-size: 1.02rem;
+        color: var(--text-primary);
+    }
+
+    .section-card p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.55;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section-banner">
+    <p>{{ section.subtitle }}</p>
+    <p style="margin-top: 8px;">{{ section.description }}</p>
+    {% if search_query %}
+    <span class="search-pill">Showing results for: "{{ search_query }}"</span>
+    {% endif %}
+    {% if chat_recipient %}
+    <span class="search-pill">Starting conversation with: {{ chat_recipient }}</span>
+    {% endif %}
+</div>
+
+<div class="section-grid">
+    {% for item in section.items %}
+    <article class="section-card">
+        <h3>{{ item.heading }}</h3>
+        <p>{{ item.text }}</p>
+    </article>
+    {% endfor %}
+</div>
+{% endblock %}

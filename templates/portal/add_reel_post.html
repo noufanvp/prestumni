@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Add Reel / Post | Alumni Portal{% endblock %}
+{% block page_title %}Add Reel / Post{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-card {
+        max-width: 600px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 26px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .form-intro {
+        margin: 0 0 18px;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+    }
+
+    .reel-form {
+        display: grid;
+        gap: 14px;
+    }
+
+    .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .form-field label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .form-field textarea {
+        padding: 9px 12px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        font-size: 0.9rem;
+        font-family: inherit;
+        outline: none;
+    }
+
+    .form-field textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .type-toggle {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .type-option {
+        position: relative;
+    }
+
+    .type-option input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .type-option label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 42px;
+        padding: 0 14px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        background-color: #f8fafc;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all var(--transition);
+    }
+
+    .type-option input[type="radio"]:checked + label {
+        background-color: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .form-error {
+        font-size: 0.82rem;
+        color: var(--danger);
+    }
+
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 6px;
+    }
+
+    .btn-primary {
+        height: 40px;
+        padding: 0 18px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+        height: 40px;
+        padding: 0 16px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover {
+        background-color: #f8fafc;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <p class="form-intro">
+        Share a short video <strong>Reel</strong> or a photo/text <strong>Post</strong> with Alumni, Teachers, Principal, and Administration.
+    </p>
+
+    {% if form.non_field_errors %}
+    <div class="form-error" style="margin-bottom: 12px;">{{ form.non_field_errors|join:", " }}</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="reel-form">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-field" data-field="{{ field.name }}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+            {% if field.name == "post_type" %}
+            <div class="type-toggle">
+                {% for choice in field %}
+                <div class="type-option">
+                    {{ choice.tag }}
+                    <label for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            {{ field }}
+            {% endif %}
+            {% if field.errors %}
+            <span class="form-error">{{ field.errors|join:", " }}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Publish</button>
+            <a href="{% url 'reels' %}" class="btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const videoField = document.querySelector('[data-field="video"]');
+        const imageField = document.querySelector('[data-field="image"]');
+        const radios = document.querySelectorAll('input[name="post_type"]');
+        if (!videoField || !imageField || !radios.length) return;
+
+        function syncVisibility() {
+            const selected = document.querySelector('input[name="post_type"]:checked');
+            const isReel = !selected || selected.value === 'reel';
+            videoField.style.display = isReel ? 'flex' : 'none';
+            imageField.style.display = isReel ? 'none' : 'flex';
+        }
+
+        radios.forEach(function (radio) {
+            radio.addEventListener('change', syncVisibility);
+        });
+        syncVisibility();
+    })();
+</script>
+{% endblock %}
+

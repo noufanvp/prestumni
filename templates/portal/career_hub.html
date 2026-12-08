@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} | Alumni Portal{% endblock %}
+{% block page_title %}{{ section.title }}{% endblock %}
+
+{% block page_actions %}
+{% if can_add_job %}
+<a href="{% url 'add_job_post' %}" class="action-btn">+ Post Job</a>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.88rem;
+        font-weight: 600;
+        transition: background-color var(--transition);
+    }
+
+    .action-btn:hover {
+        background-color: var(--accent-hover);
+    }
+
+    .search-pill {
+        display: inline-block;
+        margin-bottom: 16px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .jobs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        grid-auto-rows: 1fr;
+        gap: 18px;
+        align-items: stretch;
+    }
+
+    .job-card {
+        height: 100%;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .job-meta-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .job-type-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.76rem;
+        font-weight: 600;
+    }
+
+    .job-time {
+        font-size: 0.76rem;
+        color: var(--text-muted);
+    }
+
+    .job-title {
+        margin: 0;
+        font-size: 1.08rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.35;
+    }
+
+    .job-company {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .job-location {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+    }
+
+    .job-caption {
+        margin: 0;
+        font-size: 0.9rem;
+        line-height: 1.55;
+        color: var(--text-secondary);
+        white-space: pre-line;
+    }
+
+    .job-footer {
+        margin-top: auto;
+        padding-top: 14px;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .job-poster {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .job-poster strong {
+        color: var(--text-secondary);
+    }
+
+    .job-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-chat {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.82rem;
+        font-weight: 600;
+        transition: background-color var(--transition);
+    }
+
+    .btn-chat:hover {
+        background-color: var(--accent-hover);
+    }
+
+    .btn-remove-job {
+        height: 34px;
+        padding: 0 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid #fecaca;
+        background-color: #fef2f2;
+        color: var(--danger);
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-remove-job:hover {
+        background-color: #fee2e2;
+    }
+
+    .empty-state {
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 40px 24px;
+        text-align: center;
+        color: var(--text-secondary);
+    }
+
+    .empty-state p {
+        margin: 0 0 16px;
+    }
+
+    @media (max-width: 640px) {
+        .jobs-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if search_query %}
+<span class="search-pill">Showing results for: "{{ search_query }}"</span>
+{% endif %}
+
+{% if jobs %}
+<div class="jobs-grid">
+    {% for job in jobs %}
+    <article class="job-card">
+        <div class="job-meta-top">
+            <span class="job-type-badge">{{ job.get_job_type_display }}</span>
+            <span class="job-time">{{ job.created_at|timesince }} ago</span>
+        </div>
+
+        <div>
+            <h3 class="job-title">{{ job.title }}</h3>
+            <div class="job-company">{{ job.company }}</div>
+            {% if job.location %}
+            <div class="job-location">{{ job.location }}</div>
+            {% endif %}
+        </div>
+
+        <p class="job-caption">{{ job.caption }}</p>
+
+        <div class="job-footer">
+            <div class="job-poster">
+                <span>Posted by <strong>{{ job.posted_by.get_full_name|default:job.posted_by.username }}</strong></span>
+                {% if job.posted_by.profile.batch %}
+                <span>Batch {{ job.posted_by.profile.batch }}</span>
+                {% endif %}
+            </div>
+            <div class="job-actions">
+                <a href="{% url 'messages' %}?to={{ job.posted_by.get_full_name|default:job.posted_by.username|urlencode }}" class="btn-chat">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <span>Chat</span>
+                </a>
+                {% if can_admin_delete or job.posted_by_id == request.user.id %}
+                <form method="post" action="{% url 'delete_job_post' job.id %}" onsubmit="return confirm('Remove this job post?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-remove-job">Remove</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No job openings have been posted yet.</p>
+    {% if can_add_job %}
+    <a href="{% url 'add_job_post' %}" class="action-btn">+ Post Job</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+

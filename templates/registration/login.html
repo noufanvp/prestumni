@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In | Alumni Portal{% endblock %}
+{% block page_title %}Sign In{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-card {
+        max-width: 420px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 28px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .auth-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 16px;
+    }
+
+    .auth-field label {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .auth-field input {
+        height: 42px;
+        padding: 0 12px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        font-size: 0.92rem;
+        outline: none;
+    }
+
+    .auth-field input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .auth-submit {
+        width: 100%;
+        height: 42px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.92rem;
+        font-weight: 600;
+        transition: background-color var(--transition);
+    }
+
+    .auth-submit:hover {
+        background-color: var(--accent-hover);
+    }
+
+    .auth-error {
+        margin-bottom: 16px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        background-color: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        font-size: 0.86rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    {% if form.errors %}
+    <div class="auth-error">Please enter a valid username and password.</div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="auth-field">
+            <label for="id_username">Username</label>
+            <input type="text" name="username" id="id_username" autofocus required>
+        </div>
+        <div class="auth-field">
+            <label for="id_password">Password</label>
+            <input type="password" name="password" id="id_password" required>
+        </div>
+        <button type="submit" class="auth-submit">Sign In</button>
+    </form>
+</div>
+{% endblock %}

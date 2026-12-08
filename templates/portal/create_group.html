@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Create Group | Alumni Portal{% endblock %}
+{% block page_title %}Create New Group{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-card {
+        max-width: 540px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 26px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .form-intro {
+        margin: 0 0 18px;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+    }
+
+    .group-form {
+        display: grid;
+        gap: 14px;
+    }
+
+    .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .form-field label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .form-field input[type="text"] {
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        font-size: 0.9rem;
+        font-family: inherit;
+        outline: none;
+    }
+
+    .form-field input[type="text"]:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .form-error {
+        font-size: 0.82rem;
+        color: var(--danger);
+    }
+
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 6px;
+    }
+
+    .btn-primary {
+        height: 40px;
+        padding: 0 18px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+        height: 40px;
+        padding: 0 16px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover {
+        background-color: #f8fafc;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <p class="form-intro">
+        Create a new group chat for your batch, department, club, or interest area.
+    </p>
+
+    {% if form.non_field_errors %}
+    <div class="form-error" style="margin-bottom: 12px;">{{ form.non_field_errors|join:", " }}</div>
+    {% endif %}
+
+    <form method="post" class="group-form">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+            {{ field }}
+            {% if field.errors %}
+            <span class="form-error">{{ field.errors|join:", " }}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Create Group</button>
+            <a href="{% url 'messages' %}?tab=groups" class="btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

@@ -1,0 +1,45 @@
+<article class="event-card {% if is_past %}is-past{% endif %}">
+    {% if event.poster %}
+    <img src="{{ event.poster.url }}" alt="{{ event.title }}" class="event-poster">
+    {% endif %}
+    <div class="event-body">
+        <div class="event-meta-top">
+            <span class="event-date-badge">
+                {{ event.event_date|date:"M d, Y" }}
+                {% if event.event_time %}· {{ event.event_time|time:"g:i A" }}{% endif %}
+            </span>
+            {% if event.category == "reunion" %}
+                {% if event.reunion_scope %}
+                <span class="scope-badge">{{ event.get_reunion_scope_display }}</span>
+                {% endif %}
+                {% if event.batch %}
+                <span class="batch-badge">{{ event.batch }}</span>
+                {% endif %}
+            {% else %}
+                <span class="school-badge">School Event</span>
+            {% endif %}
+        </div>
+        <h3 class="event-title">{{ event.title }}</h3>
+        {% if event.location %}
+        <div class="event-location">Venue: {{ event.location }}</div>
+        {% endif %}
+        <p class="event-desc">{{ event.description }}</p>
+        <div class="event-footer">
+            <span>
+                Posted by
+                {% if event.created_by %}
+                {{ event.created_by.get_full_name|default:event.created_by.username }}
+                {% else %}
+                Administration
+                {% endif %}
+            </span>
+            {% if can_remove_events %}
+            <form method="post" action="{% url 'delete_event' event.id %}" onsubmit="return confirm('Remove this event?');">
+                {% csrf_token %}
+                <button type="submit" class="btn-delete-event">Remove</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</article>
+

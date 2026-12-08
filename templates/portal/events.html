@@ -1,0 +1,415 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} | Alumni Portal{% endblock %}
+{% block page_title %}{{ section.title }}{% endblock %}
+
+{% block page_actions %}
+{% if can_add_school_events or can_add_reunion %}
+<div class="dropdown add-event-dropdown" id="addEventDropdown">
+    <button type="button" class="action-btn" id="addEventBtn" aria-expanded="false" aria-haspopup="true">
+        <span>+ Add Event</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+        </svg>
+    </button>
+    <div class="dropdown-menu add-event-menu" role="menu" aria-label="Add event options">
+        {% if can_add_school_events %}
+        <a href="{% url 'add_school_event' %}" class="add-event-item" role="menuitem">
+            <span class="add-event-title">School Event</span>
+            <span class="add-event-sub">Official campus or institutional event</span>
+        </a>
+        {% endif %}
+        {% if can_add_reunion %}
+        <a href="{% url 'add_reunion_event' %}" class="add-event-item" role="menuitem">
+            <span class="add-event-title">Reunion</span>
+            <span class="add-event-sub">Batch only or class ways meetup</span>
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.88rem;
+        font-weight: 600;
+        transition: background-color var(--transition);
+    }
+
+    .action-btn:hover {
+        background-color: var(--accent-hover);
+    }
+
+    .action-btn-secondary {
+        background-color: var(--bg-surface);
+        color: var(--accent);
+        border: 1px solid var(--accent);
+    }
+
+    .action-btn-secondary:hover {
+        background-color: var(--accent-soft);
+    }
+
+    .add-event-dropdown {
+        position: relative;
+    }
+
+    .add-event-menu {
+        min-width: 240px;
+        padding: 6px;
+        right: 0;
+        left: auto;
+    }
+
+    .add-event-item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        transition: background-color var(--transition);
+    }
+
+    .add-event-item:hover {
+        background-color: var(--accent-soft);
+    }
+
+    .add-event-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .add-event-sub {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+    }
+
+    .section-banner {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 20px 24px;
+        margin-bottom: 18px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .section-banner p {
+        margin: 0;
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+
+    .event-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 22px;
+    }
+
+    .tab-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-surface);
+        color: var(--text-secondary);
+        font-size: 0.88rem;
+        font-weight: 600;
+        transition: all var(--transition);
+    }
+
+    .tab-pill:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .tab-pill.active {
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+    }
+
+    .search-pill {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .events-heading {
+        margin: 0 0 14px;
+        font-size: 1.08rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .events-count {
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .events-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+    .event-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .event-poster {
+        width: 100%;
+        height: 175px;
+        object-fit: cover;
+        background-color: #f1f5f9;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .event-body {
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 1;
+    }
+
+    .event-meta-top {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .event-date-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .school-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background-color: #ecfdf5;
+        color: #047857;
+        font-size: 0.76rem;
+        font-weight: 600;
+    }
+
+    .scope-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background-color: #fef3c7;
+        color: #b45309;
+        font-size: 0.76rem;
+        font-weight: 600;
+    }
+
+    .batch-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background-color: #f1f5f9;
+        color: var(--text-secondary);
+        font-size: 0.76rem;
+        font-weight: 600;
+    }
+
+    .event-card.is-past .event-date-badge {
+        background-color: #f1f5f9;
+        color: var(--text-muted);
+    }
+
+    .event-title {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.35;
+    }
+
+    .event-location {
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .event-desc {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.55;
+        white-space: pre-line;
+    }
+
+    .event-footer {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .btn-delete-event {
+        padding: 5px 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid #fecaca;
+        background-color: #fef2f2;
+        color: var(--danger);
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-delete-event:hover {
+        background-color: #fee2e2;
+    }
+
+    .empty-state {
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 28px 24px;
+        text-align: center;
+        color: var(--text-secondary);
+        margin-bottom: 26px;
+    }
+
+    .empty-state p {
+        margin: 0 0 14px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if search_query %}
+<div style="margin-bottom: 16px;">
+    <span class="search-pill" style="margin-top: 0;">Showing results for: "{{ search_query }}"</span>
+</div>
+{% endif %}
+
+<div class="event-tabs">
+    <a href="{% url 'events' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}" class="tab-pill {% if active_tab == 'all' %}active{% endif %}">All Events</a>
+    <a href="{% url 'events' %}?tab=school{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="tab-pill {% if active_tab == 'school' %}active{% endif %}">School Events</a>
+    <a href="{% url 'events' %}?tab=reunion{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="tab-pill {% if active_tab == 'reunion' %}active{% endif %}">Reunion</a>
+</div>
+
+{% if active_tab == 'all' or active_tab == 'school' %}
+<h2 class="events-heading">
+    School Events
+    <span class="events-count">{{ school_events|length }}</span>
+</h2>
+
+{% if school_events %}
+<div class="events-grid">
+    {% for event in school_events %}
+        {% include "portal/_event_card.html" with event=event is_past=False %}
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No upcoming school events have been posted yet.</p>
+    {% if can_add_school_events %}
+    <a href="{% url 'add_school_event' %}" class="action-btn">+ Add School Event</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endif %}
+
+{% if active_tab == 'all' or active_tab == 'reunion' %}
+<h2 class="events-heading">
+    Reunion
+    <span class="events-count">{{ reunion_events|length }}</span>
+</h2>
+
+{% if reunion_events %}
+<div class="events-grid">
+    {% for event in reunion_events %}
+        {% include "portal/_event_card.html" with event=event is_past=False %}
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No upcoming reunions have been posted yet.</p>
+    {% if can_add_reunion %}
+    <a href="{% url 'add_reunion_event' %}" class="action-btn action-btn-secondary">+ Add Reunion</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endif %}
+
+{% if past_events %}
+<h2 class="events-heading">
+    Past Events
+    <span class="events-count">{{ past_events|length }}</span>
+</h2>
+<div class="events-grid">
+    {% for event in past_events %}
+        {% include "portal/_event_card.html" with event=event is_past=True %}
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const dropdown = document.getElementById('addEventDropdown');
+        const btn = document.getElementById('addEventBtn');
+        if (!dropdown || !btn) return;
+
+        btn.addEventListener('click', function (event) {
+            event.stopPropagation();
+            const isOpen = dropdown.classList.contains('open');
+            document.querySelectorAll('.dropdown.open').forEach(function (el) {
+                el.classList.remove('open');
+                const trigger = el.querySelector('button[aria-expanded]');
+                if (trigger) trigger.setAttribute('aria-expanded', 'false');
+            });
+            if (!isOpen) {
+                dropdown.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        });
+    })();
+</script>
+{% endblock %}

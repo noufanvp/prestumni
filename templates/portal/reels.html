@@ -1,0 +1,1235 @@
+{% extends "base.html" %}
+
+{% block title %}Reels & Posts | Alumni Portal{% endblock %}
+{% block page_title %}Reels &amp; Posts{% endblock %}
+
+{% block page_actions %}
+{% if can_add_reel_post %}
+<a href="{% url 'add_reel_post' %}" class="action-btn">+ Add Reel / Post</a>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.88rem;
+        font-weight: 600;
+        transition: background-color var(--transition);
+    }
+
+    .action-btn:hover {
+        background-color: var(--accent-hover);
+    }
+
+    .reels-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .reel-tabs {
+        display: flex;
+        gap: 8px;
+    }
+
+    .tab-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-surface);
+        color: var(--text-secondary);
+        font-size: 0.86rem;
+        font-weight: 600;
+        transition: all var(--transition);
+    }
+
+    .tab-pill:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .tab-pill.active {
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+    }
+
+    .scroll-hint {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+    }
+
+    .reels-stage {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+    }
+
+    .reels-scroller {
+        width: 100%;
+        max-width: 440px;
+        height: calc(100vh - 210px);
+        min-height: 520px;
+        max-height: 760px;
+        overflow-y: auto;
+        scroll-snap-type: y mandatory;
+        scroll-behavior: smooth;
+        border-radius: var(--radius-md);
+        scrollbar-width: none;
+    }
+
+    .reels-scroller::-webkit-scrollbar {
+        display: none;
+    }
+
+    .reel-slide {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background-color: #0f172a;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .reel-slide.is-text-post {
+        background: linear-gradient(145deg, #312e81 0%, #4f46e5 55%, #0f172a 100%);
+        padding: 32px 68px 90px 28px;
+        text-align: center;
+    }
+
+    .reel-media {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .reel-text-body {
+        font-size: 1.16rem;
+        line-height: 1.65;
+        font-weight: 500;
+        color: #f8fafc;
+        max-width: 320px;
+        white-space: pre-line;
+    }
+
+    .reel-top-bar {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        right: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        z-index: 3;
+    }
+
+    .reel-type-pill {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background-color: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(6px);
+        color: #ffffff;
+        font-size: 0.74rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+    }
+
+    .reel-top-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .reel-icon-btn {
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background-color: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(6px);
+        color: #ffffff;
+        font-size: 0.76rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .reel-icon-btn.is-danger {
+        background-color: rgba(220, 38, 38, 0.85);
+    }
+
+    /* Right-side Like / Comment / Share action rail */
+    .reel-side-actions {
+        position: absolute;
+        right: 12px;
+        bottom: 92px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        z-index: 4;
+    }
+
+    .side-action-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        background: transparent;
+        color: #ffffff;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .side-action-circle {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        background-color: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(6px);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .side-action-btn:hover .side-action-circle {
+        transform: scale(1.06);
+        background-color: rgba(15, 23, 42, 0.85);
+    }
+
+    .side-action-btn.is-liked .side-action-circle {
+        background-color: #e11d48;
+        color: #ffffff;
+    }
+
+    .side-action-count {
+        font-size: 0.74rem;
+        font-weight: 600;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    }
+
+    .reel-overlay {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 42px 72px 18px 18px;
+        background: linear-gradient(to top, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.55) 60%, transparent 100%);
+        z-index: 2;
+    }
+
+    .reel-author-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+    }
+
+    .reel-author-name {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    .reel-role-badge {
+        padding: 2px 8px;
+        border-radius: 999px;
+        background-color: rgba(255, 255, 255, 0.18);
+        color: #e2e8f0;
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
+
+    .reel-caption {
+        margin: 0;
+        font-size: 0.88rem;
+        line-height: 1.45;
+        color: #e2e8f0;
+        white-space: pre-line;
+    }
+
+    .reel-time {
+        margin-top: 6px;
+        font-size: 0.74rem;
+        color: #94a3b8;
+    }
+
+    /* Slide-up drawer for Comments & Share */
+    .reel-drawer {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        max-height: 72%;
+        background-color: #ffffff;
+        color: var(--text-primary);
+        border-top-left-radius: var(--radius-md);
+        border-top-right-radius: var(--radius-md);
+        box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.35);
+        z-index: 6;
+        display: none;
+        flex-direction: column;
+    }
+
+    .reel-drawer.open {
+        display: flex;
+    }
+
+    .drawer-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 0.92rem;
+        font-weight: 700;
+    }
+
+    .drawer-close {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 2px 6px;
+    }
+
+    .drawer-body {
+        padding: 12px 16px;
+        overflow-y: auto;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .comment-item {
+        font-size: 0.86rem;
+        line-height: 1.45;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .comment-author {
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-right: 6px;
+    }
+
+    .comment-role {
+        font-size: 0.72rem;
+        color: var(--accent);
+        font-weight: 600;
+    }
+
+    .drawer-form {
+        padding: 10px 16px 14px;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        gap: 8px;
+    }
+
+    .drawer-input,
+    .drawer-select {
+        flex: 1;
+        height: 38px;
+        padding: 0 10px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        font-size: 0.86rem;
+        font-family: inherit;
+    }
+
+    .drawer-submit {
+        height: 38px;
+        padding: 0 14px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .share-target-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .share-target-btn {
+        height: 38px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        background-color: #f8fafc;
+        color: var(--text-secondary);
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .share-target-btn.active {
+        background-color: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .share-feedback {
+        font-size: 0.82rem;
+        color: #047857;
+        font-weight: 600;
+        display: none;
+    }
+
+    .reel-nav-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .reel-nav-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--shadow-sm);
+        cursor: pointer;
+        transition: all var(--transition);
+    }
+
+    .reel-nav-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .empty-state {
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 40px 24px;
+        text-align: center;
+        color: var(--text-secondary);
+    }
+
+    .empty-state p {
+        margin: 0 0 16px;
+    }
+
+    /* Instagram-style Responsive Posts Grid */
+    .ig-feed {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        grid-auto-rows: 1fr;
+        gap: 20px;
+        align-items: stretch;
+    }
+
+    .ig-card {
+        height: 100%;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ig-header {
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .ig-user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .ig-avatar-ring {
+        width: 38px;
+        height: 38px;
+        border-radius: 999px;
+        padding: 2px;
+        background: linear-gradient(135deg, #f59e0b 0%, #ec4899 50%, #6366f1 100%);
+        flex-shrink: 0;
+    }
+
+    .ig-avatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 999px;
+        background-color: #ffffff;
+        color: var(--text-primary);
+        font-size: 0.78rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-transform: uppercase;
+    }
+
+    .ig-user-info {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.25;
+    }
+
+    .ig-username {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .ig-submeta {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .ig-remove-btn {
+        padding: 4px 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid #fecaca;
+        background-color: #fef2f2;
+        color: var(--danger);
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .ig-remove-btn:hover {
+        background-color: #fee2e2;
+    }
+
+    .ig-media {
+        width: 100%;
+        height: 260px;
+        object-fit: cover;
+        display: block;
+        background-color: #0f172a;
+        flex-shrink: 0;
+    }
+
+    .ig-text-media {
+        height: 260px;
+        padding: 28px 24px;
+        background: linear-gradient(145deg, #312e81 0%, #4f46e5 55%, #0f172a 100%);
+        color: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-size: 1.05rem;
+        line-height: 1.55;
+        font-weight: 500;
+        white-space: pre-line;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .ig-actions {
+        padding: 10px 14px 4px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .ig-icon-btn {
+        background: transparent;
+        padding: 4px;
+        color: var(--text-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.12s ease, color 0.12s ease;
+    }
+
+    .ig-icon-btn:hover {
+        transform: scale(1.08);
+    }
+
+    .ig-icon-btn.is-liked {
+        color: #e11d48;
+    }
+
+    .ig-likes-row {
+        padding: 2px 14px 4px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .ig-caption-row {
+        padding: 2px 14px 4px;
+        font-size: 0.88rem;
+        line-height: 1.45;
+        color: var(--text-primary);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .ig-caption-author {
+        font-weight: 700;
+        margin-right: 6px;
+    }
+
+    .ig-view-comments-btn {
+        padding: 2px 14px 4px;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 0.83rem;
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .ig-time {
+        padding: 2px 14px 10px;
+        font-size: 0.68rem;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        text-transform: uppercase;
+    }
+
+    .ig-inline-comment {
+        margin-top: auto;
+        border-top: 1px solid var(--border-color);
+        padding: 8px 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .ig-inline-input {
+        flex: 1;
+        border: none;
+        outline: none;
+        font-size: 0.86rem;
+        font-family: inherit;
+        background: transparent;
+        color: var(--text-primary);
+    }
+
+    .ig-inline-submit {
+        background: transparent;
+        color: var(--accent);
+        font-size: 0.86rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .ig-card .reel-drawer {
+        position: static;
+        max-height: 320px;
+        border-radius: 0;
+        box-shadow: none;
+        border-top: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 640px) {
+        .reel-nav-controls {
+            display: none;
+        }
+        .reels-scroller {
+            height: calc(100vh - 190px);
+        }
+        .ig-feed {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="reels-toolbar">
+    <div class="reel-tabs">
+        <a href="{% url 'reels' %}?tab=reel" class="tab-pill {% if active_tab == 'reel' %}active{% endif %}">Reels</a>
+        <a href="{% url 'reels' %}?tab=post" class="tab-pill {% if active_tab == 'post' %}active{% endif %}">Posts</a>
+    </div>
+    {% if items and active_tab == 'reel' %}
+    <span class="scroll-hint">Scroll or use ▲ / ▼ to browse</span>
+    {% endif %}
+</div>
+
+{% if items %}
+{% if active_tab == 'reel' %}
+<div class="reels-stage">
+    <div class="reels-scroller" id="reelsScroller">
+        {% for item in items %}
+        <article class="reel-slide feed-item {% if item.post_type == 'post' and not item.image %}is-text-post{% endif %}" id="reel-{{ item.id }}">
+            <div class="reel-top-bar">
+                <span class="reel-type-pill">{{ item.get_post_type_display }}</span>
+                <div class="reel-top-actions">
+                    {% if item.post_type == 'reel' and item.video %}
+                    <button type="button" class="reel-icon-btn mute-toggle-btn">Unmute</button>
+                    {% endif %}
+                    {% if can_admin_delete or item.author_id == request.user.id %}
+                    <form method="post" action="{% url 'delete_reel_post' item.id %}" onsubmit="return confirm('Remove this {{ item.get_post_type_display|lower }}?');">
+                        {% csrf_token %}
+                        <button type="submit" class="reel-icon-btn is-danger">Remove</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if item.post_type == 'reel' and item.video %}
+            <video class="reel-media reel-video" src="{{ item.video.url }}" playsinline loop muted preload="metadata"></video>
+            {% elif item.image %}
+            <img class="reel-media" src="{{ item.image.url }}" alt="Post by {{ item.author.get_full_name|default:item.author.username }}">
+            {% else %}
+            <div class="reel-text-body">{{ item.caption }}</div>
+            {% endif %}
+
+            <!-- Right-side Like, Comment, Share rail -->
+            <div class="reel-side-actions">
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'toggle_reel_like' item.id %}" class="like-form">
+                    {% csrf_token %}
+                    <button type="submit" class="side-action-btn {% if item.id in liked_ids %}is-liked{% endif %}" title="Like">
+                        <span class="side-action-circle">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="{% if item.id in liked_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            </svg>
+                        </span>
+                        <span class="side-action-count like-count">{{ item.likes.count }}</span>
+                    </button>
+                </form>
+                {% else %}
+                <a href="{% url 'login' %}?next={% url 'reels' %}" class="side-action-btn" title="Sign in to like">
+                    <span class="side-action-circle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                        </svg>
+                    </span>
+                    <span class="side-action-count">{{ item.likes.count }}</span>
+                </a>
+                {% endif %}
+
+                <button type="button" class="side-action-btn open-comments-btn" title="Comments">
+                    <span class="side-action-circle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </span>
+                    <span class="side-action-count comment-count">{{ item.comments.count }}</span>
+                </button>
+
+                <button type="button" class="side-action-btn open-share-btn" title="Share to Messages or Group">
+                    <span class="side-action-circle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="18" cy="5" r="3"/>
+                            <circle cx="6" cy="12" r="3"/>
+                            <circle cx="18" cy="19" r="3"/>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                        </svg>
+                    </span>
+                    <span class="side-action-count share-count">{{ item.shares.count }}</span>
+                </button>
+            </div>
+
+            <div class="reel-overlay">
+                <div class="reel-author-row">
+                    <span class="reel-author-name">{{ item.author.get_full_name|default:item.author.username }}</span>
+                    <span class="reel-role-badge">{{ item.author.profile.get_role_display }}</span>
+                    {% if item.author.profile.batch %}
+                    <span class="reel-role-badge">Batch {{ item.author.profile.batch }}</span>
+                    {% endif %}
+                </div>
+                {% if item.caption and item.image or item.caption and item.video %}
+                <p class="reel-caption">{{ item.caption }}</p>
+                {% endif %}
+                <div class="reel-time">{{ item.created_at|timesince }} ago</div>
+            </div>
+
+            <!-- Comments Drawer -->
+            <div class="reel-drawer comments-drawer">
+                <div class="drawer-header">
+                    <span>Comments</span>
+                    <button type="button" class="drawer-close" aria-label="Close comments">&times;</button>
+                </div>
+                <div class="drawer-body comments-list">
+                    {% for comment in item.comments.all %}
+                    <div class="comment-item">
+                        <span class="comment-author">{{ comment.author.get_full_name|default:comment.author.username }}</span>
+                        <span class="comment-role">{{ comment.author.profile.get_role_display }}</span>
+                        <div style="margin-top: 2px;">{{ comment.text }}</div>
+                    </div>
+                    {% empty %}
+                    <div class="no-comments" style="font-size: 0.84rem; color: var(--text-muted);">No comments yet. Start the conversation!</div>
+                    {% endfor %}
+                </div>
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'add_reel_comment' item.id %}" class="drawer-form comment-form">
+                    {% csrf_token %}
+                    <input type="text" name="text" class="drawer-input" placeholder="Add a comment..." required maxlength="500">
+                    <button type="submit" class="drawer-submit">Post</button>
+                </form>
+                {% else %}
+                <div class="drawer-form" style="justify-content: center;">
+                    <a href="{% url 'login' %}?next={% url 'reels' %}" style="color: var(--accent); font-size: 0.85rem; font-weight: 600;">Sign in to comment</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Share Drawer (Messages & Groups) -->
+            <div class="reel-drawer share-drawer">
+                <div class="drawer-header">
+                    <span>Share Within Platform</span>
+                    <button type="button" class="drawer-close" aria-label="Close share">&times;</button>
+                </div>
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'share_reel_post' item.id %}" class="drawer-body share-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="target" value="messages" class="share-target-input">
+                    <div class="share-target-tabs">
+                        <button type="button" class="share-target-btn active" data-target="messages">Messages</button>
+                        <button type="button" class="share-target-btn" data-target="groups">Groups</button>
+                    </div>
+
+                    <div class="share-messages-picker">
+                        <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Send to Person</label>
+                        <select name="recipient" class="drawer-select share-recipient-messages" style="width: 100%;">
+                            <option value="General Inbox">General Inbox</option>
+                            {% for person in message_recipients %}
+                            <option value="{{ person.get_full_name|default:person.username }}">{{ person.get_full_name|default:person.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="share-groups-picker" style="display: none;">
+                        <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Share to Group</label>
+                        <select class="drawer-select share-recipient-groups" style="width: 100%;" disabled>
+                            {% for group_name in group_choices %}
+                            <option value="{{ group_name }}">{{ group_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Note (Optional)</label>
+                        <input type="text" name="note" class="drawer-input" style="width: 100%;" placeholder="Add a quick note...">
+                    </div>
+
+                    <div class="share-feedback"></div>
+                    <button type="submit" class="drawer-submit" style="width: 100%;">Share Now</button>
+                </form>
+                {% else %}
+                <div class="drawer-body" style="align-items: center; justify-content: center;">
+                    <a href="{% url 'login' %}?next={% url 'reels' %}" style="color: var(--accent); font-size: 0.88rem; font-weight: 600;">Sign in to share to Messages or Groups</a>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <div class="reel-nav-controls" aria-label="Reel navigation">
+        <button type="button" class="reel-nav-btn" id="reelPrevBtn" title="Previous">▲</button>
+        <button type="button" class="reel-nav-btn" id="reelNextBtn" title="Next">▼</button>
+    </div>
+</div>
+{% else %}
+<div class="ig-feed">
+    {% for item in items %}
+    <article class="ig-card feed-item" id="reel-{{ item.id }}">
+        <div class="ig-header">
+            <div class="ig-user">
+                <div class="ig-avatar-ring">
+                    <div class="ig-avatar">
+                        {{ item.author.get_full_name|default:item.author.username|slice:":2" }}
+                    </div>
+                </div>
+                <div class="ig-user-info">
+                    <span class="ig-username">{{ item.author.get_full_name|default:item.author.username }}</span>
+                    <span class="ig-submeta">
+                        {{ item.author.profile.get_role_display }}{% if item.author.profile.batch %} · Batch {{ item.author.profile.batch }}{% endif %}
+                    </span>
+                </div>
+            </div>
+            {% if can_admin_delete or item.author_id == request.user.id %}
+            <form method="post" action="{% url 'delete_reel_post' item.id %}" onsubmit="return confirm('Remove this post?');">
+                {% csrf_token %}
+                <button type="submit" class="ig-remove-btn">Remove</button>
+            </form>
+            {% endif %}
+        </div>
+
+        {% if item.image %}
+        <img class="ig-media" src="{{ item.image.url }}" alt="Post by {{ item.author.get_full_name|default:item.author.username }}">
+        {% else %}
+        <div class="ig-text-media">{{ item.caption }}</div>
+        {% endif %}
+
+        <div class="ig-actions">
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'toggle_reel_like' item.id %}" class="like-form">
+                {% csrf_token %}
+                <button type="submit" class="ig-icon-btn {% if item.id in liked_ids %}is-liked{% endif %}" title="Like">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="{% if item.id in liked_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                </button>
+            </form>
+            {% else %}
+            <a href="{% url 'login' %}?next={% url 'reels' %}?tab=post" class="ig-icon-btn" title="Sign in to like">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+            </a>
+            {% endif %}
+
+            <button type="button" class="ig-icon-btn open-comments-btn" title="Comment">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+            </button>
+
+            <button type="button" class="ig-icon-btn open-share-btn" title="Share to Messages or Groups">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="22" y1="2" x2="11" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="ig-likes-row">
+            <span class="like-count">{{ item.likes.count }}</span> likes
+        </div>
+
+        {% if item.image and item.caption %}
+        <div class="ig-caption-row">
+            <span class="ig-caption-author">{{ item.author.get_full_name|default:item.author.username }}</span>{{ item.caption }}
+        </div>
+        {% endif %}
+
+        <button type="button" class="ig-view-comments-btn open-comments-btn">
+            View all <span class="comment-count">{{ item.comments.count }}</span> comments · <span class="share-count">{{ item.shares.count }}</span> shares
+        </button>
+
+        <div class="ig-time">{{ item.created_at|timesince }} ago</div>
+
+        <!-- Comments Drawer -->
+        <div class="reel-drawer comments-drawer">
+            <div class="drawer-header">
+                <span>Comments</span>
+                <button type="button" class="drawer-close" aria-label="Close comments">&times;</button>
+            </div>
+            <div class="drawer-body comments-list">
+                {% for comment in item.comments.all %}
+                <div class="comment-item">
+                    <span class="comment-author">{{ comment.author.get_full_name|default:comment.author.username }}</span>
+                    <span class="comment-role">{{ comment.author.profile.get_role_display }}</span>
+                    <div style="margin-top: 2px;">{{ comment.text }}</div>
+                </div>
+                {% empty %}
+                <div class="no-comments" style="font-size: 0.84rem; color: var(--text-muted);">No comments yet. Start the conversation!</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Share Drawer -->
+        <div class="reel-drawer share-drawer">
+            <div class="drawer-header">
+                <span>Share Within Platform</span>
+                <button type="button" class="drawer-close" aria-label="Close share">&times;</button>
+            </div>
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'share_reel_post' item.id %}" class="drawer-body share-form">
+                {% csrf_token %}
+                <input type="hidden" name="target" value="messages" class="share-target-input">
+                <div class="share-target-tabs">
+                    <button type="button" class="share-target-btn active" data-target="messages">Messages</button>
+                    <button type="button" class="share-target-btn" data-target="groups">Groups</button>
+                </div>
+
+                <div class="share-messages-picker">
+                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Send to Person</label>
+                    <select name="recipient" class="drawer-select share-recipient-messages" style="width: 100%;">
+                        <option value="General Inbox">General Inbox</option>
+                        {% for person in message_recipients %}
+                        <option value="{{ person.get_full_name|default:person.username }}">{{ person.get_full_name|default:person.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="share-groups-picker" style="display: none;">
+                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Share to Group</label>
+                    <select class="drawer-select share-recipient-groups" style="width: 100%;" disabled>
+                        {% for group_name in group_choices %}
+                        <option value="{{ group_name }}">{{ group_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Note (Optional)</label>
+                    <input type="text" name="note" class="drawer-input" style="width: 100%;" placeholder="Add a quick note...">
+                </div>
+
+                <div class="share-feedback"></div>
+                <button type="submit" class="drawer-submit" style="width: 100%;">Share Now</button>
+            </form>
+            {% else %}
+            <div class="drawer-body" style="align-items: center; justify-content: center;">
+                <a href="{% url 'login' %}?next={% url 'reels' %}?tab=post" style="color: var(--accent); font-size: 0.88rem; font-weight: 600;">Sign in to share to Messages or Groups</a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'add_reel_comment' item.id %}" class="ig-inline-comment comment-form">
+            {% csrf_token %}
+            <input type="text" name="text" class="ig-inline-input" placeholder="Add a comment..." required maxlength="500">
+            <button type="submit" class="ig-inline-submit">Post</button>
+        </form>
+        {% else %}
+        <div class="ig-inline-comment" style="justify-content: center;">
+            <a href="{% url 'login' %}?next={% url 'reels' %}?tab=post" style="color: var(--accent); font-size: 0.84rem; font-weight: 600;">Sign in to comment</a>
+        </div>
+        {% endif %}
+    </article>
+    {% endfor %}
+</div>
+{% endif %}
+{% else %}
+<div class="empty-state">
+    <p>No reels or posts have been shared yet.</p>
+    {% if can_add_reel_post %}
+    <a href="{% url 'add_reel_post' %}" class="action-btn">+ Add Reel / Post</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const scroller = document.getElementById('reelsScroller');
+        if (scroller) {
+            const prevBtn = document.getElementById('reelPrevBtn');
+            const nextBtn = document.getElementById('reelNextBtn');
+
+            function scrollBySlide(direction) {
+                scroller.scrollBy({ top: direction * scroller.clientHeight, behavior: 'smooth' });
+            }
+
+            if (prevBtn) prevBtn.addEventListener('click', function () { scrollBySlide(-1); });
+            if (nextBtn) nextBtn.addEventListener('click', function () { scrollBySlide(1); });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') return;
+                if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    scrollBySlide(1);
+                } else if (event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    scrollBySlide(-1);
+                }
+            });
+
+            const videos = scroller.querySelectorAll('.reel-video');
+            if ('IntersectionObserver' in window && videos.length) {
+                const observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        const video = entry.target;
+                        if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+                            video.play().catch(function () {});
+                        } else {
+                            video.pause();
+                        }
+                    });
+                }, { root: scroller, threshold: [0.65] });
+
+                videos.forEach(function (video) {
+                    observer.observe(video);
+                    video.addEventListener('click', function () {
+                        if (video.paused) video.play().catch(function () {});
+                        else video.pause();
+                    });
+                });
+            }
+
+            scroller.querySelectorAll('.mute-toggle-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const slide = btn.closest('.feed-item');
+                    const video = slide ? slide.querySelector('.reel-video') : null;
+                    if (!video) return;
+                    video.muted = !video.muted;
+                    btn.textContent = video.muted ? 'Unmute' : 'Mute';
+                });
+            });
+        }
+
+        // Open/close comments & share drawers (works for both Reels and Posts cards)
+        document.querySelectorAll('.open-comments-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const slide = btn.closest('.feed-item');
+                slide.querySelector('.share-drawer').classList.remove('open');
+                slide.querySelector('.comments-drawer').classList.toggle('open');
+            });
+        });
+
+        document.querySelectorAll('.open-share-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const slide = btn.closest('.feed-item');
+                slide.querySelector('.comments-drawer').classList.remove('open');
+                slide.querySelector('.share-drawer').classList.toggle('open');
+            });
+        });
+
+        document.querySelectorAll('.drawer-close').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                btn.closest('.reel-drawer').classList.remove('open');
+            });
+        });
+
+        // Share target switcher (Messages vs Groups)
+        document.querySelectorAll('.share-form').forEach(function (form) {
+            const targetInput = form.querySelector('.share-target-input');
+            const msgPicker = form.querySelector('.share-messages-picker');
+            const grpPicker = form.querySelector('.share-groups-picker');
+            const msgSelect = form.querySelector('.share-recipient-messages');
+            const grpSelect = form.querySelector('.share-recipient-groups');
+
+            form.querySelectorAll('.share-target-btn').forEach(function (tabBtn) {
+                tabBtn.addEventListener('click', function () {
+                    form.querySelectorAll('.share-target-btn').forEach(function (b) { b.classList.remove('active'); });
+                    tabBtn.classList.add('active');
+                    const target = tabBtn.getAttribute('data-target');
+                    targetInput.value = target;
+                    if (target === 'groups') {
+                        msgPicker.style.display = 'none';
+                        msgSelect.disabled = true;
+                        msgSelect.removeAttribute('name');
+                        grpPicker.style.display = 'block';
+                        grpSelect.disabled = false;
+                        grpSelect.setAttribute('name', 'recipient');
+                    } else {
+                        grpPicker.style.display = 'none';
+                        grpSelect.disabled = true;
+                        grpSelect.removeAttribute('name');
+                        msgPicker.style.display = 'block';
+                        msgSelect.disabled = false;
+                        msgSelect.setAttribute('name', 'recipient');
+                    }
+                });
+            });
+
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                const slide = form.closest('.feed-item');
+                const feedback = form.querySelector('.share-feedback');
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: new FormData(form),
+                })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.shared) {
+                            slide.querySelector('.share-count').textContent = data.shares_count;
+                            feedback.textContent = 'Shared to ' + data.target + ' (' + data.recipient + ')!';
+                            feedback.style.display = 'block';
+                            form.querySelector('input[name="note"]').value = '';
+                        }
+                    });
+            });
+        });
+
+        // AJAX Like toggle
+        document.querySelectorAll('.like-form').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                const btn = form.querySelector('button[type="submit"]');
+                const svg = btn.querySelector('svg');
+                const countEl = btn.querySelector('.like-count');
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: new FormData(form),
+                })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        btn.classList.toggle('is-liked', data.liked);
+                        svg.setAttribute('fill', data.liked ? 'currentColor' : 'none');
+                        countEl.textContent = data.likes_count;
+                    });
+            });
+        });
+
+        // AJAX Comment submit
+        document.querySelectorAll('.comment-form').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                const slide = form.closest('.feed-item');
+                const list = slide.querySelector('.comments-list');
+                const input = form.querySelector('input[name="text"]');
+                const countEl = slide.querySelector('.comment-count');
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: new FormData(form),
+                })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (data.text) {
+                            const empty = list.querySelector('.no-comments');
+                            if (empty) empty.remove();
+                            const item = document.createElement('div');
+                            item.className = 'comment-item';
+                            const authorSpan = document.createElement('span');
+                            authorSpan.className = 'comment-author';
+                            authorSpan.textContent = data.author;
+                            const roleSpan = document.createElement('span');
+                            roleSpan.className = 'comment-role';
+                            roleSpan.textContent = data.role;
+                            const textDiv = document.createElement('div');
+                            textDiv.style.marginTop = '2px';
+                            textDiv.textContent = data.text;
+                            item.appendChild(authorSpan);
+                            item.appendChild(roleSpan);
+                            item.appendChild(textDiv);
+                            list.appendChild(item);
+                            list.scrollTop = list.scrollHeight;
+                            countEl.textContent = data.comments_count;
+                            input.value = '';
+                        }
+                    });
+            });
+        });
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | Alumni Portal{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-layout {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .panel-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .panel-card h2 {
+        margin: 0 0 12px;
+        font-size: 1.08rem;
+    }
+
+    .role-pill {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        margin-bottom: 14px;
+    }
+
+    .profile-form-grid {
+        display: grid;
+        gap: 14px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .form-group label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .form-group input {
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        font-size: 0.9rem;
+        outline: none;
+    }
+
+    .form-group input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .primary-btn {
+        height: 40px;
+        padding: 0 18px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: fit-content;
+    }
+
+    .primary-btn:hover {
+        background-color: var(--accent-hover);
+    }
+
+    .role-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .role-item {
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        background-color: #f8fafc;
+    }
+
+    .role-item.current {
+        border-color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+
+    .role-item strong {
+        display: block;
+        font-size: 0.92rem;
+        margin-bottom: 4px;
+    }
+
+    .role-item p {
+        margin: 0;
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-layout">
+    <section class="panel-card">
+        {% if user.is_authenticated %}
+            <h2>{{ user.get_full_name|default:user.username }}</h2>
+            <span class="role-pill">Role: {{ user_role_label }}</span>
+
+            <form method="post" class="profile-form-grid">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                    <small style="color: var(--danger);">{{ field.errors|join:", " }}</small>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="primary-btn">Save Profile</button>
+            </form>
+        {% else %}
+            <h2>Guest Account</h2>
+            <p style="color: var(--text-secondary); margin: 0 0 16px;">Sign in to view your assigned portal role and update your profile details.</p>
+            <a href="{% url 'login' %}" class="primary-btn">Sign In</a>
+        {% endif %}
+    </section>
+
+    <section class="panel-card">
+        <h2>Portal User Roles</h2>
+        <div class="role-list">
+            {% for role_info in role_definitions %}
+            <div class="role-item {% if user_role == role_info.key %}current{% endif %}">
+                <strong>{{ role_info.label }}</strong>
+                <p>{{ role_info.summary }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "portal/section.html" %}
+
+{% block content %}
+{{ block.super }}
+{% include "portal/_shared_reels_list.html" with shared_items=shared_items %}
+{% endblock %}
+

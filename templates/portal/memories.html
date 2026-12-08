@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} | Alumni Portal{% endblock %}
+{% block page_title %}{{ section.title }}{% endblock %}
+
+{% block page_actions %}
+{% if can_upload_memory %}
+<a href="{% url 'upload_memory' %}" class="action-btn">+ Upload Photo</a>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent);
+        color: #ffffff;
+        font-size: 0.88rem;
+        font-weight: 600;
+        transition: background-color var(--transition);
+    }
+
+    .action-btn:hover {
+        background-color: var(--accent-hover);
+    }
+
+    .search-pill {
+        display: inline-block;
+        margin-bottom: 16px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        grid-auto-rows: 1fr;
+        gap: 18px;
+        align-items: stretch;
+    }
+
+    .memory-card {
+        height: 100%;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .memory-photo-btn {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: none;
+        background: #0f172a;
+        cursor: pointer;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .memory-photo {
+        width: 100%;
+        height: 230px;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.2s ease;
+    }
+
+    .memory-photo-btn:hover .memory-photo {
+        transform: scale(1.03);
+    }
+
+    .memory-body {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 1;
+    }
+
+    .memory-desc {
+        margin: 0;
+        font-size: 0.92rem;
+        line-height: 1.55;
+        color: var(--text-primary);
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .memory-footer {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+    }
+
+    .memory-author-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .memory-author {
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .btn-remove-memory {
+        padding: 4px 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid #fecaca;
+        background-color: #fef2f2;
+        color: var(--danger);
+        font-size: 0.76rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-remove-memory:hover {
+        background-color: #fee2e2;
+    }
+
+    .empty-state {
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 40px 24px;
+        text-align: center;
+        color: var(--text-secondary);
+    }
+
+    .empty-state p {
+        margin: 0 0 16px;
+    }
+
+    /* Lightbox Modal */
+    .lightbox-backdrop {
+        position: fixed;
+        inset: 0;
+        background-color: rgba(15, 23, 42, 0.85);
+        z-index: 60;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .lightbox-backdrop.open {
+        display: flex;
+    }
+
+    .lightbox-card {
+        width: 100%;
+        max-width: 760px;
+        background-color: var(--bg-surface);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.4);
+        position: relative;
+    }
+
+    .lightbox-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        background-color: rgba(15, 23, 42, 0.75);
+        color: #ffffff;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .lightbox-img {
+        width: 100%;
+        max-height: 70vh;
+        object-fit: contain;
+        background-color: #0f172a;
+        display: block;
+    }
+
+    .lightbox-info {
+        padding: 16px 20px;
+    }
+
+    .lightbox-desc {
+        margin: 0 0 8px;
+        font-size: 0.96rem;
+        line-height: 1.55;
+        color: var(--text-primary);
+        white-space: pre-line;
+    }
+
+    .lightbox-meta {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+    }
+
+    @media (max-width: 640px) {
+        .gallery-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if search_query %}
+<span class="search-pill">Showing results for: "{{ search_query }}"</span>
+{% endif %}
+
+{% if memories %}
+<div class="gallery-grid">
+    {% for memory in memories %}
+    <article class="memory-card">
+        <button
+            type="button"
+            class="memory-photo-btn"
+            data-src="{{ memory.image.url }}"
+            data-desc="{{ memory.description }}"
+            data-meta="Uploaded by {{ memory.uploaded_by.get_full_name|default:memory.uploaded_by.username }} ({{ memory.uploaded_by.profile.get_role_display }}) · {{ memory.created_at|timesince }} ago"
+            aria-label="View memory photo"
+        >
+            <img src="{{ memory.image.url }}" alt="{{ memory.description|truncatechars:60 }}" class="memory-photo">
+        </button>
+
+        <div class="memory-body">
+            <p class="memory-desc">{{ memory.description }}</p>
+            <div class="memory-footer">
+                <div class="memory-author-wrap">
+                    <span class="memory-author">
+                        {{ memory.uploaded_by.get_full_name|default:memory.uploaded_by.username }}
+                        ({{ memory.uploaded_by.profile.get_role_display }})
+                    </span>
+                    <span>{{ memory.created_at|timesince }} ago</span>
+                </div>
+                {% if can_admin_delete or memory.uploaded_by_id == request.user.id %}
+                <form method="post" action="{% url 'delete_memory' memory.id %}" onsubmit="return confirm('Remove this photo from Memories?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-remove-memory">Remove</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No memory photos have been uploaded yet.</p>
+    {% if can_upload_memory %}
+    <a href="{% url 'upload_memory' %}" class="action-btn">+ Upload Photo</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Lightbox Modal -->
+<div class="lightbox-backdrop" id="memoryLightbox" role="dialog" aria-modal="true" aria-label="Memory photo preview">
+    <div class="lightbox-card">
+        <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close">&times;</button>
+        <img src="" alt="" class="lightbox-img" id="lightboxImg">
+        <div class="lightbox-info">
+            <p class="lightbox-desc" id="lightboxDesc"></p>
+            <div class="lightbox-meta" id="lightboxMeta"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const lightbox = document.getElementById('memoryLightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxDesc = document.getElementById('lightboxDesc');
+        const lightboxMeta = document.getElementById('lightboxMeta');
+        const closeBtn = document.getElementById('lightboxClose');
+        if (!lightbox) return;
+
+        function closeLightbox() {
+            lightbox.classList.remove('open');
+            lightboxImg.src = '';
+        }
+
+        document.querySelectorAll('.memory-photo-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                lightboxImg.src = btn.getAttribute('data-src');
+                lightboxDesc.textContent = btn.getAttribute('data-desc');
+                lightboxMeta.textContent = btn.getAttribute('data-meta');
+                lightbox.classList.add('open');
+            });
+        });
+
+        closeBtn.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', function (event) {
+            if (event.target === lightbox) closeLightbox();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') closeLightbox();
+        });
+    })();
+</script>
+{% endblock %}
+
