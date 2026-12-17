@@ -3,6 +3,9 @@
 from datetime import datetime, timedelta
 
 from django.contrib.auth import get_user_model
+from django.conf import settings
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
@@ -17,6 +20,18 @@ from .models import (
 )
 
 User = get_user_model()
+
+
+def send_notification_email(recipient, subject, message):
+    """Best-effort email delivery; the portal remains usable without SMTP settings."""
+    if not getattr(settings, "EMAIL_HOST", "") or not getattr(settings, "DEFAULT_FROM_EMAIL", "") or not recipient.email:
+        return False
+    body = render_to_string("portal/email/notification.txt", {"subject": subject, "message": message})
+    try:
+        EmailMultiAlternatives(subject, body, settings.DEFAULT_FROM_EMAIL, [recipient.email]).send(fail_silently=True)
+        return True
+    except Exception:
+        return False
 
 
 def format_time_12h(time_obj):

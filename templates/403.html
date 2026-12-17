@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Access Denied | Prestumni{% endblock %}
+{% block page_title %}Access Denied{% endblock %}
+{% block content %}
+{% include "_error_view.html" with code="403" badge="Access Restricted" heading="You do not have permission" message="This page is not available for your current account role. Switch roles or return to the main dashboard." %}
+{% endblock %}

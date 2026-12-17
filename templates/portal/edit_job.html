@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Job | Alumni Portal{% endblock %}
+{% block page_title %}Edit Job Listing{% endblock %}
+{% block page_header %}{% endblock %}
+{% block nav_career_hub %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .job-studio {
+        max-width: 820px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .studio-hero {
+        background: linear-gradient(135deg, #102A43 0%, #1A3C5E 100%);
+        border-radius: var(--radius-lg);
+        padding: 24px 28px;
+        color: #FFFFFF;
+        box-shadow: var(--shadow-md);
+    }
+
+    .studio-hero-eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #F5EBD0;
+        margin-bottom: 6px;
+    }
+
+    .studio-hero-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: #FFFFFF;
+    }
+
+    .studio-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 26px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .job-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .form-field.is-full {
+        grid-column: 1 / -1;
+    }
+
+    .form-field label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .job-form-grid input,
+    .job-form-grid select,
+    .job-form-grid textarea {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 14px;
+    }
+
+    .job-form-grid textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .job-form-grid input:focus,
+    .job-form-grid select:focus,
+    .job-form-grid textarea:focus {
+        outline: none;
+        border-color: var(--color-link);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .form-error {
+        font-size: 12px;
+        font-weight: 600;
+        color: #DC2626;
+    }
+
+    .form-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .btn-primary {
+        padding: 11px 22px;
+        border: none;
+        border-radius: 999px;
+        background-color: var(--brand-primary);
+        color: #FFFFFF;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-secondary {
+        padding: 10px 20px;
+        border: 1px solid var(--border-color);
+        border-radius: 999px;
+        background-color: var(--bg-surface);
+        color: var(--text-secondary);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    @media (max-width: 640px) {
+        .job-form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="job-studio">
+    <div>
+        <a href="{% url 'career_hub' %}" class="back-link">&larr; Back to Career Hub</a>
+    </div>
+
+    <section class="studio-hero">
+        <div class="studio-hero-eyebrow">Prestige Public School · Career Hub</div>
+        <h1 class="studio-hero-title">Edit Job Listing</h1>
+    </section>
+
+    <div class="studio-card">
+        {% if form.non_field_errors %}
+        <div class="form-error" style="margin-bottom: 14px;">{{ form.non_field_errors|join:", " }}</div>
+        {% endif %}
+
+        <form method="post" class="job-form-grid">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-field {% if field.name == 'title' or field.name == 'caption' or field.name == 'requirements' %}is-full{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                {{ field }}
+                {% if field.errors %}
+                <span class="form-error">{{ field.errors|join:", " }}</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Save Changes</button>
+                <a href="{% url 'career_hub' %}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

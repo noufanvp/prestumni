@@ -1,127 +1,579 @@
 {% extends "base.html" %}
 
-{% block title %}Administration | Alumni Portal{% endblock %}
-{% block page_title %}Administration{% endblock %}
-
-{% block page_actions %}
-<a href="{% url 'create_teacher' %}" class="action-btn">+ Create Teacher Account</a>
-{% endblock %}
+{% block title %}School Administration | Alumni Portal{% endblock %}
+{% block page_title %}School Administration{% endblock %}
+{% block page_header %}{% endblock %}
 
 {% block extra_css %}
 <style>
-    .role-stats {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 14px;
-        margin-bottom: 22px;
+    .admin-shell {
+        max-width: 1240px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
     }
 
-    .stat-card {
-        background-color: var(--bg-surface);
+    .admin-hero {
+        background: linear-gradient(135deg, #102A43 0%, #1A3C5E 100%);
+        border-radius: var(--radius-lg);
+        padding: 24px 28px;
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+        box-shadow: var(--shadow-md);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .admin-hero::after {
+        content: "";
+        position: absolute;
+        right: -40px;
+        top: -40px;
+        width: 210px;
+        height: 210px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0) 70%);
+        pointer-events: none;
+    }
+
+    .admin-hero-copy {
+        position: relative;
+        z-index: 1;
+    }
+
+    .admin-eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #F5EBD0;
+        margin-bottom: 5px;
+    }
+
+    .admin-hero-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: #FFFFFF;
+    }
+
+    .admin-hero-sub {
+        margin: 6px 0 0;
+        font-size: 14px;
+        color: rgba(248, 250, 252, 0.84);
+    }
+
+    .admin-hero-actions {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .hero-gold-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 18px;
+        border-radius: 999px;
+        background: #D4AF37;
+        color: #102A43;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .hero-gold-btn:hover { background: #E2BF4B; }
+
+    .hero-ghost-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 18px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: #FFFFFF;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .hero-ghost-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+    /* KPI Grid */
+    .admin-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .admin-card {
+        background: var(--bg-surface);
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        padding: 18px;
+        border-radius: var(--radius-lg);
+        padding: 18px 20px;
         box-shadow: var(--shadow-sm);
     }
 
-    .stat-label {
-        font-size: 0.84rem;
+    .admin-card span {
+        display: block;
         color: var(--text-muted);
+        font-size: 12px;
         font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
     }
 
-    .stat-value {
+    .admin-card strong {
+        display: block;
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--text-primary);
         margin-top: 6px;
-        font-size: 1.6rem;
+    }
+
+    /* Main 2-Col Layout */
+    .admin-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(290px, 0.75fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .admin-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0;
+    }
+
+    .admin-panel {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+
+    .admin-panel-head {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .admin-panel-head h2 {
+        margin: 0;
+        font-size: 16px;
         font-weight: 700;
         color: var(--text-primary);
     }
 
-    .table-card {
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        overflow-x: auto;
-        box-shadow: var(--shadow-sm);
+    .admin-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--border-color);
+        background: var(--bg-main);
     }
 
-    .users-table {
+    .admin-toolbar input,
+    .admin-toolbar select {
+        height: 38px;
+        padding: 0 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-family: inherit;
+    }
+
+    .admin-toolbar input:focus,
+    .admin-toolbar select:focus,
+    .admin-form-grid input:focus,
+    .admin-form-grid select:focus,
+    .admin-form-grid textarea:focus {
+        outline: none;
+        border-color: var(--color-link);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .admin-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.9rem;
+        font-size: 13px;
     }
 
-    .users-table th,
-    .users-table td {
-        padding: 12px 16px;
-        text-align: left;
+    .admin-table th,
+    .admin-table td {
+        padding: 12px 14px;
         border-bottom: 1px solid var(--border-color);
+        text-align: left;
+        color: var(--text-primary);
     }
 
-    .users-table th {
-        background-color: #f8fafc;
-        font-size: 0.78rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+    .admin-table th {
+        background: var(--bg-main);
         color: var(--text-muted);
+        text-transform: uppercase;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
     }
 
-    .action-btn {
+    .status {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .status-verified, .status-active { background: rgba(22, 163, 74, 0.14); color: #15803D; }
+    .status-pending { background: rgba(212, 175, 55, 0.22); color: #92400E; }
+    .status-rejected { background: rgba(220, 38, 38, 0.12); color: #DC2626; }
+    .status-inactive { background: var(--bg-main); color: var(--text-muted); border: 1px solid var(--border-color); }
+
+    .admin-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .admin-actions form { display: inline; }
+
+    .admin-btn {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        height: 40px;
-        padding: 0 16px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.88rem;
+        justify-content: center;
+        height: 32px;
+        padding: 0 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 999px;
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 12px;
         font-weight: 600;
-        transition: background-color var(--transition);
+        text-decoration: none;
+        cursor: pointer;
     }
 
-    .action-btn:hover {
-        background-color: var(--accent-hover);
+    .admin-btn:hover { border-color: var(--brand-primary); }
+
+    .admin-btn.primary {
+        background: var(--brand-primary);
+        border-color: var(--brand-primary);
+        color: #FFFFFF;
+    }
+
+    .admin-btn.primary:hover { background: var(--brand-primary-hover); }
+
+    .admin-btn.danger {
+        border-color: rgba(220, 38, 38, 0.3);
+        background: rgba(220, 38, 38, 0.08);
+        color: #DC2626;
+    }
+
+    .admin-forms-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        padding: 18px 20px;
+    }
+
+    .admin-subbox {
+        padding: 16px;
+        border-radius: 14px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-main);
+    }
+
+    .admin-subbox-title {
+        margin: 0 0 12px;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .admin-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .admin-form-grid label,
+    .admin-form-grid p {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .admin-form-grid input:not([type="checkbox"]),
+    .admin-form-grid textarea,
+    .admin-form-grid select {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-family: inherit;
+    }
+
+    .admin-form-grid .wide { grid-column: 1 / -1; }
+
+    .admin-list-items {
+        padding: 0 20px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .admin-list-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-main);
+    }
+
+    .activity-list {
+        list-style: none;
+        margin: 0;
+        padding: 8px 18px;
+    }
+
+    .activity-list li {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 13px;
+        color: var(--text-primary);
+    }
+
+    .activity-list li:last-child { border: 0; }
+
+    .activity-list time {
+        display: block;
+        font-size: 11.5px;
+        color: var(--text-muted);
+        margin-top: 3px;
+    }
+
+    .empty-row {
+        text-align: center;
+        color: var(--text-muted);
+        padding: 20px !important;
+        font-size: 13px;
+    }
+
+    @media (max-width: 1024px) {
+        .admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .admin-layout, .admin-forms-split { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+        .admin-grid, .admin-form-grid { grid-template-columns: 1fr; }
+        .admin-table { min-width: 680px; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="role-stats">
-    {% for stat in role_counts %}
-    <div class="stat-card">
-        <div class="stat-label">{{ stat.label }}</div>
-        <div class="stat-value">{{ stat.count }}</div>
-    </div>
-    {% endfor %}
-</div>
+<div class="admin-shell">
+    <section class="admin-hero">
+        <div class="admin-hero-copy">
+            <div class="admin-eyebrow">Prestige Public School · Management Console</div>
+            <h1 class="admin-hero-title">School Administration</h1>
+            <p class="admin-hero-sub">Manage alumni accounts, verifications, faculty records, announcements, and community communications.</p>
+        </div>
+        <div class="admin-hero-actions">
+            <a href="{% url 'create_principal' %}" class="hero-gold-btn">+ Create Principal</a>
+            <a href="{% url 'create_teacher' %}" class="hero-ghost-btn">+ Create Teacher</a>
+            <a href="{% url 'create_alumni' %}" class="hero-ghost-btn">+ Create Alumni</a>
+        </div>
+    </section>
 
-<div class="table-card">
-    <table class="users-table">
-        <thead>
-            <tr>
-                <th>Username</th>
-                <th>Role</th>
-                <th>Phone</th>
-                <th>Batch</th>
-                <th>Workplace</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for profile in profiles %}
-            <tr>
-                <td>{{ profile.user.get_full_name|default:profile.user.username }}</td>
-                <td>{{ profile.get_role_display }}</td>
-                <td>{{ profile.phone|default:"-" }}</td>
-                <td>{{ profile.batch|default:"-" }}</td>
-                <td>{{ profile.work_place|default:"-" }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="5">No user profiles found.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="admin-grid">
+        <div class="admin-card"><span>Total Alumni</span><strong>{{ alumni_count }}</strong></div>
+        <div class="admin-card"><span>Verified Alumni</span><strong>{{ verified_count }}</strong></div>
+        <div class="admin-card"><span>Pending Verification</span><strong>{{ pending_verifications }}</strong></div>
+        <div class="admin-card"><span>Teachers</span><strong>{{ teachers.count }}</strong></div>
+    </div>
+
+    <div class="admin-layout">
+        <div class="admin-stack">
+            <!-- Alumni Management -->
+            <section class="admin-panel">
+                <div class="admin-panel-head">
+                    <h2>Alumni Management</h2>
+                    <div class="admin-actions">
+                        <a href="{% url 'create_alumni' %}" class="admin-btn primary">+ Add Alumni</a>
+                        <a href="?export=csv" class="admin-btn">Export CSV</a>
+                    </div>
+                </div>
+                <form method="get" class="admin-toolbar">
+                    <input type="search" name="q" value="{{ search_query }}" placeholder="Search name or alumni ID...">
+                    <select name="batch">
+                        <option value="">All batches</option>
+                        {% for year in batch_years %}
+                        <option value="{{ year }}">{{ year }}</option>
+                        {% endfor %}
+                    </select>
+                    <select name="verification">
+                        <option value="">All verification statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="verified">Verified</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                    <button type="submit" class="admin-btn primary">Search</button>
+                </form>
+                <div style="overflow-x:auto">
+                    <table class="admin-table">
+                        <thead><tr><th>Alumni</th><th>ID</th><th>Batch</th><th>Verification</th><th>Account</th><th>Registered</th><th>Actions</th></tr></thead>
+                        <tbody>
+                        {% for profile in alumni_profiles %}
+                        <tr>
+                            <td><strong>{{ profile.user.get_full_name|default:profile.user.username }}</strong></td>
+                            <td>{{ profile.alumni_id|default:"-" }}</td>
+                            <td>{{ profile.batch|default:"-" }}</td>
+                            <td><span class="status status-{{ profile.verification_status }}">{{ profile.verification_status|title }}</span></td>
+                            <td><span class="status {% if profile.user.is_active %}status-active{% else %}status-inactive{% endif %}">{% if profile.user.is_active %}Active{% else %}Suspended{% endif %}</span></td>
+                            <td>{{ profile.user.date_joined|date:"Y-m-d" }}</td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a class="admin-btn" href="{% url 'administration_edit_alumni' profile.id %}" title="Edit" aria-label="Edit" style="padding: 0 10px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></a>
+                                    <form method="post" action="{% url 'administration_assign_id' profile.id %}">{% csrf_token %}<input type="hidden" name="alumni_id" value=""><button class="admin-btn" type="submit">Generate ID</button></form>
+                                    <form method="post" action="{% url 'administration_reset_otp' profile.id %}" onsubmit="return confirm('Generate a new one-time password for this user?');">{% csrf_token %}<button class="admin-btn" type="submit">Reset OTP</button></form>
+                                    <form method="post" action="{% url 'administration_toggle_account' profile.id %}" onsubmit="return confirm('Suspend or reactivate this account?');">{% csrf_token %}<button class="admin-btn danger" type="submit">{% if profile.user.is_active %}Suspend{% else %}Reactivate{% endif %}</button></form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="empty-row">No alumni match these filters.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Administrative Communication -->
+            <section class="admin-panel">
+                <div class="admin-panel-head">
+                    <h2>Administrative Communication</h2>
+                </div>
+                <form method="post" action="{% url 'administration_send_broadcast' %}" class="admin-form-grid" style="padding: 18px 20px;">
+                    {% csrf_token %}
+                    {% for field in broadcast_form %}
+                    <label class="{% if field.name == 'subject' or field.name == 'message' %}wide{% endif %}">
+                        {{ field.label }}
+                        {{ field }}
+                    </label>
+                    {% endfor %}
+                    <div class="wide"><button class="admin-btn primary">Send notification</button></div>
+                </form>
+                <ul class="activity-list">
+                    {% for broadcast in broadcasts %}
+                    <li><strong>{{ broadcast.subject }}</strong><time>{{ broadcast.recipient_count }} recipients &middot; {{ broadcast.created_at|date:"M d, Y H:i" }}</time></li>
+                    {% empty %}
+                    <li>No broadcasts yet.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </div>
+
+        <!-- Right Sidebar -->
+        <aside class="admin-stack">
+            <section class="admin-panel">
+                <div class="admin-panel-head">
+                    <h2>Principals</h2>
+                    <a href="{% url 'create_principal' %}" class="admin-btn primary">+ Add</a>
+                </div>
+                <ul class="activity-list">
+                    {% for profile in principals %}
+                    <li style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                        <div>
+                            <strong>{{ profile.user.get_full_name|default:profile.user.username }}</strong>
+                            {% if profile.is_current_principal %}<span class="status status-verified" style="margin-left: 6px;">Present</span>{% endif %}
+                            <div style="font-size: 12px; color: var(--text-muted);">
+                                <code>{{ profile.user.username }}</code>{% if profile.tenure_label %} · {{ profile.tenure_label }}{% endif %}
+                            </div>
+                        </div>
+                        <div class="admin-actions">
+                            <a href="{% url 'administration_edit_principal' profile.id %}" class="admin-btn" title="Edit" aria-label="Edit" style="padding: 0 10px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></a>
+                            <form method="post" action="{% url 'administration_reset_otp' profile.id %}" onsubmit="return confirm('Generate a new one-time password for this principal?');">
+                                {% csrf_token %}
+                                <button type="submit" class="admin-btn">Reset OTP</button>
+                            </form>
+                        </div>
+                    </li>
+                    {% empty %}
+                    <li>No principals found.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <section class="admin-panel">
+                <div class="admin-panel-head">
+                    <h2>Teachers</h2>
+                    <a href="{% url 'create_teacher' %}" class="admin-btn primary">+ Add</a>
+                </div>
+                <ul class="activity-list">
+                    {% for profile in teachers %}
+                    <li style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                        <div>
+                            <strong>{{ profile.user.get_full_name|default:profile.user.username }}</strong>
+                            <div style="font-size: 12px; color: var(--text-muted);">
+                                <code>{{ profile.user.username }}</code> · {{ profile.designation|default:"Teacher" }}
+                            </div>
+                        </div>
+                        <div class="admin-actions">
+                            <a href="{% url 'administration_edit_teacher' profile.id %}" class="admin-btn" title="Edit" aria-label="Edit" style="padding: 0 10px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></a>
+                            <form method="post" action="{% url 'administration_reset_otp' profile.id %}" onsubmit="return confirm('Generate a new one-time password for this teacher?');">
+                                {% csrf_token %}
+                                <button type="submit" class="admin-btn">Reset OTP</button>
+                            </form>
+                        </div>
+                    </li>
+                    {% empty %}
+                    <li>No teachers found.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <section class="admin-panel">
+                <div class="admin-panel-head"><h2>Recent Registrations</h2></div>
+                <ul class="activity-list">
+                    {% for profile in recent_registrations %}
+                    <li><strong>{{ profile.user.get_full_name|default:profile.user.username }}</strong><time>{{ profile.user.date_joined|date:"M d, Y H:i" }}</time></li>
+                    {% empty %}
+                    <li>No registrations.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+        </aside>
+    </div>
 </div>
 {% endblock %}

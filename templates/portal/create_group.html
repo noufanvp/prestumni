@@ -2,127 +2,247 @@
 
 {% block title %}Create Group | Alumni Portal{% endblock %}
 {% block page_title %}Create New Group{% endblock %}
+{% block page_header %}{% endblock %}
+{% block nav_messages %}active{% endblock %}
 
 {% block extra_css %}
 <style>
-    .form-card {
-        max-width: 540px;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        padding: 26px;
-        box-shadow: var(--shadow-sm);
+    .group-studio {
+        max-width: 720px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
     }
 
-    .form-intro {
-        margin: 0 0 18px;
-        font-size: 0.9rem;
-        color: var(--text-secondary);
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: var(--shadow-sm);
+        width: fit-content;
+        transition: border-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+    }
+
+    .back-link:hover {
+        border-color: var(--brand-primary);
+        color: var(--brand-primary);
+        transform: translateY(-1px);
+    }
+
+    :root[data-theme="dark"] .back-link:hover {
+        border-color: var(--brand-secondary);
+        color: var(--brand-secondary);
+    }
+
+    .studio-hero {
+        background: linear-gradient(135deg, #102A43 0%, #1A3C5E 100%);
+        border-radius: var(--radius-lg);
+        padding: 24px 28px;
+        color: #FFFFFF;
+        box-shadow: var(--shadow-md);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .studio-hero::after {
+        content: "";
+        position: absolute;
+        right: -40px;
+        top: -40px;
+        width: 190px;
+        height: 190px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0) 70%);
+        pointer-events: none;
+    }
+
+    .studio-hero-eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #F5EBD0;
+        margin-bottom: 6px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .studio-hero-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: #FFFFFF;
+        position: relative;
+        z-index: 1;
+    }
+
+    .studio-hero-sub {
+        margin: 6px 0 0;
+        font-size: 14px;
         line-height: 1.5;
+        color: rgba(248, 250, 252, 0.84);
+        position: relative;
+        z-index: 1;
+    }
+
+    .form-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 26px 28px;
+        box-shadow: var(--shadow-sm);
     }
 
     .group-form {
         display: grid;
-        gap: 14px;
+        gap: 16px;
     }
 
     .form-field {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 7px;
     }
 
     .form-field label {
-        font-size: 0.85rem;
+        font-size: 13px;
         font-weight: 600;
         color: var(--text-primary);
     }
 
-    .form-field input[type="text"] {
-        height: 40px;
-        padding: 0 12px;
+    .form-field input[type="text"],
+    .form-field textarea {
+        width: 100%;
+        padding: 11px 14px;
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-sm);
-        font-size: 0.9rem;
+        border-radius: 12px;
+        background-color: var(--bg-main);
+        color: var(--text-primary);
+        font-size: 14px;
         font-family: inherit;
-        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .form-field input[type="text"]:focus {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    .form-field input[type="text"] {
+        height: 44px;
+    }
+
+    .form-field input[type="text"]:focus,
+    .form-field textarea:focus {
+        outline: none;
+        border-color: var(--color-link);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
 
     .form-error {
-        font-size: 0.82rem;
-        color: var(--danger);
+        font-size: 12px;
+        font-weight: 600;
+        color: #DC2626;
+    }
+
+    .form-error-banner {
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: rgba(220, 38, 38, 0.08);
+        border: 1px solid rgba(220, 38, 38, 0.25);
+        color: #DC2626;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 14px;
     }
 
     .form-actions {
         display: flex;
         align-items: center;
         gap: 12px;
-        margin-top: 6px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-color);
+        flex-wrap: wrap;
     }
 
     .btn-primary {
         height: 40px;
-        padding: 0 18px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.9rem;
+        padding: 0 22px;
+        border: none;
+        border-radius: 999px;
+        background-color: var(--brand-primary);
+        color: #FFFFFF;
+        font-size: 13.5px;
         font-weight: 600;
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+        transition: background-color 0.2s ease, transform 0.2s ease;
     }
 
     .btn-primary:hover {
-        background-color: var(--accent-hover);
+        background-color: var(--brand-primary-hover);
+        transform: translateY(-1px);
     }
 
     .btn-secondary {
         height: 40px;
-        padding: 0 16px;
-        border-radius: var(--radius-sm);
+        padding: 0 18px;
+        border-radius: 999px;
         border: 1px solid var(--border-color);
+        background-color: var(--bg-surface);
         display: inline-flex;
         align-items: center;
-        font-size: 0.88rem;
+        font-size: 13.5px;
+        font-weight: 600;
         color: var(--text-secondary);
+        text-decoration: none;
     }
 
     .btn-secondary:hover {
-        background-color: #f8fafc;
+        border-color: var(--text-primary);
+        color: var(--text-primary);
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="form-card">
-    <p class="form-intro">
-        Create a new group chat for your batch, department, club, or interest area.
-    </p>
+<div class="group-studio">
+    <a href="{% url 'groups' %}" class="back-link">&larr; Back to Groups</a>
 
-    {% if form.non_field_errors %}
-    <div class="form-error" style="margin-bottom: 12px;">{{ form.non_field_errors|join:", " }}</div>
-    {% endif %}
+    <section class="studio-hero">
+        <div class="studio-hero-eyebrow">Prestige Public School · Community Groups</div>
+        <h1 class="studio-hero-title">Create New Group</h1>
+        <p class="studio-hero-sub">
+            Start a group chat for your batch, department, club, or shared interest area.
+        </p>
+    </section>
 
-    <form method="post" class="group-form">
-        {% csrf_token %}
-        {% for field in form %}
-        <div class="form-field">
-            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
-            {{ field }}
-            {% if field.errors %}
-            <span class="form-error">{{ field.errors|join:", " }}</span>
-            {% endif %}
-        </div>
-        {% endfor %}
+    <div class="form-card">
+        {% if form.non_field_errors %}
+        <div class="form-error-banner">{{ form.non_field_errors|join:", " }}</div>
+        {% endif %}
 
-        <div class="form-actions">
-            <button type="submit" class="btn-primary">Create Group</button>
-            <a href="{% url 'messages' %}?tab=groups" class="btn-secondary">Cancel</a>
-        </div>
-    </form>
+        <form method="post" class="group-form">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                {{ field }}
+                {% if field.errors %}
+                <span class="form-error">{{ field.errors|join:", " }}</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Create Group</button>
+                <a href="{% url 'groups' %}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
 </div>
 {% endblock %}
-

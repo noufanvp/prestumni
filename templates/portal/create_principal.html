@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block title %}Create Principal | Prestumni{% endblock %}
+{% block page_title %}Create Principal{% endblock %}
+{% block page_header %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .acct-studio {
+        max-width: 820px;
+        margin: 0 auto;
+        display: grid;
+        gap: 18px;
+        color: var(--text-primary);
+    }
+
+    .acct-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        font-size: 0.84rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .acct-back:hover { border-color: #D4AF37; }
+
+    .acct-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 26px 30px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #102A43 0%, #163656 100%);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        color: #ffffff;
+    }
+    .acct-eyebrow {
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #F5EBD0;
+        margin-bottom: 6px;
+    }
+    .acct-hero h1 {
+        margin: 0 0 6px;
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: #ffffff;
+    }
+    .acct-hero p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.84);
+    }
+
+    .acct-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 26px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .acct-note {
+        padding: 13px 16px;
+        border-radius: 12px;
+        background: var(--bg-main);
+        border: 1px solid rgba(212, 175, 55, 0.4);
+        font-size: 0.86rem;
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+    }
+    .acct-note strong { color: var(--text-primary); }
+
+    .acct-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .acct-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .acct-field.is-full { grid-column: 1 / -1; }
+    .acct-field label {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+    .acct-field input:not([type="checkbox"]) {
+        width: 100%;
+        min-height: 42px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-main);
+        color: var(--text-primary);
+        font: inherit;
+        font-size: 0.9rem;
+    }
+    .acct-field input:not([type="checkbox"]):focus {
+        outline: none;
+        border-color: var(--color-link);
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+    }
+    .acct-check {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--bg-main);
+        border: 1px solid var(--border-color);
+    }
+    .acct-check input {
+        width: 18px;
+        height: 18px;
+        accent-color: #102A43;
+    }
+    .acct-err {
+        color: #dc2626;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .acct-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 22px;
+        flex-wrap: wrap;
+    }
+    .acct-btn-primary,
+    .acct-btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 0 22px;
+        border-radius: 999px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid transparent;
+    }
+    .acct-btn-primary {
+        background: #102A43;
+        color: #ffffff;
+    }
+    .acct-btn-primary:hover { background: #163656; }
+    .acct-btn-secondary {
+        background: var(--bg-main);
+        color: var(--text-primary);
+        border-color: var(--border-color);
+    }
+    .acct-btn-secondary:hover { border-color: #D4AF37; }
+    [data-theme="dark"] .acct-btn-primary {
+        background: #D4AF37;
+        color: #102A43;
+    }
+
+    @media (max-width: 680px) {
+        .acct-grid { grid-template-columns: 1fr; }
+        .acct-field.is-full { grid-column: auto; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="acct-studio">
+    <a class="acct-back" href="{% if next_target == 'directory' %}{% url 'directory' %}?role=principal{% else %}{% url 'administration' %}{% endif %}">
+        ← Back to {% if next_target == 'directory' %}Directory{% else %}Administration{% endif %}
+    </a>
+
+    <section class="acct-hero">
+        <div class="acct-eyebrow">Prestige Public School · Principal Provisioning</div>
+        <h1>Create Principal Account</h1>
+        <p>Provision a dedicated Principal account with tenure years and auto-generated credentials.</p>
+    </section>
+
+    <div class="acct-card">
+        <div class="acct-note">
+            <strong>Auto-Generated Credentials:</strong> User ID is generated as <code>pres@prn&lt;serial&gt;</code> with a unique 8-character one-time password. The Principal will be prompted to set a personal password on first login.
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if next_target %}<input type="hidden" name="next" value="{{ next_target }}">{% endif %}
+
+            {% if form.non_field_errors %}
+            <div class="acct-err" style="margin-bottom: 14px;">{{ form.non_field_errors|join:", " }}</div>
+            {% endif %}
+
+            <div class="acct-grid">
+                {% for field in form %}
+                    {% if field.name == 'is_current_principal' %}
+                    <div class="acct-field acct-check is-full">
+                        {{ field }}
+                        <label for="{{ field.id_for_label }}" style="margin: 0; cursor: pointer;">{{ field.label }}</label>
+                        {% if field.errors %}<span class="acct-err">{{ field.errors|join:", " }}</span>{% endif %}
+                    </div>
+                    {% else %}
+                    <div class="acct-field {% if field.name == 'photo' %}is-full{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                        {{ field }}
+                        {% if field.errors %}<span class="acct-err">{{ field.errors|join:", " }}</span>{% endif %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <div class="acct-actions">
+                <button type="submit" class="acct-btn-primary">Create Principal Account</button>
+                <a class="acct-btn-secondary" href="{% if next_target == 'directory' %}{% url 'directory' %}?role=principal{% else %}{% url 'administration' %}{% endif %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

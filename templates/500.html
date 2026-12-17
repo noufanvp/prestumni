@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Unexpected Error | Prestumni{% endblock %}
+{% block page_title %}Unexpected Error{% endblock %}
+{% block content %}
+{% include "_error_view.html" with code="500" badge="Server Error" heading="Something went wrong" message="An unexpected issue occurred while loading this page. Please try again in a moment." %}
+{% endblock %}

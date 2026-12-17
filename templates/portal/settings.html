@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+
+{% block title %}Account Settings | Alumni Portal{% endblock %}
+{% block page_title %}Account Settings{% endblock %}
+{% block page_header %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .settings-shell {
+        max-width: 1120px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .settings-hero {
+        background: linear-gradient(135deg, #102A43 0%, #1A3C5E 100%);
+        border-radius: var(--radius-lg);
+        padding: 24px 28px;
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+        box-shadow: var(--shadow-md);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .settings-hero::after {
+        content: "";
+        position: absolute;
+        right: -40px;
+        top: -40px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0) 70%);
+        pointer-events: none;
+    }
+
+    .settings-hero-copy {
+        position: relative;
+        z-index: 1;
+    }
+
+    .settings-eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #F5EBD0;
+        margin-bottom: 5px;
+    }
+
+    .settings-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: #FFFFFF;
+    }
+
+    .settings-sub {
+        margin: 6px 0 0;
+        font-size: 14px;
+        color: rgba(248, 250, 252, 0.84);
+    }
+
+    .settings-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        align-items: start;
+    }
+
+    .settings-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .settings-card-head h2 {
+        margin: 0 0 4px;
+        font-size: 16.5px;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .settings-card-head p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    .info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .info-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        background: var(--bg-main);
+        border: 1px solid var(--border-color);
+        font-size: 13.5px;
+    }
+
+    .info-label {
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .info-value {
+        color: var(--text-primary);
+        font-weight: 700;
+    }
+
+    .theme-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .theme-choice-btn {
+        padding: 14px;
+        border-radius: 14px;
+        border: 1.5px solid var(--border-color);
+        background: var(--bg-main);
+        color: var(--text-primary);
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .theme-choice-btn.is-active {
+        border-color: #D4AF37;
+        background: rgba(212, 175, 55, 0.14);
+    }
+
+    .pref-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .pref-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        background: var(--bg-main);
+        border: 1px solid var(--border-color);
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .pref-row input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #102A43;
+        cursor: pointer;
+    }
+
+    .btn-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-navy {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        padding: 0 20px;
+        border-radius: 999px;
+        border: none;
+        background: var(--brand-primary);
+        color: #FFFFFF;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .btn-navy:hover {
+        background: var(--brand-primary-hover);
+    }
+
+    .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        padding: 0 18px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .btn-danger-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        padding: 0 18px;
+        border-radius: 999px;
+        border: 1px solid rgba(220, 38, 38, 0.3);
+        background: rgba(220, 38, 38, 0.08);
+        color: #DC2626;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    @media (max-width: 820px) {
+        .settings-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="settings-shell">
+    <section class="settings-hero">
+        <div class="settings-hero-copy">
+            <div class="settings-eyebrow">Prestige Public School · Preferences &amp; Security</div>
+            <h1 class="settings-title">Account Settings</h1>
+            <p class="settings-sub">Manage your theme preference, password security, and notification alerts.</p>
+        </div>
+    </section>
+
+    <div class="settings-grid">
+        <!-- 1. Security & Account -->
+        <section class="settings-card">
+            <div class="settings-card-head">
+                <h2>Account &amp; Security</h2>
+                <p>Your login identity and password controls.</p>
+            </div>
+
+            {% if user.is_authenticated %}
+            <div class="info-list">
+                <div class="info-row">
+                    <span class="info-label">Username</span>
+                    <span class="info-value">@{{ user.username }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Role</span>
+                    <span class="info-value">{{ user_role_label }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Email</span>
+                    <span class="info-value">{{ user.email|default:"Not set" }}</span>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <a href="{% url 'change_password' %}" class="btn-navy">Change Password</a>
+                <a href="{% url 'profile' %}" class="btn-ghost">Edit Profile</a>
+                <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-danger-pill">Sign Out</button>
+                </form>
+            </div>
+            {% else %}
+            <p style="margin: 0; font-size: 13.5px; color: var(--text-secondary);">Sign in to manage your password and account settings.</p>
+            <div class="btn-row">
+                <a href="{% url 'login' %}" class="btn-navy">Sign In</a>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- 2. Appearance -->
+        <section class="settings-card">
+            <div class="settings-card-head">
+                <h2>Appearance</h2>
+                <p>Switch between light and dark theme across the portal.</p>
+            </div>
+
+            <div class="theme-options">
+                <button type="button" class="theme-choice-btn" data-set-theme="light">Light Theme</button>
+                <button type="button" class="theme-choice-btn" data-set-theme="dark">Dark Theme</button>
+            </div>
+        </section>
+
+        <!-- 3. Notification Preferences -->
+        {% if user.is_authenticated and preferences_form %}
+        <section class="settings-card" style="grid-column: 1 / -1;">
+            <div class="settings-card-head">
+                <h2>Notification Preferences</h2>
+                <p>Choose which portal updates appear in your Notification Centre.</p>
+            </div>
+
+            <form method="post" action="{% url 'update_notification_preferences' %}" class="pref-form">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px;">
+                    {% for field in preferences_form %}
+                    <label class="pref-row" for="{{ field.id_for_label }}">
+                        <span>{{ field.label }}</span>
+                        {{ field }}
+                    </label>
+                    {% endfor %}
+                </div>
+                <div class="btn-row" style="margin-top: 6px;">
+                    <button type="submit" class="btn-navy">Save Preferences</button>
+                </div>
+            </form>
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const buttons = document.querySelectorAll('[data-set-theme]');
+        function syncButtons() {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            buttons.forEach(function (btn) {
+                btn.classList.toggle('is-active', btn.dataset.setTheme === current);
+            });
+        }
+        buttons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const target = btn.dataset.setTheme;
+                document.documentElement.setAttribute('data-theme', target);
+                try { localStorage.setItem('theme', target); } catch (e) {}
+                syncButtons();
+            });
+        });
+        syncButtons();
+    })();
+</script>
+{% endblock %}

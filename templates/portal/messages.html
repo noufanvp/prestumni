@@ -16,28 +16,31 @@
         align-items: center;
         gap: 8px;
         height: 40px;
-        padding: 0 16px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.88rem;
+        padding: 0 18px;
+        border-radius: 999px;
+        background-color: var(--brand-primary);
+        color: #FFFFFF;
+        font-size: 13.5px;
         font-weight: 600;
-        transition: background-color var(--transition);
+        text-decoration: none;
+        box-shadow: var(--shadow-sm);
+        transition: background-color 0.2s ease, transform 0.2s ease;
     }
 
     .action-btn:hover {
-        background-color: var(--accent-hover);
+        background-color: var(--brand-primary-hover);
+        transform: translateY(-1px);
     }
 
     .wa-shell {
         display: grid;
-        grid-template-columns: 320px 1fr;
-        height: calc(100vh - 160px);
-        min-height: 520px;
-        max-height: 760px;
+        grid-template-columns: 330px 1fr;
+        height: calc(100dvh - 160px);
+        min-height: 540px;
+        max-height: 780px;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
+        border-radius: var(--radius-lg);
         box-shadow: var(--shadow-sm);
         overflow: hidden;
     }
@@ -47,7 +50,7 @@
         border-right: 1px solid var(--border-color);
         display: flex;
         flex-direction: column;
-        background-color: #ffffff;
+        background-color: var(--bg-surface);
         min-height: 0;
     }
 
@@ -57,57 +60,60 @@
         gap: 6px;
         padding: 12px;
         border-bottom: 1px solid var(--border-color);
-        background-color: #f8fafc;
+        background-color: var(--bg-main);
     }
 
     .wa-tab-btn {
         height: 36px;
-        border-radius: var(--radius-sm);
+        border-radius: 999px;
         border: 1px solid var(--border-color);
-        background-color: #ffffff;
+        background-color: var(--bg-surface);
         color: var(--text-secondary);
-        font-size: 0.85rem;
+        font-size: 13px;
         font-weight: 600;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
         cursor: pointer;
-        transition: all var(--transition);
+        transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
 
     .wa-tab-btn.active {
-        background-color: var(--accent);
-        border-color: var(--accent);
-        color: #ffffff;
+        background-color: var(--brand-primary);
+        border-color: var(--brand-primary);
+        color: #FFFFFF;
     }
 
     .wa-search-box {
         padding: 10px 12px;
         border-bottom: 1px solid var(--border-color);
         position: relative;
+        background-color: var(--bg-surface);
     }
 
     .wa-search-input {
         width: 100%;
-        height: 36px;
-        padding: 0 12px 0 34px;
+        height: 38px;
+        padding: 0 14px 0 36px;
         border: 1px solid var(--border-color);
         border-radius: 999px;
-        background-color: #f1f5f9;
-        font-size: 0.86rem;
+        background-color: var(--bg-main);
+        color: var(--text-primary);
+        font-size: 13.5px;
         font-family: inherit;
         outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .wa-search-input:focus {
-        background-color: #ffffff;
-        border-color: var(--accent);
+        border-color: var(--color-link);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
 
     .wa-search-icon {
         position: absolute;
-        left: 23px;
+        left: 24px;
         top: 50%;
         transform: translateY(-50%);
         color: var(--text-muted);
@@ -125,25 +131,27 @@
         align-items: center;
         gap: 12px;
         padding: 12px 14px;
-        border-bottom: 1px solid #f1f5f9;
-        transition: background-color var(--transition);
+        border-bottom: 1px solid var(--border-color);
+        text-decoration: none;
+        transition: background-color 0.2s ease;
     }
 
     .wa-list-item:hover {
-        background-color: #f8fafc;
+        background-color: var(--bg-main);
     }
 
     .wa-list-item.active {
-        background-color: var(--accent-soft);
+        background-color: rgba(212, 175, 55, 0.14);
+        box-shadow: inset 3px 0 0 #D4AF37;
     }
 
     .wa-avatar {
         width: 42px;
         height: 42px;
         border-radius: 999px;
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.85rem;
+        background: linear-gradient(135deg, #102A43 0%, #1E3A5F 100%);
+        color: #F5EBD0;
+        font-size: 13.5px;
         font-weight: 700;
         display: flex;
         align-items: center;
@@ -153,7 +161,8 @@
     }
 
     .wa-avatar.is-group {
-        background-color: #0f766e;
+        background: #D4AF37;
+        color: #102A43;
     }
 
     .wa-item-info {
@@ -169,7 +178,7 @@
     }
 
     .wa-item-name {
-        font-size: 0.9rem;
+        font-size: 14px;
         font-weight: 700;
         color: var(--text-primary);
         white-space: nowrap;
@@ -178,14 +187,14 @@
     }
 
     .wa-item-time {
-        font-size: 0.72rem;
+        font-size: 11.5px;
         color: var(--text-muted);
         flex-shrink: 0;
     }
 
     .wa-item-preview {
         margin-top: 3px;
-        font-size: 0.8rem;
+        font-size: 12.5px;
         color: var(--text-muted);
         white-space: nowrap;
         overflow: hidden;
@@ -196,13 +205,13 @@
     .wa-chat {
         display: flex;
         flex-direction: column;
-        background-color: #efeae2;
+        background-color: var(--bg-main);
         min-height: 0;
     }
 
     .wa-chat-header {
-        padding: 12px 18px;
-        background-color: #f8fafc;
+        padding: 13px 20px;
+        background-color: var(--bg-surface);
         border-bottom: 1px solid var(--border-color);
         display: flex;
         align-items: center;
@@ -217,29 +226,29 @@
     }
 
     .wa-chat-title {
-        font-size: 0.96rem;
+        font-size: 15.5px;
         font-weight: 700;
         color: var(--text-primary);
     }
 
     .wa-chat-sub {
-        font-size: 0.78rem;
+        font-size: 12px;
         color: var(--text-muted);
     }
 
     .wa-recipient-pill {
-        padding: 4px 10px;
+        padding: 4px 12px;
         border-radius: 999px;
-        background-color: var(--accent-soft);
-        color: var(--accent);
-        font-size: 0.78rem;
-        font-weight: 600;
+        background-color: var(--brand-secondary-tint);
+        color: #102A43;
+        font-size: 12px;
+        font-weight: 700;
     }
 
     .wa-messages {
         flex: 1;
         overflow-y: auto;
-        padding: 18px 20px;
+        padding: 20px 22px;
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -248,25 +257,35 @@
 
     .wa-bubble {
         max-width: 72%;
-        padding: 9px 13px 7px;
-        border-radius: 12px;
-        background-color: #ffffff;
+        padding: 10px 14px 8px;
+        border-radius: 16px;
+        border-bottom-left-radius: 4px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
         color: var(--text-primary);
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        box-shadow: var(--shadow-sm);
         align-self: flex-start;
-        font-size: 0.9rem;
-        line-height: 1.45;
+        font-size: 14px;
+        line-height: 1.48;
     }
 
     .wa-bubble.is-outgoing {
         align-self: flex-end;
-        background-color: #d9fdd3;
+        border-bottom-left-radius: 16px;
+        border-bottom-right-radius: 4px;
+        background-color: #102A43;
+        border-color: #102A43;
+        color: #FFFFFF;
+    }
+
+    .wa-bubble.is-outgoing .wa-bubble-time {
+        color: rgba(248, 250, 252, 0.72);
     }
 
     .wa-bubble-sender {
-        font-size: 0.74rem;
+        font-size: 11.5px;
         font-weight: 700;
-        color: var(--accent);
+        color: #D4AF37;
         margin-bottom: 3px;
     }
 
@@ -276,12 +295,13 @@
     }
 
     .wa-shared-card {
-        margin-top: 6px;
-        padding: 8px 10px;
-        border-radius: var(--radius-sm);
-        background-color: rgba(15, 23, 42, 0.05);
-        border-left: 3px solid var(--accent);
-        font-size: 0.82rem;
+        margin-top: 8px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background-color: var(--bg-main);
+        color: var(--text-primary);
+        border-left: 3px solid #D4AF37;
+        font-size: 12.5px;
     }
 
     .wa-shared-card a,
@@ -290,24 +310,25 @@
         align-items: center;
         justify-content: center;
         height: 30px;
-        padding: 0 12px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.78rem;
+        padding: 0 13px;
+        border-radius: 999px;
+        background-color: var(--brand-primary);
+        color: #FFFFFF;
+        font-size: 12px;
         font-weight: 600;
         margin-top: 6px;
-        transition: background-color var(--transition);
+        text-decoration: none;
+        transition: background-color 0.2s ease;
     }
 
     .wa-shared-card a:hover,
     .wa-shared-btn:hover {
-        background-color: var(--accent-hover);
+        background-color: var(--brand-primary-hover);
     }
 
     .wa-bubble-time {
         margin-top: 4px;
-        font-size: 0.68rem;
+        font-size: 11px;
         color: var(--text-muted);
         text-align: right;
     }
@@ -315,16 +336,17 @@
     .wa-empty-chat {
         margin: auto;
         text-align: center;
-        padding: 20px 24px;
-        border-radius: var(--radius-md);
-        background-color: rgba(255, 255, 255, 0.85);
+        padding: 22px 26px;
+        border-radius: 16px;
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-color);
         color: var(--text-secondary);
-        font-size: 0.9rem;
+        font-size: 14px;
     }
 
     .wa-composer {
-        padding: 10px 14px;
-        background-color: #f8fafc;
+        padding: 12px 16px;
+        background-color: var(--bg-surface);
         border-top: 1px solid var(--border-color);
         display: flex;
         align-items: center;
@@ -333,56 +355,61 @@
 
     .wa-composer-input {
         flex: 1;
-        height: 40px;
-        padding: 0 14px;
+        height: 42px;
+        padding: 0 16px;
         border: 1px solid var(--border-color);
         border-radius: 999px;
-        background-color: #ffffff;
-        font-size: 0.9rem;
+        background-color: var(--bg-main);
+        color: var(--text-primary);
+        font-size: 14px;
         font-family: inherit;
         outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .wa-composer-input:focus {
-        border-color: var(--accent);
+        border-color: var(--color-link);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
 
     .wa-send-btn {
-        height: 40px;
-        padding: 0 18px;
+        height: 42px;
+        padding: 0 20px;
+        border: none;
         border-radius: 999px;
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.88rem;
+        background-color: var(--brand-primary);
+        color: #FFFFFF;
+        font-size: 13.5px;
         font-weight: 600;
         cursor: pointer;
+        transition: background-color 0.2s ease;
     }
 
     .wa-send-btn:hover {
-        background-color: var(--accent-hover);
+        background-color: var(--brand-primary-hover);
     }
 
     .wa-manage-btn {
         height: 34px;
-        padding: 0 12px;
-        border-radius: var(--radius-sm);
+        padding: 0 14px;
+        border-radius: 999px;
         border: 1px solid var(--border-color);
-        background-color: #ffffff;
+        background-color: var(--bg-main);
         color: var(--text-primary);
-        font-size: 0.8rem;
+        font-size: 12.5px;
         font-weight: 600;
         cursor: pointer;
     }
 
     .wa-manage-btn:hover {
-        border-color: var(--accent);
-        color: var(--accent);
+        border-color: var(--brand-primary);
+        color: var(--brand-primary);
     }
 
     .wa-group-panel {
         display: none;
         padding: 14px 18px;
-        background-color: #ffffff;
+        background-color: var(--bg-surface);
         border-bottom: 1px solid var(--border-color);
         gap: 14px;
         flex-direction: column;
@@ -401,9 +428,10 @@
     .wa-member-pill {
         padding: 3px 10px;
         border-radius: 999px;
-        background-color: #f1f5f9;
+        background-color: var(--bg-main);
+        border: 1px solid var(--border-color);
         color: var(--text-secondary);
-        font-size: 0.76rem;
+        font-size: 11.5px;
         font-weight: 600;
     }
 
@@ -416,15 +444,15 @@
     .wa-panel-box {
         padding: 10px 12px;
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-sm);
-        background-color: #f8fafc;
+        border-radius: 12px;
+        background-color: var(--bg-main);
         display: flex;
         flex-direction: column;
         gap: 8px;
     }
 
     .wa-panel-box-title {
-        font-size: 0.78rem;
+        font-size: 12px;
         font-weight: 700;
         color: var(--text-primary);
     }
@@ -438,22 +466,24 @@
     .wa-panel-input {
         flex: 1;
         min-width: 0;
-        height: 34px;
-        padding: 0 8px;
+        height: 36px;
+        padding: 0 10px;
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-sm);
-        background-color: #ffffff;
-        font-size: 0.82rem;
+        border-radius: 10px;
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 13px;
         font-family: inherit;
     }
 
     .wa-panel-submit {
-        height: 34px;
-        padding: 0 12px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.8rem;
+        height: 36px;
+        padding: 0 14px;
+        border: none;
+        border-radius: 999px;
+        background-color: var(--brand-primary);
+        color: #FFFFFF;
+        font-size: 12.5px;
         font-weight: 600;
         cursor: pointer;
         flex-shrink: 0;
@@ -462,9 +492,10 @@
     .wa-invite-card {
         margin-top: 8px;
         padding: 10px 12px;
-        border-radius: var(--radius-sm);
-        background-color: #f8fafc;
+        border-radius: 12px;
+        background-color: var(--bg-main);
         border: 1px solid var(--border-color);
+        color: var(--text-primary);
         display: flex;
         flex-direction: column;
         gap: 6px;
@@ -472,11 +503,12 @@
 
     .wa-join-btn {
         height: 32px;
-        padding: 0 12px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.8rem;
+        padding: 0 14px;
+        border: none;
+        border-radius: 999px;
+        background-color: var(--brand-primary);
+        color: #FFFFFF;
+        font-size: 12px;
         font-weight: 600;
         cursor: pointer;
         align-self: flex-start;
@@ -484,12 +516,12 @@
 
     .wa-joined-badge {
         display: inline-block;
-        padding: 3px 9px;
+        padding: 3px 10px;
         border-radius: 999px;
-        background-color: #ecfdf5;
-        color: #047857;
-        font-size: 0.75rem;
-        font-weight: 600;
+        background-color: rgba(22, 163, 74, 0.14);
+        color: #16A34A;
+        font-size: 11.5px;
+        font-weight: 700;
         align-self: flex-start;
     }
 
@@ -507,6 +539,9 @@
         .wa-chat {
             min-height: 420px;
         }
+        .wa-panel-forms {
+            grid-template-columns: 1fr;
+        }
     }
 </style>
 {% endblock %}
@@ -516,11 +551,17 @@
     <!-- Left Sidebar: Users & Groups with Search -->
     <aside class="wa-sidebar">
         <div class="wa-sidebar-tabs">
-            <button type="button" class="wa-tab-btn {% if active_tab == 'messages' %}active{% endif %}" data-list-tab="messages">
-                Chats ({{ contacts_data|length }})
+            <button type="button" class="wa-tab-btn {% if active_tab == 'messages' %}active{% endif %}" data-list-tab="messages" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                <span>Chats</span>
+                {% if chats_unread_total %}
+                <span class="wa-tab-unread" style="min-width: 19px; height: 19px; padding: 0 6px; border-radius: 999px; background-color: #16A34A; color: #FFFFFF; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;">{{ chats_unread_total }}</span>
+                {% endif %}
             </button>
-            <button type="button" class="wa-tab-btn {% if active_tab == 'groups' %}active{% endif %}" data-list-tab="groups">
-                Groups ({{ groups_data|length }})
+            <button type="button" class="wa-tab-btn {% if active_tab == 'groups' %}active{% endif %}" data-list-tab="groups" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                <span>Groups</span>
+                {% if groups_unread_total %}
+                <span class="wa-tab-unread" style="min-width: 19px; height: 19px; padding: 0 6px; border-radius: 999px; background-color: #16A34A; color: #FFFFFF; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;">{{ groups_unread_total }}</span>
+                {% endif %}
             </button>
         </div>
 
@@ -543,11 +584,16 @@
                         <span class="wa-item-time">{{ entry.last_message.created_at|time:"g:i A" }}</span>
                         {% endif %}
                     </div>
-                    <div class="wa-item-preview">
+                    <div class="wa-item-preview" style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                         {% if entry.last_message %}
                             {{ entry.last_message.body|truncatechars:36 }}
                         {% else %}
                             {{ entry.user.profile.get_role_display }}{% if entry.user.profile.batch %} · Batch {{ entry.user.profile.batch }}{% endif %}
+                        {% endif %}
+                        </span>
+                        {% if entry.unread_count %}
+                        <span class="wa-unread-pill" style="flex-shrink: 0; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background-color: #16A34A; color: #FFFFFF; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;">{{ entry.unread_count }}</span>
                         {% endif %}
                     </div>
                 </div>
@@ -568,11 +614,16 @@
                         <span class="wa-item-time">{{ entry.last_message.created_at|time:"g:i A" }}</span>
                         {% endif %}
                     </div>
-                    <div class="wa-item-preview">
+                    <div class="wa-item-preview" style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                         {% if entry.last_message %}
                             {{ entry.last_message.sender.first_name|default:entry.last_message.sender.username }}: {{ entry.last_message.body|truncatechars:28 }}
                         {% else %}
                             {{ entry.group.description|default:"Group chat" }}
+                        {% endif %}
+                        </span>
+                        {% if entry.unread_count %}
+                        <span class="wa-unread-pill" style="flex-shrink: 0; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background-color: #16A34A; color: #FFFFFF; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;">{{ entry.unread_count }}</span>
                         {% endif %}
                     </div>
                 </div>
@@ -583,8 +634,21 @@
         </div>
     </aside>
 
-    <!-- Right Side: Active WhatsApp-style Chat -->
+    <!-- Right Side: Active WhatsApp-style Chat or Default Screen -->
     <section class="wa-chat">
+        {% if not active_group and not active_user and not chat_recipient %}
+        <div id="waDefaultScreen" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 28px; gap: 14px;">
+            <div style="width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(135deg, #102A43 0%, #1E3A5F 100%); color: #F5EBD0; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+            </div>
+            <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--text-primary);">Prestumni Messages &amp; Groups</h2>
+            <p style="margin: 0; max-width: 400px; font-size: 14px; line-height: 1.6; color: var(--text-secondary);">
+                Select a classmate, teacher, administrator, or batch group from the left list to start chatting and stay connected with the Prestige community.
+            </p>
+        </div>
+        {% else %}
         <div class="wa-chat-header">
             {% if active_group %}
             <div class="wa-chat-peer">
@@ -730,6 +794,7 @@
             <a href="{% url 'login' %}?next={% url 'messages' %}" style="color: var(--accent); font-size: 0.88rem; font-weight: 600;">Sign in to send messages</a>
         </div>
         {% endif %}
+        {% endif %}
     </section>
 </div>
 {% endblock %}
@@ -757,11 +822,21 @@
         }
 
         // Left sidebar Chats / Groups tab toggle
+        const hasActiveUser = {{ active_user|yesno:"true,false" }};
+        const hasActiveGroup = {{ active_group|yesno:"true,false" }};
         document.querySelectorAll('.wa-tab-btn').forEach(function (btn) {
             btn.addEventListener('click', function () {
+                const tab = btn.getAttribute('data-list-tab');
+                if (tab === 'groups' && hasActiveUser) {
+                    window.location.href = "{% url 'groups' %}";
+                    return;
+                }
+                if (tab === 'messages' && hasActiveGroup) {
+                    window.location.href = "{% url 'messages' %}";
+                    return;
+                }
                 document.querySelectorAll('.wa-tab-btn').forEach(function (b) { b.classList.remove('active'); });
                 btn.classList.add('active');
-                const tab = btn.getAttribute('data-list-tab');
                 if (tab === 'groups') {
                     contactsList.style.display = 'none';
                     groupsList.style.display = 'block';

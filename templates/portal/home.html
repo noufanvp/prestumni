@@ -1,344 +1,511 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ section.title }} | Alumni Portal{% endblock %}
 {% block page_title %}{{ section.title }}{% endblock %}
+{% block page_header %}{% endblock %}
+{% block nav_home %}active{% endblock %}
 
 {% block extra_css %}
 <style>
-    .home-top-grid {
+    .page-content {
+        max-width: 100%;
+        padding: 20px 24px;
+    }
+
+    .hb {
+        width: 100%;
         display: grid;
-        grid-template-columns: 3fr 1fr;
-        gap: 20px;
-        margin-bottom: 22px;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 18px;
         align-items: stretch;
     }
 
-    .home-welcome-card {
-        background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
-        color: #ffffff;
-        border-radius: var(--radius-md);
-        padding: 28px 30px;
+    .hb-span-12 { grid-column: span 12; }
+    .hb-span-8 { grid-column: span 8; }
+    .hb-span-6 { grid-column: span 6; }
+    .hb-span-4 { grid-column: span 4; }
+
+    /* ---------- Shared card ---------- */
+    .hb-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 20px 22px;
         box-shadow: var(--shadow-sm);
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        gap: 16px;
+        gap: 14px;
+        min-width: 0;
     }
 
-    .home-welcome-eyebrow {
+    .hb-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .hb-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+    }
+
+    .hb-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background: var(--brand-secondary-tint);
+        color: #102A43;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .hb-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .hb-see-all {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--color-link);
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .hb-see-all:hover { text-decoration: underline; }
+
+    .hb-empty {
+        margin: 0;
+        padding: 16px;
+        border-radius: 14px;
+        border: 1px dashed var(--border-color);
+        background: var(--bg-main);
+        font-size: 13px;
+        color: var(--text-muted);
+        text-align: center;
+    }
+
+    .hb-btn {
+        margin-top: auto;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        padding: 4px 12px;
+        justify-content: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 18px;
         border-radius: 999px;
-        background-color: rgba(255, 255, 255, 0.16);
-        color: #e0e7ff;
-        font-size: 0.78rem;
+        border: none;
+        background: var(--brand-primary);
+        color: #FFFFFF;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .hb-btn:hover { background: var(--brand-primary-hover); transform: translateY(-1px); }
+
+    /* ---------- Hero ---------- */
+    .hb-hero {
+        position: relative;
+        min-height: 270px;
+        border-radius: 22px;
+        overflow: hidden;
+        padding: 32px 36px;
+        color: #FFFFFF;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 10px;
+        background: linear-gradient(135deg, #102A43 0%, #1A3C5E 100%);
+        box-shadow: var(--shadow-md);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    .hb-hero-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center right;
+        opacity: 0.95;
+    }
+
+    .hb-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(90deg, rgba(11, 25, 44, 0.72) 0%, rgba(11, 25, 44, 0.25) 48%, rgba(11, 25, 44, 0) 75%);
+    }
+
+    .hb-hero > *:not(.hb-hero-img) { position: relative; z-index: 2; }
+
+    .hb-hero-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .hb-hero-logo {
+        width: 36px;
+        height: 42px;
+        background: transparent;
+        border: none;
+        padding: 0;
+        display: flex;
+    }
+
+    .hb-hero-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+    .hb-hero-tagline {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: #D4AF37;
+    }
+
+    .hb-hero-role {
+        display: inline-flex;
+        padding: 3px 11px;
+        border-radius: 999px;
+        background: rgba(212, 175, 55, 0.18);
+        border: 1px solid rgba(212, 175, 55, 0.4);
+        color: #F5EBD0;
+        font-size: 11.5px;
         font-weight: 600;
         align-self: flex-start;
     }
 
-    .home-welcome-title {
-        margin: 8px 0 6px;
-        font-size: 1.65rem;
-        font-weight: 700;
-        line-height: 1.25;
-        color: #ffffff;
-    }
-
-    .home-welcome-sub {
+    .hb-hero-title {
         margin: 0;
-        font-size: 0.94rem;
-        line-height: 1.55;
-        color: #e0e7ff;
-        max-width: 620px;
+        font-size: clamp(26px, 3vw, 38px);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        color: #FFFFFF;
+        max-width: 580px;
     }
 
-    .home-quick-links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 4px;
+    .hb-hero-sub {
+        margin: 0;
+        max-width: 540px;
+        font-size: 14.5px;
+        line-height: 1.6;
+        color: #E2E8F0;
     }
 
-    .home-quick-btn {
+    /* ---------- Upcoming Event (Streamlined) ---------- */
+    .hb-event-poster {
+        height: 106px;
+        border-radius: 14px;
+        overflow: hidden;
+        background: var(--bg-main);
+    }
+
+    .hb-event-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .hb-event-date-pill {
         display: inline-flex;
         align-items: center;
-        height: 36px;
-        padding: 0 14px;
-        border-radius: var(--radius-sm);
-        background-color: #ffffff;
-        color: var(--accent);
-        font-size: 0.84rem;
-        font-weight: 600;
-        transition: opacity var(--transition);
-    }
-
-    .home-quick-btn:hover {
-        opacity: 0.92;
-    }
-
-    .home-quick-btn.is-ghost {
-        background-color: rgba(255, 255, 255, 0.16);
-        color: #ffffff;
-    }
-
-    .home-side-card {
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        padding: 20px;
-        box-shadow: var(--shadow-sm);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 12px;
-    }
-
-    .home-side-title {
-        margin: 0;
-        font-size: 0.95rem;
+        gap: 8px;
+        align-self: flex-start;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: var(--brand-secondary-tint);
+        color: #102A43;
+        font-size: 12px;
         font-weight: 700;
-        color: var(--text-primary);
     }
 
-    .home-stat-list {
+    .hb-event-name { margin: 0; font-size: 18px; font-weight: 700; color: var(--text-primary); line-height: 1.3; }
+    .hb-event-meta { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-secondary); }
+
+    .hb-countdown {
         display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .hb-count-tile {
+        padding: 9px 4px;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-main);
+        text-align: center;
+    }
+
+    .hb-count-num { display: block; font-size: 18px; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
+    .hb-count-lbl { font-size: 10.5px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* ---------- Memories ---------- */
+    .hb-mosaic {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr;
+        grid-template-rows: repeat(2, 108px);
         gap: 10px;
     }
 
-    .home-stat-row {
+    .hb-mosaic a {
+        position: relative;
+        display: block;
+        border-radius: 14px;
+        overflow: hidden;
+        background: var(--bg-main);
+        border: 1px solid var(--border-color);
+    }
+
+    .hb-mosaic a:first-child { grid-row: span 2; }
+    .hb-mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s ease; }
+    .hb-mosaic a:hover img { transform: scale(1.05); }
+
+    .hb-more {
+        position: absolute;
+        inset: 0;
+        background: rgba(11, 25, 44, 0.72);
+        color: #FFFFFF;
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 8px 10px;
-        border-radius: var(--radius-sm);
-        background-color: #f8fafc;
-        font-size: 0.85rem;
-        color: var(--text-secondary);
-    }
-
-    .home-stat-row strong {
-        color: var(--accent);
-        font-size: 0.95rem;
-    }
-
-    .home-view-all-btn {
-        display: inline-flex;
         align-items: center;
         justify-content: center;
-        height: 36px;
-        padding: 0 14px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.84rem;
-        font-weight: 600;
-        transition: background-color var(--transition);
+        font-size: 18px;
+        font-weight: 800;
     }
 
-    .home-view-all-btn:hover {
-        background-color: var(--accent-hover);
-    }
+    /* ---------- Career Hub ---------- */
+    .hb-row-list { display: flex; flex-direction: column; gap: 10px; }
 
-    .home-bottom-grid {
-        display: grid;
-        grid-template-columns: 3fr 1fr;
-        gap: 20px;
-        align-items: stretch;
-    }
-
-    .home-news-card {
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        padding: 24px 26px;
-        box-shadow: var(--shadow-sm);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 14px;
-    }
-
-    .home-event-card {
-        grid-column: 2;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        box-shadow: var(--shadow-sm);
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-    }
-
-    .home-event-photo {
-        width: 100%;
-        height: 130px;
-        object-fit: cover;
-        display: block;
-        background-color: #f1f5f9;
-        border-bottom: 1px solid var(--border-color);
-    }
-
-    .home-event-body {
-        padding: 16px 20px 20px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 10px;
-        flex: 1;
-    }
-
-    .home-event-title {
-        margin: 0;
-        font-size: 0.96rem;
-        font-weight: 700;
-        color: var(--text-primary);
-    }
-
-    .home-event-desc {
-        margin: 0;
-        font-size: 0.84rem;
-        line-height: 1.5;
-        color: var(--text-secondary);
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    .home-news-header {
+    .hb-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-
-    .home-news-badge {
-        padding: 4px 10px;
-        border-radius: 999px;
-        background-color: var(--accent-soft);
-        color: var(--accent);
-        font-size: 0.76rem;
-        font-weight: 600;
-    }
-
-    .home-news-title {
-        margin: 8px 0 6px;
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: var(--text-primary);
-    }
-
-    .home-news-desc {
-        margin: 0;
-        font-size: 0.94rem;
-        line-height: 1.6;
-        color: var(--text-secondary);
-    }
-
-    .home-cards-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 16px;
-    }
-
-    .home-feature-card {
-        background-color: var(--bg-surface);
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        padding: 20px;
-        box-shadow: var(--shadow-sm);
-        transition: border-color var(--transition), transform var(--transition);
+        background: var(--bg-main);
+        text-decoration: none;
+        min-width: 0;
+        transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
-    .home-feature-card:hover {
-        border-color: var(--accent);
-        transform: translateY(-2px);
+    .hb-row:hover { border-color: var(--brand-primary); transform: translateY(-1px); }
+
+    .hb-row-title { font-size: 14px; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hb-row-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .hb-pill {
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--brand-secondary-tint);
+        color: #102A43;
+        font-size: 11.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
 
-    .home-feature-card h3 {
-        margin: 0 0 8px;
-        font-size: 1.02rem;
-        color: var(--text-primary);
+    /* ---------- Fundraising (Row 3 Full Width Grid) ---------- */
+    .hb-fund-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+        align-items: start;
     }
 
-    .home-feature-card p {
-        margin: 0;
-        font-size: 0.9rem;
-        color: var(--text-secondary);
-        line-height: 1.55;
+    .hb-fund {
+        padding: 15px 17px;
+        border-radius: 14px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-main);
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
-    @media (max-width: 900px) {
-        .home-top-grid,
-        .home-bottom-grid {
-            grid-template-columns: 1fr;
-        }
-        .home-event-card {
-            grid-column: 1;
-        }
+    .hb-fund:hover { border-color: var(--brand-primary); transform: translateY(-2px); }
+    .hb-fund-title { font-size: 14.5px; font-weight: 700; color: var(--text-primary); line-height: 1.35; }
+    .hb-fund-purpose { font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
+    .hb-fund-stats { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+    .hb-bar { height: 6px; border-radius: 999px; background: var(--border-color); overflow: hidden; }
+    .hb-bar > span { display: block; height: 100%; background: #D4AF37; border-radius: 999px; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1080px) {
+        .hb-span-8, .hb-span-4 { grid-column: span 12; }
+    }
+
+    @media (max-width: 760px) {
+        .page-content { padding: 16px; }
+        .hb { gap: 14px; }
+        .hb-span-6 { grid-column: span 12; }
+        .hb-hero { padding: 24px 20px; min-height: 230px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hb-mosaic img, .hb-btn, .hb-row, .hb-fund { transition: none; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="home-top-grid">
-    <!-- Top-Left 75%: Welcome Back Banner -->
-    <section class="home-welcome-card">
-        <div>
-            <span class="home-welcome-eyebrow">
-                {% if user.is_authenticated %}{{ user_role_label }}{% else %}Guest View{% endif %}
-            </span>
-            <h2 class="home-welcome-title">
-                Welcome back, {% if user.is_authenticated %}{{ user.get_full_name|default:user.username }}{% else %}Guest{% endif %}
-            </h2>
-            <p class="home-welcome-sub">{{ section.description }}</p>
+<div class="hb">
+
+    <!-- Row 1: Hero (8 cols) + Upcoming Event (4 cols) -->
+    <section class="hb-hero hb-span-8">
+        <img class="hb-hero-img" src="{% static 'portal/img/home-banner.jpg' %}" alt="Prestige Public School campus">
+        <div class="hb-hero-brand">
+            <span class="hb-hero-tagline">Prestige Public School &middot; One School. One Legacy.</span>
         </div>
+        {% if user.is_authenticated %}<span class="hb-hero-role">{{ user_role_label }}</span>{% endif %}
+        <h2 class="hb-hero-title">{% if user.is_authenticated %}Welcome back, {{ user.get_full_name|default:user.username }}{% else %}Welcome to Prestumni{% endif %}</h2>
+        <p class="hb-hero-sub">{{ section.description }}</p>
     </section>
 
-    <!-- Top-Right 25%: Latest Job Vacancies -->
-    <aside class="home-side-card">
-        <h3 class="home-side-title">Latest Job Vacancies</h3>
-        <div class="home-stat-list">
-            {% for job in latest_jobs %}
-            <a href="{% url 'career_hub' %}" class="home-stat-row">
-                <span>{{ job.title }}</span>
-            </a>
-            {% empty %}
-            <div class="home-stat-row" style="color: var(--text-muted);">
-                <span>No job vacancies yet.</span>
+    <section class="hb-card hb-span-4">
+        <div class="hb-head">
+            <div class="hb-title-wrap">
+                <span class="hb-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+                <h3 class="hb-title">Upcoming Event</h3>
             </div>
+            <a href="{% url 'events' %}" class="hb-see-all">View All &rarr;</a>
+        </div>
+        {% if next_event %}
+            {% if next_event.poster %}
+            <div class="hb-event-poster"><img src="{{ next_event.poster.url }}" alt="{{ next_event.title }}"></div>
+            {% else %}
+            <span class="hb-event-date-pill">{{ next_event.event_date|date:"D, M d, Y" }}{% if next_event.event_time %} &middot; {{ next_event.event_time|time:"g:i A" }}{% endif %}</span>
+            {% endif %}
+            <h4 class="hb-event-name">{{ next_event.title }}</h4>
+            {% if next_event.venue_display %}
+            <div class="hb-event-meta"><span>{{ next_event.venue_display }}</span></div>
+            {% endif %}
+            <div class="hb-countdown" data-hb-countdown="{{ countdown_target }}">
+                <div class="hb-count-tile"><span class="hb-count-num" data-u="d">--</span><span class="hb-count-lbl">Days</span></div>
+                <div class="hb-count-tile"><span class="hb-count-num" data-u="h">--</span><span class="hb-count-lbl">Hours</span></div>
+                <div class="hb-count-tile"><span class="hb-count-num" data-u="m">--</span><span class="hb-count-lbl">Mins</span></div>
+                <div class="hb-count-tile"><span class="hb-count-num" data-u="s">--</span><span class="hb-count-lbl">Secs</span></div>
+            </div>
+            <a href="{% url 'event_detail' next_event.id %}" class="hb-btn">View Details</a>
+        {% else %}
+        <p class="hb-empty">No upcoming events yet. School events and reunions will appear here.</p>
+        <a href="{% url 'events' %}" class="hb-btn">Open Events</a>
+        {% endif %}
+    </section>
+
+    <!-- Row 2: Memories (6 cols) + Career Hub (6 cols) -->
+    <section class="hb-card hb-span-6">
+        <div class="hb-head">
+            <div class="hb-title-wrap">
+                <span class="hb-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+                <h3 class="hb-title">Memories</h3>
+            </div>
+            <a href="{% url 'memories' %}" class="hb-see-all">View All &rarr;</a>
+        </div>
+        {% if mosaic_memories %}
+        <div class="hb-mosaic">
+            {% for m in mosaic_memories %}
+            <a href="{% url 'memories' %}" title="{{ m.description|truncatechars:60 }}">
+                <img src="{{ m.image.url }}" alt="{{ m.description|truncatechars:50 }}">
+                {% if forloop.last and memories_extra %}<span class="hb-more">+{{ memories_extra }} more</span>{% endif %}
+            </a>
             {% endfor %}
         </div>
-        <a href="{% url 'career_hub' %}" class="home-view-all-btn">View All</a>
-    </aside>
-</div>
-
-<div class="home-bottom-grid">
-    <!-- Bottom-Right 25%: Latest Event with Photo & Description -->
-    <aside class="home-event-card">
-        {% if latest_event and latest_event.poster %}
-        <img src="{{ latest_event.poster.url }}" alt="{{ latest_event.title }}" class="home-event-photo">
+        {% else %}
+        <p class="hb-empty">No campus memories uploaded yet.</p>
         {% endif %}
-        <div class="home-event-body">
-            <div>
-                <div class="home-news-header" style="margin-bottom: 6px;">
-                    <span class="home-news-badge">Latest Event</span>
-                </div>
-                {% if latest_event %}
-                <h3 class="home-event-title">{{ latest_event.title }}</h3>
-                <p class="home-event-desc">{{ latest_event.description }}</p>
-                {% else %}
-                <h3 class="home-event-title">No events yet</h3>
-                <p class="home-event-desc">Upcoming school events and reunions will appear here.</p>
-                {% endif %}
+        <a href="{% url 'upload_memory' %}" class="hb-btn">Share a Memory</a>
+    </section>
+
+    <section class="hb-card hb-span-6">
+        <div class="hb-head">
+            <div class="hb-title-wrap">
+                <span class="hb-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span>
+                <h3 class="hb-title">Career Hub</h3>
             </div>
-            <a href="{% url 'events' %}" class="home-view-all-btn">View All</a>
+            <a href="{% url 'career_hub' %}" class="hb-see-all">View All &rarr;</a>
         </div>
-    </aside>
+        <div class="hb-row-list" aria-label="Latest Job Vacancies">
+            {% for job in latest_jobs %}
+            <a href="{% url 'career_hub' %}" class="hb-row">
+                <div style="min-width:0;">
+                    <div class="hb-row-title">{{ job.title }}</div>
+                    <div class="hb-row-sub">{{ job.company }}{% if job.location %} &middot; {{ job.location }}{% endif %}</div>
+                </div>
+                <span class="hb-pill">{{ job.get_job_type_display }}</span>
+            </a>
+            {% empty %}
+            <p class="hb-empty">No job vacancies posted yet.</p>
+            {% endfor %}
+        </div>
+        <a href="{% url 'career_hub' %}" class="hb-btn">Explore Career Hub</a>
+    </section>
+
+    <!-- Row 3: Fundraising & Sponsorships (12 cols) -->
+    <section class="hb-card hb-span-12">
+        <div class="hb-head">
+            <div class="hb-title-wrap">
+                <span class="hb-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                <h3 class="hb-title">Fundraising &amp; Sponsorships</h3>
+            </div>
+            <a href="{% url 'events' %}?tab=fundraising" class="hb-see-all">View All &rarr;</a>
+        </div>
+        {% if active_fundraising %}
+        <div class="hb-fund-grid">
+            {% for drive in active_fundraising %}
+            <a href="{% url 'event_detail' drive.id %}" class="hb-fund">
+                <span class="hb-fund-title">{{ drive.title }}</span>
+                {% if drive.fundraising_purpose %}<span class="hb-fund-purpose">{{ drive.fundraising_purpose|truncatechars:90 }}</span>{% endif %}
+                <span class="hb-fund-stats">
+                    <span style="color:#0F766E;">&#8377;{{ drive.fundraising_collected|default:0|floatformat:0 }} raised</span>
+                    <span style="color:var(--text-muted);">of &#8377;{{ drive.fundraising_goal|default:0|floatformat:0 }}</span>
+                </span>
+                <span class="hb-bar"><span style="width: {{ drive.fundraising_progress_pct }}%;"></span></span>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="hb-empty">No active fundraising drives right now.</p>
+        {% endif %}
+    </section>
 </div>
 {% endblock %}
 
+{% block extra_js %}
+<script>
+    (function () {
+        const box = document.querySelector('[data-hb-countdown]');
+        if (!box || !box.dataset.hbCountdown) return;
+        const target = new Date(box.dataset.hbCountdown).getTime();
+        const cells = {};
+        box.querySelectorAll('[data-u]').forEach(function (el) { cells[el.dataset.u] = el; });
+        function pad(n) { return String(n).padStart(2, '0'); }
+        function tick() {
+            let diff = Math.max(0, Math.floor((target - Date.now()) / 1000));
+            const d = Math.floor(diff / 86400); diff -= d * 86400;
+            const h = Math.floor(diff / 3600); diff -= h * 3600;
+            const m = Math.floor(diff / 60);
+            const s = diff - m * 60;
+            cells.d.textContent = d; cells.h.textContent = pad(h);
+            cells.m.textContent = pad(m); cells.s.textContent = pad(s);
+        }
+        tick();
+        setInterval(tick, 1000);
+    })();
+</script>
+{% endblock %}

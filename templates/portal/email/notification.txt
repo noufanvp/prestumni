@@ -1,0 +1,5 @@
+{{ subject }}
+
+{{ message }}
+
+Open the Alumni Portal to view this notification.

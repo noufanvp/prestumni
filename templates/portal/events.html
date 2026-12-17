@@ -1,415 +1,675 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ section.title }} | Alumni Portal{% endblock %}
 {% block page_title %}{{ section.title }}{% endblock %}
-
-{% block page_actions %}
-{% if can_add_school_events or can_add_reunion %}
-<div class="dropdown add-event-dropdown" id="addEventDropdown">
-    <button type="button" class="action-btn" id="addEventBtn" aria-expanded="false" aria-haspopup="true">
-        <span>+ Add Event</span>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="6 9 12 15 18 9"/>
-        </svg>
-    </button>
-    <div class="dropdown-menu add-event-menu" role="menu" aria-label="Add event options">
-        {% if can_add_school_events %}
-        <a href="{% url 'add_school_event' %}" class="add-event-item" role="menuitem">
-            <span class="add-event-title">School Event</span>
-            <span class="add-event-sub">Official campus or institutional event</span>
-        </a>
-        {% endif %}
-        {% if can_add_reunion %}
-        <a href="{% url 'add_reunion_event' %}" class="add-event-item" role="menuitem">
-            <span class="add-event-title">Reunion</span>
-            <span class="add-event-sub">Batch only or class ways meetup</span>
-        </a>
-        {% endif %}
-    </div>
-</div>
-{% endif %}
-{% endblock %}
+{% block page_header %}{% endblock %}
 
 {% block extra_css %}
-<style>
-    .action-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        height: 40px;
-        padding: 0 16px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.88rem;
-        font-weight: 600;
-        transition: background-color var(--transition);
-    }
-
-    .action-btn:hover {
-        background-color: var(--accent-hover);
-    }
-
-    .action-btn-secondary {
-        background-color: var(--bg-surface);
-        color: var(--accent);
-        border: 1px solid var(--accent);
-    }
-
-    .action-btn-secondary:hover {
-        background-color: var(--accent-soft);
-    }
-
-    .add-event-dropdown {
-        position: relative;
-    }
-
-    .add-event-menu {
-        min-width: 240px;
-        padding: 6px;
-        right: 0;
-        left: auto;
-    }
-
-    .add-event-item {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        padding: 10px 12px;
-        border-radius: var(--radius-sm);
-        transition: background-color var(--transition);
-    }
-
-    .add-event-item:hover {
-        background-color: var(--accent-soft);
-    }
-
-    .add-event-title {
-        font-size: 0.9rem;
-        font-weight: 600;
-        color: var(--text-primary);
-    }
-
-    .add-event-sub {
-        font-size: 0.78rem;
-        color: var(--text-muted);
-    }
-
-    .section-banner {
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        padding: 20px 24px;
-        margin-bottom: 18px;
-        box-shadow: var(--shadow-sm);
-    }
-
-    .section-banner p {
-        margin: 0;
-        color: var(--text-secondary);
-        line-height: 1.6;
-    }
-
-    .event-tabs {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-bottom: 22px;
-    }
-
-    .tab-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 8px 16px;
-        border-radius: 999px;
-        border: 1px solid var(--border-color);
-        background-color: var(--bg-surface);
-        color: var(--text-secondary);
-        font-size: 0.88rem;
-        font-weight: 600;
-        transition: all var(--transition);
-    }
-
-    .tab-pill:hover {
-        border-color: var(--accent);
-        color: var(--accent);
-    }
-
-    .tab-pill.active {
-        background-color: var(--accent);
-        border-color: var(--accent);
-        color: #ffffff;
-    }
-
-    .search-pill {
-        display: inline-block;
-        margin-top: 12px;
-        padding: 6px 12px;
-        border-radius: 999px;
-        background-color: var(--accent-soft);
-        color: var(--accent);
-        font-size: 0.85rem;
-        font-weight: 500;
-    }
-
-    .events-heading {
-        margin: 0 0 14px;
-        font-size: 1.08rem;
-        font-weight: 700;
-        color: var(--text-primary);
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .events-count {
-        font-size: 0.78rem;
-        font-weight: 600;
-        padding: 2px 9px;
-        border-radius: 999px;
-        background-color: var(--accent-soft);
-        color: var(--accent);
-    }
-
-    .events-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 18px;
-        margin-bottom: 28px;
-    }
-
-    .event-card {
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        overflow: hidden;
-        box-shadow: var(--shadow-sm);
-        display: flex;
-        flex-direction: column;
-    }
-
-    .event-poster {
-        width: 100%;
-        height: 175px;
-        object-fit: cover;
-        background-color: #f1f5f9;
-        border-bottom: 1px solid var(--border-color);
-    }
-
-    .event-body {
-        padding: 18px 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        flex: 1;
-    }
-
-    .event-meta-top {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
-    }
-
-    .event-date-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 4px 10px;
-        border-radius: 999px;
-        background-color: var(--accent-soft);
-        color: var(--accent);
-        font-size: 0.78rem;
-        font-weight: 600;
-    }
-
-    .school-badge {
-        padding: 4px 10px;
-        border-radius: 999px;
-        background-color: #ecfdf5;
-        color: #047857;
-        font-size: 0.76rem;
-        font-weight: 600;
-    }
-
-    .scope-badge {
-        padding: 4px 10px;
-        border-radius: 999px;
-        background-color: #fef3c7;
-        color: #b45309;
-        font-size: 0.76rem;
-        font-weight: 600;
-    }
-
-    .batch-badge {
-        padding: 4px 10px;
-        border-radius: 999px;
-        background-color: #f1f5f9;
-        color: var(--text-secondary);
-        font-size: 0.76rem;
-        font-weight: 600;
-    }
-
-    .event-card.is-past .event-date-badge {
-        background-color: #f1f5f9;
-        color: var(--text-muted);
-    }
-
-    .event-title {
-        margin: 0;
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: var(--text-primary);
-        line-height: 1.35;
-    }
-
-    .event-location {
-        font-size: 0.84rem;
-        color: var(--text-secondary);
-        font-weight: 500;
-    }
-
-    .event-desc {
-        margin: 0;
-        font-size: 0.9rem;
-        color: var(--text-secondary);
-        line-height: 1.55;
-        white-space: pre-line;
-    }
-
-    .event-footer {
-        margin-top: auto;
-        padding-top: 12px;
-        border-top: 1px solid var(--border-color);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        font-size: 0.8rem;
-        color: var(--text-muted);
-    }
-
-    .btn-delete-event {
-        padding: 5px 10px;
-        border-radius: var(--radius-sm);
-        border: 1px solid #fecaca;
-        background-color: #fef2f2;
-        color: var(--danger);
-        font-size: 0.78rem;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    .btn-delete-event:hover {
-        background-color: #fee2e2;
-    }
-
-    .empty-state {
-        background-color: var(--bg-surface);
-        border: 1px dashed var(--border-color);
-        border-radius: var(--radius-md);
-        padding: 28px 24px;
-        text-align: center;
-        color: var(--text-secondary);
-        margin-bottom: 26px;
-    }
-
-    .empty-state p {
-        margin: 0 0 14px;
-    }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'portal/events_lumia.css' %}?v=6">
 {% endblock %}
 
 {% block content %}
-{% if search_query %}
-<div style="margin-bottom: 16px;">
-    <span class="search-pill" style="margin-top: 0;">Showing results for: "{{ search_query }}"</span>
-</div>
-{% endif %}
+<div class="lumia-events-shell">
+    <!-- Top Command Row -->
+    <div class="lumia-topbar-row">
+        <div class="lumia-title-cluster">
+            <div class="lumia-emblem" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="lumia-page-title">{{ section.title }}</h1>
+                <p class="lumia-page-subtitle">Campus gatherings, milestone reunions, and alumni celebrations</p>
+            </div>
+        </div>
 
-<div class="event-tabs">
-    <a href="{% url 'events' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}" class="tab-pill {% if active_tab == 'all' %}active{% endif %}">All Events</a>
-    <a href="{% url 'events' %}?tab=school{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="tab-pill {% if active_tab == 'school' %}active{% endif %}">School Events</a>
-    <a href="{% url 'events' %}?tab=reunion{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="tab-pill {% if active_tab == 'reunion' %}active{% endif %}">Reunion</a>
-</div>
+        <div class="lumia-topbar-controls">
+            <form method="get" action="{% url 'events' %}" class="lumia-search-form" role="search" aria-label="Search events">
+                {% if active_tab != 'all' %}
+                <input type="hidden" name="tab" value="{{ active_tab }}">
+                {% endif %}
+                <svg class="lumia-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="search" name="q" value="{{ search_query }}" placeholder="Search events, venues, batches..." class="lumia-search-input" aria-label="Search events">
+                {% if search_query %}
+                <a href="{% url 'events' %}{% if active_tab != 'all' %}?tab={{ active_tab }}{% endif %}" class="lumia-search-clear" title="Clear search" aria-label="Clear search">&times;</a>
+                {% endif %}
+                <button type="submit" class="lumia-search-submit">Search</button>
+            </form>
 
-{% if active_tab == 'all' or active_tab == 'school' %}
-<h2 class="events-heading">
-    School Events
-    <span class="events-count">{{ school_events|length }}</span>
-</h2>
+            {% if can_add_school_events or can_add_reunion or can_add_fundraising %}
+            <div class="dropdown lumia-add-dropdown" id="addEventDropdown">
+                <button type="button" class="lumia-cta-champagne" id="addEventBtn" aria-expanded="false" aria-haspopup="true">
+                    <span>+ Add Event</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </button>
+                <div class="dropdown-menu lumia-add-menu" role="menu" aria-label="Add event options">
+                    {% if can_add_school_events %}
+                    <a href="{% url 'add_school_event' %}" class="lumia-add-item" role="menuitem">
+                        <span class="lumia-add-item-icon" aria-hidden="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>
+                            </svg>
+                        </span>
+                        <span>
+                            <span class="lumia-add-item-title">School Event</span>
+                            <span class="lumia-add-item-sub">Official campus or institutional event</span>
+                        </span>
+                    </a>
+                    {% endif %}
+                    {% if can_add_reunion %}
+                    <a href="{% url 'add_reunion_event' %}" class="lumia-add-item" role="menuitem">
+                        <span class="lumia-add-item-icon" aria-hidden="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
+                        </span>
+                        <span>
+                            <span class="lumia-add-item-title">Reunion</span>
+                            <span class="lumia-add-item-sub">Batch only or class ways meetup</span>
+                        </span>
+                    </a>
+                    {% endif %}
+                    {% if can_add_fundraising %}
+                    <a href="{% url 'add_fundraising_event' %}" class="lumia-add-item" role="menuitem">
+                        <span class="lumia-add-item-icon" aria-hidden="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                            </svg>
+                        </span>
+                        <span>
+                            <span class="lumia-add-item-title">Fundraising</span>
+                            <span class="lumia-add-item-sub">Charity drive or campus fundraiser</span>
+                        </span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
 
-{% if school_events %}
-<div class="events-grid">
-    {% for event in school_events %}
-        {% include "portal/_event_card.html" with event=event is_past=False %}
-    {% endfor %}
-</div>
-{% else %}
-<div class="empty-state">
-    <p>No upcoming school events have been posted yet.</p>
-    {% if can_add_school_events %}
-    <a href="{% url 'add_school_event' %}" class="action-btn">+ Add School Event</a>
+    <!-- Lumia Bento Hero: Interactive Upcoming Events Calendar + Upcoming Event Spotlight -->
+    <section class="lumia-hero-bento" aria-label="Upcoming events calendar and spotlight">
+        <div class="lumia-calendar-card" id="lumiaEventsCalendar">
+            <div class="lumia-cal-art" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;">
+                <svg viewBox="0 0 900 380" preserveAspectRatio="xMidYMid slice" fill="none">
+                    <circle cx="810" cy="40" r="210" stroke="rgba(255,255,255,0.08)" stroke-width="1.2"/>
+                    <circle cx="840" cy="330" r="240" stroke="rgba(244,217,188,0.12)" stroke-width="1"/>
+                    <path d="M518 32 L521 40 L529 43 L521 46 L518 54 L515 46 L507 43 L515 40 Z" fill="rgba(244,217,188,0.55)"/>
+                </svg>
+            </div>
+
+            <ul hidden id="lumiaCalendarSource" aria-hidden="true">
+                {% for event in upcoming_events %}
+                <li data-date="{{ event.event_date|date:'Y-m-d' }}"
+                    data-date-label="{{ event.event_date|date:'D, M j' }}"
+                    data-title="{{ event.title }}"
+                    data-category="{{ event.category }}"
+                    data-category-label="{% if event.category == 'reunion' %}Reunion{% else %}School Event{% endif %}"
+                    data-time="{{ event.time_range_display }}"
+                    data-venue="{{ event.venue_display }}"
+                    data-url="{% url 'event_detail' event.id %}"></li>
+                {% endfor %}
+            </ul>
+
+            <div class="lumia-cal-layout">
+                <div class="lumia-cal-main">
+                    <div class="lumia-cal-header">
+                        <h2 class="lumia-cal-month-title" id="lumiaCalMonthTitle">Calendar</h2>
+                        <div class="lumia-cal-nav">
+                            <button type="button" class="lumia-cal-nav-btn" id="lumiaCalPrevBtn" aria-label="Previous month">&lsaquo;</button>
+                            <button type="button" class="lumia-cal-nav-btn" id="lumiaCalTodayBtn">Today</button>
+                            <button type="button" class="lumia-cal-nav-btn" id="lumiaCalNextBtn" aria-label="Next month">&rsaquo;</button>
+                        </div>
+                    </div>
+
+                    <div class="lumia-cal-weekdays" aria-hidden="true">
+                        <span class="lumia-cal-weekday">Sun</span>
+                        <span class="lumia-cal-weekday">Mon</span>
+                        <span class="lumia-cal-weekday">Tue</span>
+                        <span class="lumia-cal-weekday">Wed</span>
+                        <span class="lumia-cal-weekday">Thu</span>
+                        <span class="lumia-cal-weekday">Fri</span>
+                        <span class="lumia-cal-weekday">Sat</span>
+                    </div>
+
+                    <div class="lumia-cal-days" id="lumiaCalDays" role="grid" aria-label="Upcoming events calendar"></div>
+
+                    <div class="lumia-cal-legend">
+                        <div class="lumia-cal-legend-items">
+                            <span class="lumia-cal-legend-item">
+                                <span class="lumia-cal-legend-swatch is-school" aria-hidden="true"></span>
+                                School Event
+                            </span>
+                            <span class="lumia-cal-legend-item">
+                                <span class="lumia-cal-legend-swatch is-reunion" aria-hidden="true"></span>
+                                Reunion
+                            </span>
+                            <span class="lumia-cal-legend-item">
+                                <span class="lumia-cal-legend-swatch is-today" aria-hidden="true"></span>
+                                Today
+                            </span>
+                        </div>
+                        {% if upcoming_events %}
+                        <button type="button" class="lumia-cal-jump-btn" id="lumiaCalJumpNextBtn">Next Event &rarr;</button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="lumia-cal-agenda" aria-live="polite">
+                    <div class="lumia-cal-agenda-head">
+                        <h3 class="lumia-cal-agenda-title" id="lumiaCalAgendaTitle">Upcoming Events</h3>
+                        <button type="button" class="lumia-cal-reset-btn" id="lumiaCalShowMonthBtn" hidden>All in month</button>
+                    </div>
+                    <div class="lumia-cal-agenda-list" id="lumiaCalAgendaList"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter Pills & Search Indicator -->
+    <div class="lumia-filter-bar">
+        <nav class="lumia-tabs" aria-label="Event category filter">
+            <a href="{% url 'events' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}" class="lumia-tab-pill {% if active_tab == 'all' %}active{% endif %}">All Events</a>
+            <a href="{% url 'events' %}?tab=school{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="lumia-tab-pill {% if active_tab == 'school' %}active{% endif %}">School Events</a>
+            <a href="{% url 'events' %}?tab=reunion{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="lumia-tab-pill {% if active_tab == 'reunion' %}active{% endif %}">Reunion</a>
+            <a href="{% url 'events' %}?tab=fundraising{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="lumia-tab-pill {% if active_tab == 'fundraising' %}active{% endif %}">Fundraising</a>
+        </nav>
+
+        {% if search_query %}
+        <div class="lumia-search-pill">
+            <span>Showing results for: "{{ search_query }}"</span>
+            <a href="{% url 'events' %}{% if active_tab != 'all' %}?tab={{ active_tab }}{% endif %}">Clear</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Upcoming Events -->
+    {% if active_tab != 'fundraising' %}
+    <section id="upcoming-events" aria-labelledby="upcoming-heading">
+        <div class="lumia-section-head">
+            <div class="lumia-section-title-wrap">
+                <span class="lumia-section-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                </span>
+                <h2 class="lumia-section-title" id="upcoming-heading">Upcoming Events</h2>
+                <span class="lumia-section-count">{{ upcoming_events|length }}</span>
+            </div>
+        </div>
+
+        {% if upcoming_events %}
+        <div class="lumia-events-grid">
+            {% for event in upcoming_events %}
+                {% include "portal/_event_card.html" with event=event is_past=False is_next_upcoming=forloop.first %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="lumia-empty-state">
+            <span class="lumia-empty-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                    <path d="M8 14h.01M12 14h.01M16 14h.01"/>
+                </svg>
+            </span>
+            <p>No upcoming events have been posted yet.</p>
+            {% if can_add_school_events and active_tab != 'reunion' %}
+            <a href="{% url 'add_school_event' %}" class="lumia-cta-champagne">+ Add School Event</a>
+            {% elif can_add_reunion and active_tab == 'reunion' %}
+            <a href="{% url 'add_reunion_event' %}" class="lumia-cta-champagne">+ Add Reunion</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <!-- Fundraising & Sponsorships -->
+    {% if active_tab == 'all' or active_tab == 'fundraising' %}
+    <section id="fundraising-events" aria-labelledby="fundraising-heading">
+        <div class="lumia-section-head">
+            <div class="lumia-section-title-wrap">
+                <span class="lumia-section-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                </span>
+                <h2 class="lumia-section-title" id="fundraising-heading">Fundraising &amp; Sponsorships</h2>
+                <span class="lumia-section-count">{{ fundraising_events|length }}</span>
+            </div>
+        </div>
+
+        {% if fundraising_events %}
+        <div class="lumia-events-grid">
+            {% for event in fundraising_events %}
+                {% include "portal/_event_card.html" with event=event is_past=False is_next_upcoming=False %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="lumia-empty-state">
+            <span class="lumia-empty-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+            </span>
+            <p>No fundraising drives have been posted yet.</p>
+            {% if can_add_fundraising %}
+            <a href="{% url 'add_fundraising_event' %}" class="lumia-cta-champagne">+ Add Fundraising Event</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <!-- Past Events -->
+    {% if active_tab != 'fundraising' %}
+    <section id="past-events" aria-labelledby="past-heading">
+        <div class="lumia-section-head">
+            <div class="lumia-section-title-wrap">
+                <span class="lumia-section-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/>
+                        <polyline points="12 7 12 12 15 15"/>
+                    </svg>
+                </span>
+                <h2 class="lumia-section-title" id="past-heading">Past Events</h2>
+                <span class="lumia-section-count">{{ past_events|length }}</span>
+            </div>
+        </div>
+
+        {% if past_events %}
+        <div class="lumia-events-grid">
+            {% for event in past_events %}
+                {% include "portal/_event_card.html" with event=event is_past=True %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="lumia-empty-state">
+            <span class="lumia-empty-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <polyline points="12 7 12 12 15 15"/>
+                </svg>
+            </span>
+            <p>Past events will appear here after their end date and time.</p>
+        </div>
+        {% endif %}
+    </section>
     {% endif %}
 </div>
-{% endif %}
-{% endif %}
-
-{% if active_tab == 'all' or active_tab == 'reunion' %}
-<h2 class="events-heading">
-    Reunion
-    <span class="events-count">{{ reunion_events|length }}</span>
-</h2>
-
-{% if reunion_events %}
-<div class="events-grid">
-    {% for event in reunion_events %}
-        {% include "portal/_event_card.html" with event=event is_past=False %}
-    {% endfor %}
-</div>
-{% else %}
-<div class="empty-state">
-    <p>No upcoming reunions have been posted yet.</p>
-    {% if can_add_reunion %}
-    <a href="{% url 'add_reunion_event' %}" class="action-btn action-btn-secondary">+ Add Reunion</a>
-    {% endif %}
-</div>
-{% endif %}
-{% endif %}
-
-{% if past_events %}
-<h2 class="events-heading">
-    Past Events
-    <span class="events-count">{{ past_events|length }}</span>
-</h2>
-<div class="events-grid">
-    {% for event in past_events %}
-        {% include "portal/_event_card.html" with event=event is_past=True %}
-    {% endfor %}
-</div>
-{% endif %}
 {% endblock %}
 
 {% block extra_js %}
 <script>
     (function () {
-        const dropdown = document.getElementById('addEventDropdown');
-        const btn = document.getElementById('addEventBtn');
-        if (!dropdown || !btn) return;
+        const countdownEls = document.querySelectorAll('[data-lumia-countdown]');
+        if (!countdownEls.length) return;
 
-        btn.addEventListener('click', function (event) {
-            event.stopPropagation();
-            const isOpen = dropdown.classList.contains('open');
-            document.querySelectorAll('.dropdown.open').forEach(function (el) {
-                el.classList.remove('open');
-                const trigger = el.querySelector('button[aria-expanded]');
-                if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        function parseLocalTarget(isoString) {
+            const parts = isoString.split('T');
+            if (parts.length !== 2) return null;
+            const d = parts[0].split('-').map(Number);
+            const t = parts[1].split(':').map(Number);
+            if (d.length !== 3 || t.length < 2) return null;
+            return new Date(d[0], d[1] - 1, d[2], t[0] || 0, t[1] || 0, t[2] || 0);
+        }
+
+        function pad(n) {
+            return String(n).padStart(2, '0');
+        }
+
+        function updateAll() {
+            const now = Date.now();
+            countdownEls.forEach(function (el) {
+                if (el.getAttribute('data-status') === 'ongoing') return;
+                const target = parseLocalTarget(el.getAttribute('data-target') || '');
+                const grid = el.querySelector('[data-countdown-grid]');
+                if (!target || !grid) return;
+
+                const diffMs = target.getTime() - now;
+                if (diffMs <= 0) {
+                    el.style.display = 'none';
+                    return;
+                }
+
+                const totalSecs = Math.floor(diffMs / 1000);
+                const days = Math.floor(totalSecs / 86400);
+                const hours = Math.floor((totalSecs % 86400) / 3600);
+                const mins = Math.floor((totalSecs % 3600) / 60);
+                const secs = totalSecs % 60;
+
+                const dEl = el.querySelector('[data-unit="days"]');
+                const hEl = el.querySelector('[data-unit="hours"]');
+                const mEl = el.querySelector('[data-unit="mins"]');
+                const sEl = el.querySelector('[data-unit="secs"]');
+                if (dEl) dEl.textContent = String(days);
+                if (hEl) hEl.textContent = pad(hours);
+                if (mEl) mEl.textContent = pad(mins);
+                if (sEl) sEl.textContent = pad(secs);
             });
-            if (!isOpen) {
-                dropdown.classList.add('open');
-                btn.setAttribute('aria-expanded', 'true');
-            }
+        }
+
+        updateAll();
+        window.setInterval(updateAll, 1000);
+    })();
+
+    (function () {
+        const calendarRoot = document.getElementById('lumiaEventsCalendar');
+        const sourceList = document.getElementById('lumiaCalendarSource');
+        const daysGrid = document.getElementById('lumiaCalDays');
+        const monthTitle = document.getElementById('lumiaCalMonthTitle');
+        const agendaTitle = document.getElementById('lumiaCalAgendaTitle');
+        const agendaList = document.getElementById('lumiaCalAgendaList');
+        const showMonthBtn = document.getElementById('lumiaCalShowMonthBtn');
+        const prevBtn = document.getElementById('lumiaCalPrevBtn');
+        const nextBtn = document.getElementById('lumiaCalNextBtn');
+        const todayBtn = document.getElementById('lumiaCalTodayBtn');
+        const jumpNextBtn = document.getElementById('lumiaCalJumpNextBtn');
+
+        if (!calendarRoot || !sourceList || !daysGrid || !monthTitle || !agendaTitle || !agendaList) return;
+
+        const events = Array.from(sourceList.querySelectorAll('li')).map(function (item) {
+            return {
+                date: item.getAttribute('data-date') || '',
+                dateLabel: item.getAttribute('data-date-label') || '',
+                title: item.getAttribute('data-title') || '',
+                category: item.getAttribute('data-category') || 'school',
+                categoryLabel: item.getAttribute('data-category-label') || 'Event',
+                time: item.getAttribute('data-time') || '',
+                venue: item.getAttribute('data-venue') || '',
+                url: item.getAttribute('data-url') || '#'
+            };
+        }).filter(function (ev) { return Boolean(ev.date); });
+
+        const eventsByDate = {};
+        events.forEach(function (ev) {
+            if (!eventsByDate[ev.date]) eventsByDate[ev.date] = [];
+            eventsByDate[ev.date].push(ev);
         });
+
+        const now = new Date();
+        const todayKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+        let viewYear = now.getFullYear();
+        let viewMonth = now.getMonth();
+        let selectedDate = null;
+
+        if (events.length) {
+            const firstParts = events[0].date.split('-').map(Number);
+            if (firstParts.length === 3) {
+                viewYear = firstParts[0];
+                viewMonth = firstParts[1] - 1;
+            }
+        }
+
+        function formatDateKey(y, m, d) {
+            return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        }
+
+        function parseKey(key) {
+            const parts = key.split('-').map(Number);
+            return new Date(parts[0], parts[1] - 1, parts[2]);
+        }
+
+        function buildEventItem(ev) {
+            const link = document.createElement('a');
+            link.href = ev.url;
+            link.className = 'lumia-cal-event-item';
+
+            const body = document.createElement('span');
+            body.className = 'lumia-cal-event-body';
+
+            const badge = document.createElement('span');
+            badge.className = 'lumia-cal-event-badge ' + (ev.category === 'reunion' ? 'is-reunion' : 'is-school');
+            badge.textContent = ev.categoryLabel;
+
+            const name = document.createElement('span');
+            name.className = 'lumia-cal-event-name';
+            name.textContent = ev.title;
+
+            const meta = document.createElement('span');
+            meta.className = 'lumia-cal-event-meta';
+            const metaParts = [ev.dateLabel];
+            if (ev.time) metaParts.push(ev.time);
+            if (ev.venue) metaParts.push(ev.venue);
+            meta.textContent = metaParts.join(' \u2022 ');
+
+            body.appendChild(badge);
+            body.appendChild(name);
+            body.appendChild(meta);
+
+            const arrow = document.createElement('span');
+            arrow.className = 'lumia-cal-event-arrow';
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.textContent = '\u2192';
+
+            link.appendChild(body);
+            link.appendChild(arrow);
+            return link;
+        }
+
+        function renderAgenda() {
+            agendaList.textContent = '';
+            const monthPrefix = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-';
+            let items = [];
+
+            if (selectedDate) {
+                const selObj = parseKey(selectedDate);
+                agendaTitle.textContent = selObj.toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric'
+                });
+                if (showMonthBtn) showMonthBtn.hidden = false;
+                items = eventsByDate[selectedDate] || [];
+            } else {
+                const monthName = new Date(viewYear, viewMonth, 1).toLocaleDateString('en-US', {
+                    month: 'short',
+                    year: 'numeric'
+                });
+                agendaTitle.textContent = 'Marked in ' + monthName;
+                if (showMonthBtn) showMonthBtn.hidden = true;
+                items = events.filter(function (ev) { return ev.date.startsWith(monthPrefix); });
+            }
+
+            if (items.length) {
+                items.forEach(function (ev) {
+                    agendaList.appendChild(buildEventItem(ev));
+                });
+                return;
+            }
+
+            const empty = document.createElement('div');
+            empty.className = 'lumia-cal-empty';
+            const p = document.createElement('p');
+            p.textContent = selectedDate
+                ? 'No upcoming events scheduled on this date.'
+                : 'No upcoming events marked in this month.';
+            empty.appendChild(p);
+
+            if (events.length) {
+                const jump = document.createElement('button');
+                jump.type = 'button';
+                jump.className = 'lumia-cal-jump-btn';
+                jump.textContent = 'Jump to Next Event \u2192';
+                jump.addEventListener('click', jumpToNextEvent);
+                empty.appendChild(jump);
+            }
+            agendaList.appendChild(empty);
+        }
+
+        function renderCalendar() {
+            const firstOfMonth = new Date(viewYear, viewMonth, 1);
+            monthTitle.textContent = firstOfMonth.toLocaleDateString('en-US', {
+                month: 'long',
+                year: 'numeric'
+            });
+
+            daysGrid.textContent = '';
+            const startDow = firstOfMonth.getDay();
+            const gridStart = new Date(viewYear, viewMonth, 1 - startDow);
+            const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+            const totalCells = startDow + daysInMonth > 35 ? 42 : 35;
+
+            for (let i = 0; i < totalCells; i++) {
+                const cellDate = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+                const y = cellDate.getFullYear();
+                const m = cellDate.getMonth();
+                const d = cellDate.getDate();
+                const key = formatDateKey(y, m, d);
+                const dayEvents = eventsByDate[key] || [];
+                const isOutside = (m !== viewMonth || y !== viewYear);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'lumia-cal-day';
+                if (isOutside) btn.classList.add('is-outside');
+                if (key === todayKey) btn.classList.add('is-today');
+                if (selectedDate === key) btn.classList.add('is-selected');
+
+                let hasSchool = false;
+                let hasReunion = false;
+                dayEvents.forEach(function (ev) {
+                    if (ev.category === 'reunion') hasReunion = true;
+                    else hasSchool = true;
+                });
+
+                if (dayEvents.length) {
+                    btn.classList.add('has-event');
+                    if (hasSchool && hasReunion) btn.classList.add('has-both');
+                    else if (hasReunion) btn.classList.add('has-reunion');
+                    else btn.classList.add('has-school');
+                    btn.title = dayEvents.map(function (ev) { return ev.title; }).join(' | ');
+                }
+
+                const dateLabelFull = cellDate.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+                btn.setAttribute(
+                    'aria-label',
+                    dayEvents.length
+                        ? dateLabelFull + ': ' + dayEvents.length + ' upcoming event' + (dayEvents.length > 1 ? 's' : '')
+                        : dateLabelFull
+                );
+
+                const numSpan = document.createElement('span');
+                numSpan.className = 'lumia-cal-day-num';
+                numSpan.textContent = String(d);
+                btn.appendChild(numSpan);
+
+                const dotsWrap = document.createElement('span');
+                dotsWrap.className = 'lumia-cal-dots';
+                dotsWrap.setAttribute('aria-hidden', 'true');
+                if (hasSchool) {
+                    const sDot = document.createElement('span');
+                    sDot.className = 'lumia-cal-dot is-school';
+                    dotsWrap.appendChild(sDot);
+                }
+                if (hasReunion) {
+                    const rDot = document.createElement('span');
+                    rDot.className = 'lumia-cal-dot is-reunion';
+                    dotsWrap.appendChild(rDot);
+                }
+                btn.appendChild(dotsWrap);
+
+                btn.addEventListener('click', function () {
+                    if (isOutside) {
+                        viewYear = y;
+                        viewMonth = m;
+                        selectedDate = key;
+                    } else if (selectedDate === key) {
+                        selectedDate = null;
+                    } else {
+                        selectedDate = key;
+                    }
+                    renderCalendar();
+                    renderAgenda();
+                });
+
+                daysGrid.appendChild(btn);
+            }
+        }
+
+        function jumpToNextEvent() {
+            if (!events.length) return;
+            const target = events.find(function (ev) { return ev.date >= todayKey; }) || events[0];
+            const parts = target.date.split('-').map(Number);
+            if (parts.length !== 3) return;
+            viewYear = parts[0];
+            viewMonth = parts[1] - 1;
+            selectedDate = target.date;
+            renderCalendar();
+            renderAgenda();
+        }
+
+        if (prevBtn) {
+            prevBtn.addEventListener('click', function () {
+                viewMonth -= 1;
+                if (viewMonth < 0) {
+                    viewMonth = 11;
+                    viewYear -= 1;
+                }
+                selectedDate = null;
+                renderCalendar();
+                renderAgenda();
+            });
+        }
+
+        if (nextBtn) {
+            nextBtn.addEventListener('click', function () {
+                viewMonth += 1;
+                if (viewMonth > 11) {
+                    viewMonth = 0;
+                    viewYear += 1;
+                }
+                selectedDate = null;
+                renderCalendar();
+                renderAgenda();
+            });
+        }
+
+        if (todayBtn) {
+            todayBtn.addEventListener('click', function () {
+                viewYear = now.getFullYear();
+                viewMonth = now.getMonth();
+                selectedDate = todayKey;
+                renderCalendar();
+                renderAgenda();
+            });
+        }
+
+        if (showMonthBtn) {
+            showMonthBtn.addEventListener('click', function () {
+                selectedDate = null;
+                renderCalendar();
+                renderAgenda();
+            });
+        }
+
+        if (jumpNextBtn) {
+            jumpNextBtn.addEventListener('click', jumpToNextEvent);
+        }
+
+        renderCalendar();
+        renderAgenda();
     })();
 </script>
 {% endblock %}

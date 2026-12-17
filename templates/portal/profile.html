@@ -2,158 +2,376 @@
 
 {% block title %}My Profile | Alumni Portal{% endblock %}
 {% block page_title %}My Profile{% endblock %}
+{% block page_header %}{% endblock %}
 
 {% block extra_css %}
 <style>
+    .profile-shell {
+        max-width: 1120px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .profile-hero {
+        background: linear-gradient(135deg, #102A43 0%, #1A3C5E 100%);
+        border-radius: var(--radius-lg);
+        padding: 26px 30px;
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        box-shadow: var(--shadow-md);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .profile-hero::after {
+        content: "";
+        position: absolute;
+        right: -40px;
+        top: -40px;
+        width: 210px;
+        height: 210px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0) 70%);
+        pointer-events: none;
+    }
+
+    .profile-hero-left {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .profile-avatar-lg {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: rgba(11, 32, 51, 0.9);
+        border: 2px solid #D4AF37;
+        color: #F5EBD0;
+        font-size: 24px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .profile-eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #F5EBD0;
+        margin-bottom: 4px;
+    }
+
+    .profile-hero-name {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: #FFFFFF;
+    }
+
+    .profile-hero-badges {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+
+    .profile-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 11px;
+        border-radius: 999px;
+        background: rgba(212, 175, 55, 0.2);
+        border: 1px solid rgba(212, 175, 55, 0.42);
+        color: #F5EBD0;
+        font-size: 11.5px;
+        font-weight: 700;
+    }
+
+    .profile-hero-actions {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .hero-gold-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 18px;
+        border-radius: 999px;
+        background: #D4AF37;
+        color: #102A43;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .hero-gold-link:hover {
+        background: #E2BF4B;
+    }
+
     .profile-layout {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 20px;
+        grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.85fr);
+        gap: 22px;
+        align-items: start;
     }
 
     .panel-card {
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        padding: 24px;
+        border-radius: var(--radius-lg);
+        padding: 24px 26px;
         box-shadow: var(--shadow-sm);
     }
 
-    .panel-card h2 {
-        margin: 0 0 12px;
-        font-size: 1.08rem;
+    .panel-title {
+        margin: 0 0 4px;
+        font-size: 16.5px;
+        font-weight: 700;
+        color: var(--text-primary);
     }
 
-    .role-pill {
-        display: inline-block;
-        padding: 4px 12px;
-        border-radius: 999px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        background-color: var(--accent-soft);
-        color: var(--accent);
-        margin-bottom: 14px;
+    .panel-sub {
+        margin: 0 0 18px;
+        font-size: 13px;
+        color: var(--text-muted);
     }
 
     .profile-form-grid {
         display: grid;
-        gap: 14px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
     }
 
     .form-group {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 7px;
+    }
+
+    .form-group.is-full {
+        grid-column: 1 / -1;
     }
 
     .form-group label {
-        font-size: 0.85rem;
+        font-size: 13px;
         font-weight: 600;
         color: var(--text-primary);
     }
 
-    .form-group input {
-        height: 40px;
-        padding: 0 12px;
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 10px 14px;
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-sm);
-        font-size: 0.9rem;
-        outline: none;
+        border-radius: 12px;
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 14px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .form-group input:focus {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    .form-group input:not([type="file"]),
+    .form-group select {
+        height: 42px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: var(--color-link);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .form-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-color);
     }
 
     .primary-btn {
         height: 40px;
-        padding: 0 18px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
+        padding: 0 22px;
+        border: none;
+        border-radius: 999px;
+        background-color: var(--brand-primary);
         color: #ffffff;
-        font-size: 0.9rem;
+        font-size: 13.5px;
         font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: fit-content;
     }
 
     .primary-btn:hover {
-        background-color: var(--accent-hover);
+        background-color: var(--brand-primary-hover);
     }
 
     .role-list {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 10px;
     }
 
     .role-item {
-        padding: 12px 14px;
-        border-radius: var(--radius-sm);
+        padding: 13px 15px;
+        border-radius: 14px;
         border: 1px solid var(--border-color);
-        background-color: #f8fafc;
+        background-color: var(--bg-main);
     }
 
     .role-item.current {
-        border-color: var(--accent);
-        background-color: var(--accent-soft);
+        border-color: #D4AF37;
+        background-color: rgba(212, 175, 55, 0.12);
+    }
+
+    .role-item-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 4px;
     }
 
     .role-item strong {
-        display: block;
-        font-size: 0.92rem;
-        margin-bottom: 4px;
+        font-size: 14px;
+        color: var(--text-primary);
+    }
+
+    .role-current-tag {
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: #102A43;
+        color: #F5EBD0;
+        font-size: 10.5px;
+        font-weight: 700;
     }
 
     .role-item p {
         margin: 0;
-        font-size: 0.84rem;
+        font-size: 12.5px;
         color: var(--text-secondary);
-        line-height: 1.45;
+        line-height: 1.5;
+    }
+
+    @media (max-width: 860px) {
+        .profile-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .profile-form-grid {
+            grid-template-columns: 1fr;
+        }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="profile-layout">
-    <section class="panel-card">
-        {% if user.is_authenticated %}
-            <h2>{{ user.get_full_name|default:user.username }}</h2>
-            <span class="role-pill">Role: {{ user_role_label }}</span>
-
-            <form method="post" class="profile-form-grid">
-                {% csrf_token %}
-                {% for field in form %}
-                <div class="form-group">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.errors %}
-                    <small style="color: var(--danger);">{{ field.errors|join:", " }}</small>
+<div class="profile-shell">
+    <section class="profile-hero">
+        <div class="profile-hero-left">
+            <div class="profile-avatar-lg" aria-hidden="true">
+                {% if user.is_authenticated %}
+                {{ user.get_full_name|default:user.username|slice:":2"|upper }}
+                {% else %}G{% endif %}
+            </div>
+            <div>
+                <div class="profile-eyebrow">Prestige Public School · My Profile</div>
+                <h1 class="profile-hero-name">
+                    {% if user.is_authenticated %}{{ user.get_full_name|default:user.username }}{% else %}Sign In Required{% endif %}
+                </h1>
+                {% if user.is_authenticated %}
+                <div class="profile-hero-badges">
+                    <span class="profile-badge">{{ user_role_label }}</span>
+                    {% if user_profile and user_profile.role == 'alumni' %}
+                    <span class="profile-badge">Verification: {{ user_profile.verification_status|title }}</span>
+                    {% if user_profile.alumni_id %}<span class="profile-badge">Alumni ID: {{ user_profile.alumni_id }}</span>{% endif %}
                     {% endif %}
                 </div>
-                {% endfor %}
-                <button type="submit" class="primary-btn">Save Profile</button>
-            </form>
-        {% else %}
-            <h2>Guest Account</h2>
-            <p style="color: var(--text-secondary); margin: 0 0 16px;">Sign in to view your assigned portal role and update your profile details.</p>
-            <a href="{% url 'login' %}" class="primary-btn">Sign In</a>
-        {% endif %}
-    </section>
-
-    <section class="panel-card">
-        <h2>Portal User Roles</h2>
-        <div class="role-list">
-            {% for role_info in role_definitions %}
-            <div class="role-item {% if user_role == role_info.key %}current{% endif %}">
-                <strong>{{ role_info.label }}</strong>
-                <p>{{ role_info.summary }}</p>
+                {% endif %}
             </div>
-            {% endfor %}
+        </div>
+
+        <div class="profile-hero-actions">
+            {% if user.is_authenticated %}
+            <a href="{% url 'settings' %}" class="hero-gold-link">Account Settings</a>
+            {% else %}
+            <a href="{% url 'login' %}" class="hero-gold-link">Sign In</a>
+            {% endif %}
         </div>
     </section>
+
+    <div class="profile-layout">
+        <section class="panel-card">
+            {% if user.is_authenticated %}
+                <h2 class="panel-title">Profile Details</h2>
+                <p class="panel-sub">Keep your contact, batch, and career details up to date for the community directory.</p>
+
+                <form method="post" enctype="multipart/form-data" class="profile-form-grid">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="form-group {% if field.name == 'verification_document' or field.name == 'work_place' %}is-full{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <small style="color: #DC2626; font-weight: 600;">{{ field.errors|join:", " }}</small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <div class="form-actions">
+                        <button type="submit" class="primary-btn">Save Profile</button>
+                    </div>
+                </form>
+            {% else %}
+                <h2 class="panel-title">Sign In Required</h2>
+                <p class="panel-sub">Sign in to view your assigned portal role and update your profile details.</p>
+                <a href="{% url 'login' %}" class="primary-btn">Sign In</a>
+            {% endif %}
+        </section>
+
+        <aside class="panel-card">
+            <h2 class="panel-title">Portal User Roles</h2>
+            <p class="panel-sub">Permissions and directory visibility by role.</p>
+            <div class="role-list">
+                {% for role_info in role_definitions %}
+                <div class="role-item {% if user_role == role_info.key %}current{% endif %}">
+                    <div class="role-item-head">
+                        <strong>{{ role_info.label }}</strong>
+                        {% if user_role == role_info.key %}<span class="role-current-tag">Current</span>{% endif %}
+                    </div>
+                    <p>{{ role_info.summary }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </aside>
+    </div>
 </div>
 {% endblock %}

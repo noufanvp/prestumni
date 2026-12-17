@@ -1,98 +1,140 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Reels & Posts | Alumni Portal{% endblock %}
-{% block page_title %}Reels &amp; Posts{% endblock %}
-
-{% block page_actions %}
-{% if can_add_reel_post %}
-<a href="{% url 'add_reel_post' %}" class="action-btn">+ Add Reel / Post</a>
-{% endif %}
-{% endblock %}
+{% block title %}Reels, Posts &amp; Stories | Alumni Portal{% endblock %}
+{% block page_title %}Reels{% endblock %}
+{% block page_header %}{% endblock %}
+{% block nav_reels %}active{% endblock %}
 
 {% block extra_css %}
 <style>
-    .action-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        height: 40px;
-        padding: 0 16px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.88rem;
-        font-weight: 600;
-        transition: background-color var(--transition);
+    .social-shell {
+        max-width: 1180px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
     }
 
-    .action-btn:hover {
-        background-color: var(--accent-hover);
-    }
-
-    .reels-toolbar {
+    /* Top Prestumni Social Bar & 3 Independent Tabs */
+    .social-topbar {
+        background: linear-gradient(135deg, #102A43 0%, #1A3C5E 100%);
+        border-radius: var(--radius-lg);
+        padding: 20px 24px;
+        color: #FFFFFF;
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 16px;
         flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 16px;
+        box-shadow: var(--shadow-md);
     }
 
-    .reel-tabs {
+    .social-title-group {
         display: flex;
-        gap: 8px;
+        flex-direction: column;
+        gap: 4px;
     }
 
-    .tab-pill {
+    .social-eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #F5EBD0;
+    }
+
+    .social-heading {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        color: #FFFFFF;
+    }
+
+    .social-tabs-wrap {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .social-tabs {
+        display: inline-flex;
+        padding: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        gap: 4px;
+    }
+
+    .social-tab {
         display: inline-flex;
         align-items: center;
-        padding: 7px 16px;
+        gap: 7px;
+        padding: 8px 16px;
         border-radius: 999px;
-        border: 1px solid var(--border-color);
-        background-color: var(--bg-surface);
-        color: var(--text-secondary);
-        font-size: 0.86rem;
+        color: rgba(248, 250, 252, 0.85);
+        font-size: 13px;
         font-weight: 600;
-        transition: all var(--transition);
+        text-decoration: none;
+        transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .tab-pill:hover {
-        border-color: var(--accent);
-        color: var(--accent);
+    .social-tab:hover {
+        color: #FFFFFF;
+        background: rgba(255, 255, 255, 0.1);
     }
 
-    .tab-pill.active {
-        background-color: var(--accent);
-        border-color: var(--accent);
-        color: #ffffff;
+    .social-tab.is-active {
+        background: #D4AF37;
+        color: #102A43;
+        font-weight: 700;
     }
 
-    .scroll-hint {
-        font-size: 0.82rem;
-        color: var(--text-muted);
-    }
-
-    .reels-stage {
-        display: flex;
+    .social-cta-btn {
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
-        gap: 18px;
+        gap: 7px;
+        height: 40px;
+        padding: 0 18px;
+        border-radius: 999px;
+        border: none;
+        background: #FFFFFF;
+        color: #102A43;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.2s ease, background-color 0.2s ease;
     }
 
-    .reels-scroller {
+    .social-cta-btn:hover {
+        background: #F5EBD0;
+        transform: translateY(-1px);
+    }
+
+    /* ================= TAB 1: REELS (Vertical Video Viewer) ================= */
+    .reels-stage-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .reels-viewport {
         width: 100%;
         max-width: 440px;
-        height: calc(100vh - 210px);
-        min-height: 520px;
-        max-height: 760px;
+        height: min(76vh, 720px);
         overflow-y: auto;
         scroll-snap-type: y mandatory;
-        scroll-behavior: smooth;
-        border-radius: var(--radius-md);
+        border-radius: 20px;
+        background: #0B192C;
+        box-shadow: var(--shadow-md);
         scrollbar-width: none;
     }
 
-    .reels-scroller::-webkit-scrollbar {
+    .reels-viewport::-webkit-scrollbar {
         display: none;
     }
 
@@ -100,1136 +142,1207 @@
         position: relative;
         width: 100%;
         height: 100%;
+        min-height: 100%;
         scroll-snap-align: start;
-        scroll-snap-stop: always;
-        border-radius: var(--radius-md);
-        overflow: hidden;
-        background-color: #0f172a;
-        color: #ffffff;
+        background: #0B192C;
         display: flex;
         align-items: center;
         justify-content: center;
+        overflow: hidden;
     }
 
-    .reel-slide.is-text-post {
-        background: linear-gradient(145deg, #312e81 0%, #4f46e5 55%, #0f172a 100%);
-        padding: 32px 68px 90px 28px;
-        text-align: center;
-    }
-
-    .reel-media {
+    .reel-video {
         width: 100%;
         height: 100%;
         object-fit: cover;
-        display: block;
-    }
-
-    .reel-text-body {
-        font-size: 1.16rem;
-        line-height: 1.65;
-        font-weight: 500;
-        color: #f8fafc;
-        max-width: 320px;
-        white-space: pre-line;
-    }
-
-    .reel-top-bar {
-        position: absolute;
-        top: 14px;
-        left: 14px;
-        right: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        z-index: 3;
-    }
-
-    .reel-type-pill {
-        padding: 4px 10px;
-        border-radius: 999px;
-        background-color: rgba(15, 23, 42, 0.65);
-        backdrop-filter: blur(6px);
-        color: #ffffff;
-        font-size: 0.74rem;
-        font-weight: 600;
-        letter-spacing: 0.03em;
-        text-transform: uppercase;
-    }
-
-    .reel-top-actions {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .reel-icon-btn {
-        height: 32px;
-        padding: 0 10px;
-        border-radius: 999px;
-        background-color: rgba(15, 23, 42, 0.65);
-        backdrop-filter: blur(6px);
-        color: #ffffff;
-        font-size: 0.76rem;
-        font-weight: 600;
+        background: #000000;
         cursor: pointer;
     }
 
-    .reel-icon-btn.is-danger {
-        background-color: rgba(220, 38, 38, 0.85);
+    .reel-image-fallback {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #0B192C;
     }
 
-    /* Right-side Like / Comment / Share action rail */
-    .reel-side-actions {
-        position: absolute;
-        right: 12px;
-        bottom: 92px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 14px;
-        z-index: 4;
-    }
-
-    .side-action-btn {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 3px;
-        background: transparent;
-        color: #ffffff;
-        cursor: pointer;
-        padding: 0;
-    }
-
-    .side-action-circle {
-        width: 42px;
-        height: 42px;
-        border-radius: 999px;
-        background-color: rgba(15, 23, 42, 0.65);
-        backdrop-filter: blur(6px);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: transform 0.15s ease, background-color 0.15s ease;
-    }
-
-    .side-action-btn:hover .side-action-circle {
-        transform: scale(1.06);
-        background-color: rgba(15, 23, 42, 0.85);
-    }
-
-    .side-action-btn.is-liked .side-action-circle {
-        background-color: #e11d48;
-        color: #ffffff;
-    }
-
-    .side-action-count {
-        font-size: 0.74rem;
-        font-weight: 600;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
-    }
-
-    .reel-overlay {
+    .reel-overlay-bottom {
         position: absolute;
         left: 0;
-        right: 0;
+        right: 68px;
         bottom: 0;
-        padding: 42px 72px 18px 18px;
-        background: linear-gradient(to top, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.55) 60%, transparent 100%);
-        z-index: 2;
+        padding: 44px 18px 20px;
+        background: linear-gradient(to top, rgba(11, 25, 44, 0.92), rgba(11, 25, 44, 0));
+        color: #FFFFFF;
+        pointer-events: none;
+    }
+
+    .reel-overlay-bottom a,
+    .reel-overlay-bottom button {
+        pointer-events: auto;
     }
 
     .reel-author-row {
         display: flex;
         align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 6px;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    .reel-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #D4AF37;
+        color: #102A43;
+        font-size: 13px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
     }
 
     .reel-author-name {
-        font-size: 0.95rem;
+        font-size: 14px;
         font-weight: 700;
-        color: #ffffff;
+        color: #FFFFFF;
     }
 
-    .reel-role-badge {
-        padding: 2px 8px;
-        border-radius: 999px;
-        background-color: rgba(255, 255, 255, 0.18);
-        color: #e2e8f0;
-        font-size: 0.72rem;
-        font-weight: 600;
+    .reel-author-meta {
+        font-size: 11.5px;
+        color: rgba(248, 250, 252, 0.78);
     }
 
     .reel-caption {
         margin: 0;
-        font-size: 0.88rem;
+        font-size: 13.5px;
         line-height: 1.45;
-        color: #e2e8f0;
-        white-space: pre-line;
+        color: #F8FAFC;
     }
 
-    .reel-time {
-        margin-top: 6px;
-        font-size: 0.74rem;
-        color: #94a3b8;
-    }
-
-    /* Slide-up drawer for Comments & Share */
-    .reel-drawer {
+    .reel-rail {
         position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        max-height: 72%;
-        background-color: #ffffff;
-        color: var(--text-primary);
-        border-top-left-radius: var(--radius-md);
-        border-top-right-radius: var(--radius-md);
-        box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.35);
-        z-index: 6;
-        display: none;
-        flex-direction: column;
-    }
-
-    .reel-drawer.open {
+        right: 12px;
+        bottom: 22px;
         display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        z-index: 3;
     }
 
-    .drawer-header {
+    .reel-rail-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(16, 42, 67, 0.78);
+        color: #FFFFFF;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        text-decoration: none;
+        backdrop-filter: blur(6px);
+        transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .reel-rail-btn:hover {
+        transform: scale(1.06);
+        background: rgba(16, 42, 67, 0.95);
+    }
+
+    .reel-rail-btn.is-liked {
+        background: #DC2626;
+        border-color: #DC2626;
+    }
+
+    .reel-rail-btn.is-saved {
+        background: #D4AF37;
+        border-color: #D4AF37;
+        color: #102A43;
+    }
+
+    .reel-rail-count {
+        font-size: 11px;
+        font-weight: 700;
+        color: #FFFFFF;
+        margin-top: 2px;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+
+    .reel-nav-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .reel-nav-pill {
+        height: 36px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .reel-nav-pill:hover {
+        border-color: var(--brand-primary);
+        color: var(--brand-primary);
+    }
+
+    /* ================= TAB 2: POSTS (Community Grid View) ================= */
+    .posts-feed {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+        gap: 18px;
+        align-items: stretch;
+    }
+
+    .post-composer-card,
+    .posts-feed .empty-social-card {
+        grid-column: 1 / -1;
+    }
+
+    .post-composer-card,
+    .post-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 20px 22px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .post-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .post-composer-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 12px 16px;
-        border-bottom: 1px solid var(--border-color);
-        font-size: 0.92rem;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .post-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .post-author-wrap {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+    }
+
+    .post-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #102A43 0%, #1E3A5F 100%);
+        color: #F5EBD0;
+        font-size: 14px;
         font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
     }
 
-    .drawer-close {
-        font-size: 1.1rem;
+    .post-author-name {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .post-meta-line {
+        font-size: 12px;
         color: var(--text-muted);
-        cursor: pointer;
-        padding: 2px 6px;
     }
 
-    .drawer-body {
-        padding: 12px 16px;
-        overflow-y: auto;
-        flex: 1;
+    .post-menu-wrap {
+        position: relative;
+    }
+
+    .post-more-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid var(--border-color);
+        background: var(--bg-main);
+        color: var(--text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .post-more-menu {
+        position: absolute;
+        right: 0;
+        top: 40px;
+        min-width: 150px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        box-shadow: var(--shadow-md);
+        padding: 6px;
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+        z-index: 15;
+    }
+
+    .post-more-menu.is-open {
+        display: flex;
+    }
+
+    .post-menu-item {
+        display: block;
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: none;
+        background: transparent;
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 600;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .post-menu-item:hover {
+        background: var(--bg-main);
+    }
+
+    .post-menu-item.is-danger {
+        color: #DC2626;
+    }
+
+    .post-body-text {
+        margin: 0 0 14px;
+        font-size: 14.5px;
+        line-height: 1.6;
+        color: var(--text-primary);
+        white-space: pre-line;
+    }
+
+    .post-media-box {
+        margin-bottom: 14px;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #0F172A;
+        border: 1px solid var(--border-color);
+    }
+
+    .post-media-box img,
+    .post-media-box video {
+        width: 100%;
+        max-height: 280px;
+        object-fit: contain;
+        display: block;
+        margin: 0 auto;
+    }
+
+    .post-actions-bar {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .post-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 13px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-main);
+        color: var(--text-secondary);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .post-action-btn:hover {
+        border-color: var(--brand-primary);
+        color: var(--brand-primary);
+    }
+
+    .post-action-btn.is-liked {
+        background: rgba(220, 38, 38, 0.1);
+        border-color: rgba(220, 38, 38, 0.3);
+        color: #DC2626;
+    }
+
+    .post-comments-box {
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px dashed var(--border-color);
         display: flex;
         flex-direction: column;
         gap: 10px;
     }
 
     .comment-item {
-        font-size: 0.86rem;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: var(--bg-main);
+        font-size: 13px;
         line-height: 1.45;
-        padding-bottom: 8px;
-        border-bottom: 1px solid #f1f5f9;
     }
 
-    .comment-author {
-        font-weight: 700;
+    .comment-item strong {
         color: var(--text-primary);
-        margin-right: 6px;
     }
 
-    .comment-role {
-        font-size: 0.72rem;
-        color: var(--accent);
-        font-weight: 600;
-    }
-
-    .drawer-form {
-        padding: 10px 16px 14px;
-        border-top: 1px solid var(--border-color);
+    .comment-form {
         display: flex;
         gap: 8px;
     }
 
-    .drawer-input,
-    .drawer-select {
+    .comment-input {
         flex: 1;
         height: 38px;
-        padding: 0 10px;
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-sm);
-        font-size: 0.86rem;
-        font-family: inherit;
-    }
-
-    .drawer-submit {
-        height: 38px;
         padding: 0 14px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.84rem;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    .share-target-tabs {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-    }
-
-    .share-target-btn {
-        height: 38px;
-        border-radius: var(--radius-sm);
-        border: 1px solid var(--border-color);
-        background-color: #f8fafc;
-        color: var(--text-secondary);
-        font-size: 0.86rem;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    .share-target-btn.active {
-        background-color: var(--accent-soft);
-        border-color: var(--accent);
-        color: var(--accent);
-    }
-
-    .share-feedback {
-        font-size: 0.82rem;
-        color: #047857;
-        font-weight: 600;
-        display: none;
-    }
-
-    .reel-nav-controls {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .reel-nav-btn {
-        width: 42px;
-        height: 42px;
         border-radius: 999px;
         border: 1px solid var(--border-color);
-        background-color: var(--bg-surface);
+        background: var(--bg-main);
         color: var(--text-primary);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: var(--shadow-sm);
+        font-size: 13px;
+    }
+
+    .comment-submit-btn {
+        height: 38px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: none;
+        background: var(--brand-primary);
+        color: #FFFFFF;
+        font-size: 13px;
+        font-weight: 600;
         cursor: pointer;
-        transition: all var(--transition);
     }
 
-    .reel-nav-btn:hover {
-        border-color: var(--accent);
-        color: var(--accent);
-    }
-
-    .empty-state {
-        background-color: var(--bg-surface);
-        border: 1px dashed var(--border-color);
-        border-radius: var(--radius-md);
-        padding: 40px 24px;
-        text-align: center;
-        color: var(--text-secondary);
-    }
-
-    .empty-state p {
-        margin: 0 0 16px;
-    }
-
-    /* Instagram-style Responsive Posts Grid */
-    .ig-feed {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-        grid-auto-rows: 1fr;
-        gap: 20px;
-        align-items: stretch;
-    }
-
-    .ig-card {
-        height: 100%;
-        background-color: var(--bg-surface);
+    /* ================= TAB 3: STORIES ================= */
+    .stories-header-card {
+        background: var(--bg-surface);
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        box-shadow: var(--shadow-sm);
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .ig-header {
-        padding: 12px 14px;
+        border-radius: var(--radius-lg);
+        padding: 18px 22px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
+        gap: 14px;
+        flex-wrap: wrap;
+        box-shadow: var(--shadow-sm);
     }
 
-    .ig-user {
-        display: flex;
-        align-items: center;
-        gap: 10px;
+    .stories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 16px;
     }
 
-    .ig-avatar-ring {
-        width: 38px;
-        height: 38px;
-        border-radius: 999px;
-        padding: 2px;
-        background: linear-gradient(135deg, #f59e0b 0%, #ec4899 50%, #6366f1 100%);
-        flex-shrink: 0;
+    .story-card {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        height: 270px;
+        background: #102A43;
+        border: 2px solid #D4AF37;
+        cursor: pointer;
+        padding: 0;
+        text-align: left;
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .ig-avatar {
+    .story-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .story-card-media {
         width: 100%;
         height: 100%;
-        border-radius: 999px;
-        background-color: #ffffff;
-        color: var(--text-primary);
-        font-size: 0.78rem;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-transform: uppercase;
-    }
-
-    .ig-user-info {
-        display: flex;
-        flex-direction: column;
-        line-height: 1.25;
-    }
-
-    .ig-username {
-        font-size: 0.9rem;
-        font-weight: 700;
-        color: var(--text-primary);
-    }
-
-    .ig-submeta {
-        font-size: 0.75rem;
-        color: var(--text-muted);
-    }
-
-    .ig-remove-btn {
-        padding: 4px 10px;
-        border-radius: var(--radius-sm);
-        border: 1px solid #fecaca;
-        background-color: #fef2f2;
-        color: var(--danger);
-        font-size: 0.75rem;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    .ig-remove-btn:hover {
-        background-color: #fee2e2;
-    }
-
-    .ig-media {
-        width: 100%;
-        height: 260px;
         object-fit: cover;
         display: block;
-        background-color: #0f172a;
-        flex-shrink: 0;
     }
 
-    .ig-text-media {
-        height: 260px;
-        padding: 28px 24px;
-        background: linear-gradient(145deg, #312e81 0%, #4f46e5 55%, #0f172a 100%);
-        color: #f8fafc;
+    .story-card-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(11, 25, 44, 0.9) 0%, rgba(11, 25, 44, 0.1) 55%, rgba(11, 25, 44, 0.45) 100%);
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        color: #FFFFFF;
+    }
+
+    .story-ring-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #D4AF37;
+        color: #102A43;
+        font-size: 13px;
+        font-weight: 800;
         display: flex;
         align-items: center;
         justify-content: center;
+        border: 2px solid #FFFFFF;
+    }
+
+    .story-card-author {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #FFFFFF;
+    }
+
+    .story-card-time {
+        font-size: 11px;
+        color: #F5EBD0;
+    }
+
+    /* Modals (Story Viewer, Add Story, Share, Reel Comments) */
+    .social-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: rgba(11, 25, 44, 0.85);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .social-modal.is-open {
+        display: flex;
+    }
+
+    .social-modal-card {
+        width: 100%;
+        max-width: 460px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 22px;
+        box-shadow: var(--shadow-md);
+        color: var(--text-primary);
+    }
+
+    .story-viewer-box {
+        position: relative;
+        width: 100%;
+        max-width: 430px;
+        height: min(86vh, 740px);
+        background: #0B192C;
+        border-radius: 20px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .story-viewer-media {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #000000;
+    }
+
+    .story-viewer-top {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: 14px 16px;
+        background: linear-gradient(to bottom, rgba(11, 25, 44, 0.82), transparent);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: #FFFFFF;
+        z-index: 4;
+    }
+
+    .story-viewer-caption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 28px 18px 20px;
+        background: linear-gradient(to top, rgba(11, 25, 44, 0.9), transparent);
+        color: #FFFFFF;
+        font-size: 14px;
         text-align: center;
-        font-size: 1.05rem;
-        line-height: 1.55;
-        font-weight: 500;
-        white-space: pre-line;
-        overflow: hidden;
-        flex-shrink: 0;
+        z-index: 4;
     }
 
-    .ig-actions {
-        padding: 10px 14px 4px;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-    }
-
-    .ig-icon-btn {
-        background: transparent;
-        padding: 4px;
-        color: var(--text-primary);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: transform 0.12s ease, color 0.12s ease;
-    }
-
-    .ig-icon-btn:hover {
-        transform: scale(1.08);
-    }
-
-    .ig-icon-btn.is-liked {
-        color: #e11d48;
-    }
-
-    .ig-likes-row {
-        padding: 2px 14px 4px;
-        font-size: 0.86rem;
-        font-weight: 700;
-        color: var(--text-primary);
-    }
-
-    .ig-caption-row {
-        padding: 2px 14px 4px;
-        font-size: 0.88rem;
-        line-height: 1.45;
-        color: var(--text-primary);
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    .ig-caption-author {
-        font-weight: 700;
-        margin-right: 6px;
-    }
-
-    .ig-view-comments-btn {
-        padding: 2px 14px 4px;
-        background: transparent;
-        color: var(--text-muted);
-        font-size: 0.83rem;
-        cursor: pointer;
-        text-align: left;
-    }
-
-    .ig-time {
-        padding: 2px 14px 10px;
-        font-size: 0.68rem;
-        letter-spacing: 0.04em;
-        color: var(--text-muted);
-        text-transform: uppercase;
-    }
-
-    .ig-inline-comment {
-        margin-top: auto;
-        border-top: 1px solid var(--border-color);
-        padding: 8px 14px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .ig-inline-input {
-        flex: 1;
+    .story-nav-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
         border: none;
-        outline: none;
-        font-size: 0.86rem;
-        font-family: inherit;
-        background: transparent;
-        color: var(--text-primary);
-    }
-
-    .ig-inline-submit {
-        background: transparent;
-        color: var(--accent);
-        font-size: 0.86rem;
-        font-weight: 700;
+        background: rgba(255, 255, 255, 0.18);
+        color: #FFFFFF;
+        font-size: 20px;
         cursor: pointer;
+        z-index: 5;
     }
 
-    .ig-card .reel-drawer {
-        position: static;
-        max-height: 320px;
-        border-radius: 0;
-        box-shadow: none;
-        border-top: 1px solid var(--border-color);
+    .story-nav-btn.prev { left: 10px; }
+    .story-nav-btn.next { right: 10px; }
+
+    .empty-social-card {
+        background: var(--bg-surface);
+        border: 1px dashed var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 46px 24px;
+        text-align: center;
+        color: var(--text-secondary);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+    }
+
+    @keyframes socialPanelIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reels-stage-wrap,
+    .posts-feed,
+    .stories-header-card,
+    .stories-grid {
+        animation: socialPanelIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @media (max-width: 640px) {
-        .reel-nav-controls {
-            display: none;
+        .reels-viewport {
+            height: 74dvh;
+            border-radius: 16px;
         }
-        .reels-scroller {
-            height: calc(100vh - 190px);
+
+        .social-topbar {
+            padding: 16px;
         }
-        .ig-feed {
-            grid-template-columns: 1fr;
-            gap: 16px;
+
+        .stories-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="reels-toolbar">
-    <div class="reel-tabs">
-        <a href="{% url 'reels' %}?tab=reel" class="tab-pill {% if active_tab == 'reel' %}active{% endif %}">Reels</a>
-        <a href="{% url 'reels' %}?tab=post" class="tab-pill {% if active_tab == 'post' %}active{% endif %}">Posts</a>
-    </div>
-    {% if items and active_tab == 'reel' %}
-    <span class="scroll-hint">Scroll or use ▲ / ▼ to browse</span>
-    {% endif %}
-</div>
+<div class="social-shell">
+    <!-- Top Header & 3 Independent Tabs -->
+    <header class="social-topbar">
+        <div class="social-title-group">
+            <span class="social-eyebrow">Prestige Public School · Community Social</span>
+            <h1 class="social-heading">
+                {% if active_tab == 'post' %}Community Posts
+                {% elif active_tab == 'stories' %}Campus Stories
+                {% else %}Reels{% endif %}
+            </h1>
+        </div>
 
-{% if items %}
-{% if active_tab == 'reel' %}
-<div class="reels-stage">
-    <div class="reels-scroller" id="reelsScroller">
-        {% for item in items %}
-        <article class="reel-slide feed-item {% if item.post_type == 'post' and not item.image %}is-text-post{% endif %}" id="reel-{{ item.id }}">
-            <div class="reel-top-bar">
-                <span class="reel-type-pill">{{ item.get_post_type_display }}</span>
-                <div class="reel-top-actions">
-                    {% if item.post_type == 'reel' and item.video %}
-                    <button type="button" class="reel-icon-btn mute-toggle-btn">Unmute</button>
+        <div class="social-tabs-wrap">
+            <nav class="social-tabs" aria-label="Social media sections">
+                <a href="{% url 'reels' %}?tab=reel" class="social-tab {% if active_tab == 'reel' %}is-active{% endif %}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    Reels
+                </a>
+                <a href="{% url 'reels' %}?tab=post" class="social-tab {% if active_tab == 'post' %}is-active{% endif %}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                    Posts
+                </a>
+                <a href="{% url 'reels' %}?tab=stories" class="social-tab {% if active_tab == 'stories' %}is-active{% endif %}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <circle cx="12" cy="12" r="4"></circle>
+                    </svg>
+                    Stories
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== TAB 1: REELS ==================== -->
+    {% if active_tab == 'reel' %}
+        {% if items %}
+        <div class="reels-stage-wrap">
+            <div class="reels-viewport" id="reelsViewport">
+                {% for item in items %}
+                <article class="reel-slide" data-item-id="{{ item.id }}">
+                    {% if item.video %}
+                    <video class="reel-video" src="{{ item.video.url }}" playsinline loop controls preload="metadata"></video>
+                    {% elif item.image %}
+                    <img class="reel-image-fallback" src="{{ item.image.url }}" alt="{{ item.caption|truncatechars:60 }}">
+                    {% else %}
+                    <div style="padding: 32px; text-align: center; color: #FFFFFF;">{{ item.caption }}</div>
                     {% endif %}
-                    {% if can_admin_delete or item.author_id == request.user.id %}
-                    <form method="post" action="{% url 'delete_reel_post' item.id %}" onsubmit="return confirm('Remove this {{ item.get_post_type_display|lower }}?');">
-                        {% csrf_token %}
-                        <button type="submit" class="reel-icon-btn is-danger">Remove</button>
-                    </form>
-                    {% endif %}
-                </div>
+
+                    <div class="reel-overlay-bottom">
+                        <div class="reel-author-row">
+                            <div class="reel-avatar">{{ item.author.get_full_name|default:item.author.username|slice:":1"|upper }}</div>
+                            <div>
+                                <div class="reel-author-name">{{ item.author.get_full_name|default:item.author.username }}</div>
+                                <div class="reel-author-meta">
+                                    {{ item.author.profile.get_role_display }}{% if item.author.profile.batch %} · Batch {{ item.author.profile.batch }}{% endif %} · {{ item.created_at|timesince }} ago
+                                </div>
+                            </div>
+                        </div>
+                        {% if item.caption %}
+                        <p class="reel-caption">{{ item.caption }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="reel-rail">
+                        <div style="text-align: center;">
+                            <button type="button" class="reel-rail-btn js-like-btn {% if item.id in liked_ids %}is-liked{% endif %}" data-url="{% url 'toggle_reel_like' item.id %}" data-count-target="reelLikeCount-{{ item.id }}" aria-label="Like reel">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="{% if item.id in liked_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                </svg>
+                            </button>
+                            <div class="reel-rail-count" id="reelLikeCount-{{ item.id }}">{{ item.likes_total }}</div>
+                        </div>
+
+                        <div style="text-align: center;">
+                            <button type="button" class="reel-rail-btn js-open-comments" data-item-id="{{ item.id }}" aria-label="Open comments">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                </svg>
+                            </button>
+                            <div class="reel-rail-count" id="reelCommentCount-{{ item.id }}">{{ item.comments_total }}</div>
+                        </div>
+
+                        <button type="button" class="reel-rail-btn js-open-share" data-share-url="{% url 'share_reel_post' item.id %}" aria-label="Share reel">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                            </svg>
+                        </button>
+
+                        <button type="button" class="reel-rail-btn js-save-btn {% if item.id in saved_ids %}is-saved{% endif %}" data-url="{% url 'toggle_reel_save' item.id %}" aria-label="Save reel">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="{% if item.id in saved_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2">
+                                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                            </svg>
+                        </button>
+
+                        <button type="button" class="reel-rail-btn js-reel-fullscreen" aria-label="Fullscreen reel">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+                                <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Hidden comments payload for modal -->
+                    <div id="reelCommentsSource-{{ item.id }}" hidden>
+                        {% for c in item.comments.all %}
+                        <div class="comment-item"><strong>{{ c.author.get_full_name|default:c.author.username }}:</strong> {{ c.text }}</div>
+                        {% empty %}
+                        <div style="font-size: 13px; color: var(--text-muted);" class="js-no-comments">No comments yet. Be the first!</div>
+                        {% endfor %}
+                    </div>
+                </article>
+                {% endfor %}
             </div>
 
-            {% if item.post_type == 'reel' and item.video %}
-            <video class="reel-media reel-video" src="{{ item.video.url }}" playsinline loop muted preload="metadata"></video>
-            {% elif item.image %}
-            <img class="reel-media" src="{{ item.image.url }}" alt="Post by {{ item.author.get_full_name|default:item.author.username }}">
-            {% else %}
-            <div class="reel-text-body">{{ item.caption }}</div>
+            <div class="reel-nav-controls">
+                <button type="button" class="reel-nav-pill" id="reelPrevBtn">&uarr; Previous Reel</button>
+                <button type="button" class="reel-nav-pill" id="reelNextBtn">Next Reel &darr;</button>
+                {% if can_add_reel_post %}
+                <a href="{% url 'add_reel_post' %}?type=reel" class="reel-nav-pill" style="background: var(--brand-primary); color: #FFFFFF; border-color: var(--brand-primary); display: inline-flex; align-items: center; text-decoration: none;">+ Upload Reel</a>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-social-card">
+            <p style="margin: 0; font-size: 15px; font-weight: 600;">No reels uploaded yet.</p>
+            {% if can_add_reel_post %}
+            <a href="{% url 'add_reel_post' %}?type=reel" class="social-cta-btn" style="background: var(--brand-primary); color: #FFFFFF;">+ Upload Reel</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    <!-- ==================== TAB 2: POSTS ==================== -->
+    {% elif active_tab == 'post' %}
+    <div class="posts-feed">
+        {% if can_add_reel_post %}
+        <div class="post-composer-card">
+            <div class="post-composer-row">
+                <div>
+                    <strong style="font-size: 15px; color: var(--text-primary);">Share an update with the community</strong>
+                    <div style="font-size: 12.5px; color: var(--text-muted);">Post text updates, photos, or short clips.</div>
+                </div>
+                <a href="{% url 'add_reel_post' %}?type=post" class="social-cta-btn" style="background: var(--brand-primary); color: #FFFFFF;">+ Create Post</a>
+            </div>
+        </div>
+        {% endif %}
+
+        {% for item in items %}
+        <article class="post-card">
+            <div class="post-card-head">
+                <div class="post-author-wrap">
+                    <div class="post-avatar">{{ item.author.get_full_name|default:item.author.username|slice:":1"|upper }}</div>
+                    <div>
+                        <div class="post-author-name">{{ item.author.get_full_name|default:item.author.username }}</div>
+                        <div class="post-meta-line">
+                            {{ item.author.profile.get_role_display }}{% if item.author.profile.batch %} · Batch {{ item.author.profile.batch }}{% endif %} · {{ item.created_at|timesince }} ago
+                        </div>
+                    </div>
+                </div>
+
+                {% if item.author_id == request.user.id or can_admin_delete %}
+                <div class="post-menu-wrap">
+                    <button type="button" class="post-more-btn js-post-more" aria-label="More options">&#8942;</button>
+                    <div class="post-more-menu">
+                        {% if item.author_id == request.user.id %}
+                        <a href="{% url 'edit_reel_post' item.id %}" class="post-menu-item">Edit Post</a>
+                        {% endif %}
+                        <form method="post" action="{% url 'delete_reel_post' item.id %}" onsubmit="return confirm('Delete this post?');">
+                            {% csrf_token %}
+                            <button type="submit" class="post-menu-item is-danger">Delete Post</button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if item.caption %}
+            <p class="post-body-text">{{ item.caption }}</p>
             {% endif %}
 
-            <!-- Right-side Like, Comment, Share rail -->
-            <div class="reel-side-actions">
-                {% if user.is_authenticated %}
-                <form method="post" action="{% url 'toggle_reel_like' item.id %}" class="like-form">
-                    {% csrf_token %}
-                    <button type="submit" class="side-action-btn {% if item.id in liked_ids %}is-liked{% endif %}" title="Like">
-                        <span class="side-action-circle">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="{% if item.id in liked_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                            </svg>
-                        </span>
-                        <span class="side-action-count like-count">{{ item.likes.count }}</span>
-                    </button>
-                </form>
-                {% else %}
-                <a href="{% url 'login' %}?next={% url 'reels' %}" class="side-action-btn" title="Sign in to like">
-                    <span class="side-action-circle">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                        </svg>
-                    </span>
-                    <span class="side-action-count">{{ item.likes.count }}</span>
-                </a>
-                {% endif %}
+            {% if item.image %}
+            <div class="post-media-box">
+                <img src="{{ item.image.url }}" alt="{{ item.caption|truncatechars:60 }}">
+            </div>
+            {% elif item.video %}
+            <div class="post-media-box">
+                <video src="{{ item.video.url }}" controls playsinline preload="metadata"></video>
+            </div>
+            {% endif %}
 
-                <button type="button" class="side-action-btn open-comments-btn" title="Comments">
-                    <span class="side-action-circle">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                        </svg>
-                    </span>
-                    <span class="side-action-count comment-count">{{ item.comments.count }}</span>
+            <div class="post-actions-bar">
+                <button type="button" class="post-action-btn js-like-btn {% if item.id in liked_ids %}is-liked{% endif %}" data-url="{% url 'toggle_reel_like' item.id %}" data-count-target="postLikeCount-{{ item.id }}">
+                    <span>Like</span> (<span id="postLikeCount-{{ item.id }}">{{ item.likes_total }}</span>)
                 </button>
-
-                <button type="button" class="side-action-btn open-share-btn" title="Share to Messages or Group">
-                    <span class="side-action-circle">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="18" cy="5" r="3"/>
-                            <circle cx="6" cy="12" r="3"/>
-                            <circle cx="18" cy="19" r="3"/>
-                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-                        </svg>
-                    </span>
-                    <span class="side-action-count share-count">{{ item.shares.count }}</span>
+                <button type="button" class="post-action-btn js-toggle-post-comments" data-target="postComments-{{ item.id }}">
+                    <span>Comments</span> (<span id="postCommentCount-{{ item.id }}">{{ item.comments_total }}</span>)
+                </button>
+                <button type="button" class="post-action-btn js-open-share" data-share-url="{% url 'share_reel_post' item.id %}">
+                    <span>Share</span>
                 </button>
             </div>
 
-            <div class="reel-overlay">
-                <div class="reel-author-row">
-                    <span class="reel-author-name">{{ item.author.get_full_name|default:item.author.username }}</span>
-                    <span class="reel-role-badge">{{ item.author.profile.get_role_display }}</span>
-                    {% if item.author.profile.batch %}
-                    <span class="reel-role-badge">Batch {{ item.author.profile.batch }}</span>
-                    {% endif %}
-                </div>
-                {% if item.caption and item.image or item.caption and item.video %}
-                <p class="reel-caption">{{ item.caption }}</p>
-                {% endif %}
-                <div class="reel-time">{{ item.created_at|timesince }} ago</div>
-            </div>
-
-            <!-- Comments Drawer -->
-            <div class="reel-drawer comments-drawer">
-                <div class="drawer-header">
-                    <span>Comments</span>
-                    <button type="button" class="drawer-close" aria-label="Close comments">&times;</button>
-                </div>
-                <div class="drawer-body comments-list">
-                    {% for comment in item.comments.all %}
-                    <div class="comment-item">
-                        <span class="comment-author">{{ comment.author.get_full_name|default:comment.author.username }}</span>
-                        <span class="comment-role">{{ comment.author.profile.get_role_display }}</span>
-                        <div style="margin-top: 2px;">{{ comment.text }}</div>
-                    </div>
-                    {% empty %}
-                    <div class="no-comments" style="font-size: 0.84rem; color: var(--text-muted);">No comments yet. Start the conversation!</div>
+            <div class="post-comments-box" id="postComments-{{ item.id }}">
+                <div id="postCommentsList-{{ item.id }}" style="display: flex; flex-direction: column; gap: 6px;">
+                    {% for c in item.comments.all %}
+                    <div class="comment-item"><strong>{{ c.author.get_full_name|default:c.author.username }}:</strong> {{ c.text }}</div>
                     {% endfor %}
                 </div>
                 {% if user.is_authenticated %}
-                <form method="post" action="{% url 'add_reel_comment' item.id %}" class="drawer-form comment-form">
+                <form method="post" action="{% url 'add_reel_comment' item.id %}" class="comment-form js-comment-form" data-list-id="postCommentsList-{{ item.id }}" data-count-id="postCommentCount-{{ item.id }}">
                     {% csrf_token %}
-                    <input type="text" name="text" class="drawer-input" placeholder="Add a comment..." required maxlength="500">
-                    <button type="submit" class="drawer-submit">Post</button>
+                    <input type="text" name="text" class="comment-input" placeholder="Write a comment..." required maxlength="500">
+                    <button type="submit" class="comment-submit-btn">Post</button>
                 </form>
-                {% else %}
-                <div class="drawer-form" style="justify-content: center;">
-                    <a href="{% url 'login' %}?next={% url 'reels' %}" style="color: var(--accent); font-size: 0.85rem; font-weight: 600;">Sign in to comment</a>
-                </div>
-                {% endif %}
-            </div>
-
-            <!-- Share Drawer (Messages & Groups) -->
-            <div class="reel-drawer share-drawer">
-                <div class="drawer-header">
-                    <span>Share Within Platform</span>
-                    <button type="button" class="drawer-close" aria-label="Close share">&times;</button>
-                </div>
-                {% if user.is_authenticated %}
-                <form method="post" action="{% url 'share_reel_post' item.id %}" class="drawer-body share-form">
-                    {% csrf_token %}
-                    <input type="hidden" name="target" value="messages" class="share-target-input">
-                    <div class="share-target-tabs">
-                        <button type="button" class="share-target-btn active" data-target="messages">Messages</button>
-                        <button type="button" class="share-target-btn" data-target="groups">Groups</button>
-                    </div>
-
-                    <div class="share-messages-picker">
-                        <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Send to Person</label>
-                        <select name="recipient" class="drawer-select share-recipient-messages" style="width: 100%;">
-                            <option value="General Inbox">General Inbox</option>
-                            {% for person in message_recipients %}
-                            <option value="{{ person.get_full_name|default:person.username }}">{{ person.get_full_name|default:person.username }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
-                    <div class="share-groups-picker" style="display: none;">
-                        <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Share to Group</label>
-                        <select class="drawer-select share-recipient-groups" style="width: 100%;" disabled>
-                            {% for group_name in group_choices %}
-                            <option value="{{ group_name }}">{{ group_name }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
-                    <div>
-                        <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Note (Optional)</label>
-                        <input type="text" name="note" class="drawer-input" style="width: 100%;" placeholder="Add a quick note...">
-                    </div>
-
-                    <div class="share-feedback"></div>
-                    <button type="submit" class="drawer-submit" style="width: 100%;">Share Now</button>
-                </form>
-                {% else %}
-                <div class="drawer-body" style="align-items: center; justify-content: center;">
-                    <a href="{% url 'login' %}?next={% url 'reels' %}" style="color: var(--accent); font-size: 0.88rem; font-weight: 600;">Sign in to share to Messages or Groups</a>
-                </div>
                 {% endif %}
             </div>
         </article>
+        {% empty %}
+        <div class="empty-social-card">
+            <p style="margin: 0; font-size: 15px; font-weight: 600;">No community posts yet.</p>
+            {% if can_add_reel_post %}
+            <a href="{% url 'add_reel_post' %}?type=post" class="social-cta-btn" style="background: var(--brand-primary); color: #FFFFFF;">+ Create Post</a>
+            {% endif %}
+        </div>
         {% endfor %}
     </div>
 
-    <div class="reel-nav-controls" aria-label="Reel navigation">
-        <button type="button" class="reel-nav-btn" id="reelPrevBtn" title="Previous">▲</button>
-        <button type="button" class="reel-nav-btn" id="reelNextBtn" title="Next">▼</button>
+    <!-- ==================== TAB 3: STORIES ==================== -->
+    {% else %}
+    <div class="stories-header-card">
+        <div>
+            <h2 style="margin: 0; font-size: 17px; color: var(--text-primary);">Active 24-Hour Stories</h2>
+            <p style="margin: 4px 0 0; font-size: 13px; color: var(--text-muted);">Click any story circle or card to view full screen.</p>
+        </div>
+        {% if can_add_reel_post %}
+        <button type="button" class="social-cta-btn" id="openAddStoryBtnInline" style="background: var(--brand-primary); color: #FFFFFF;">+ Add Story</button>
+        {% endif %}
     </div>
-</div>
-{% else %}
-<div class="ig-feed">
-    {% for item in items %}
-    <article class="ig-card feed-item" id="reel-{{ item.id }}">
-        <div class="ig-header">
-            <div class="ig-user">
-                <div class="ig-avatar-ring">
-                    <div class="ig-avatar">
-                        {{ item.author.get_full_name|default:item.author.username|slice:":2" }}
-                    </div>
-                </div>
-                <div class="ig-user-info">
-                    <span class="ig-username">{{ item.author.get_full_name|default:item.author.username }}</span>
-                    <span class="ig-submeta">
-                        {{ item.author.profile.get_role_display }}{% if item.author.profile.batch %} · Batch {{ item.author.profile.batch }}{% endif %}
-                    </span>
-                </div>
-            </div>
-            {% if can_admin_delete or item.author_id == request.user.id %}
-            <form method="post" action="{% url 'delete_reel_post' item.id %}" onsubmit="return confirm('Remove this post?');">
-                {% csrf_token %}
-                <button type="submit" class="ig-remove-btn">Remove</button>
-            </form>
+
+    {% if stories %}
+    <div class="stories-grid">
+        {% for story in stories %}
+        <button
+            type="button"
+            class="story-card js-open-story"
+            data-index="{{ forloop.counter0 }}"
+            data-type="{% if story.video %}video{% else %}image{% endif %}"
+            data-src="{% if story.video %}{{ story.video.url }}{% else %}{{ story.image.url }}{% endif %}"
+            data-author="{{ story.author.get_full_name|default:story.author.username }}"
+            data-time="{{ story.created_at|timesince }} ago"
+            data-caption="{{ story.caption }}"
+        >
+            {% if story.video %}
+            <video class="story-card-media" src="{{ story.video.url }}" muted playsinline preload="metadata"></video>
+            {% elif story.image %}
+            <img class="story-card-media" src="{{ story.image.url }}" alt="{{ story.caption|truncatechars:40 }}">
             {% endif %}
-        </div>
-
-        {% if item.image %}
-        <img class="ig-media" src="{{ item.image.url }}" alt="Post by {{ item.author.get_full_name|default:item.author.username }}">
-        {% else %}
-        <div class="ig-text-media">{{ item.caption }}</div>
-        {% endif %}
-
-        <div class="ig-actions">
-            {% if user.is_authenticated %}
-            <form method="post" action="{% url 'toggle_reel_like' item.id %}" class="like-form">
-                {% csrf_token %}
-                <button type="submit" class="ig-icon-btn {% if item.id in liked_ids %}is-liked{% endif %}" title="Like">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="{% if item.id in liked_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                    </svg>
-                </button>
-            </form>
-            {% else %}
-            <a href="{% url 'login' %}?next={% url 'reels' %}?tab=post" class="ig-icon-btn" title="Sign in to like">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                </svg>
-            </a>
-            {% endif %}
-
-            <button type="button" class="ig-icon-btn open-comments-btn" title="Comment">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                </svg>
-            </button>
-
-            <button type="button" class="ig-icon-btn open-share-btn" title="Share to Messages or Groups">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <line x1="22" y1="2" x2="11" y2="13"/>
-                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                </svg>
-            </button>
-        </div>
-
-        <div class="ig-likes-row">
-            <span class="like-count">{{ item.likes.count }}</span> likes
-        </div>
-
-        {% if item.image and item.caption %}
-        <div class="ig-caption-row">
-            <span class="ig-caption-author">{{ item.author.get_full_name|default:item.author.username }}</span>{{ item.caption }}
-        </div>
-        {% endif %}
-
-        <button type="button" class="ig-view-comments-btn open-comments-btn">
-            View all <span class="comment-count">{{ item.comments.count }}</span> comments · <span class="share-count">{{ item.shares.count }}</span> shares
-        </button>
-
-        <div class="ig-time">{{ item.created_at|timesince }} ago</div>
-
-        <!-- Comments Drawer -->
-        <div class="reel-drawer comments-drawer">
-            <div class="drawer-header">
-                <span>Comments</span>
-                <button type="button" class="drawer-close" aria-label="Close comments">&times;</button>
-            </div>
-            <div class="drawer-body comments-list">
-                {% for comment in item.comments.all %}
-                <div class="comment-item">
-                    <span class="comment-author">{{ comment.author.get_full_name|default:comment.author.username }}</span>
-                    <span class="comment-role">{{ comment.author.profile.get_role_display }}</span>
-                    <div style="margin-top: 2px;">{{ comment.text }}</div>
-                </div>
-                {% empty %}
-                <div class="no-comments" style="font-size: 0.84rem; color: var(--text-muted);">No comments yet. Start the conversation!</div>
-                {% endfor %}
-            </div>
-        </div>
-
-        <!-- Share Drawer -->
-        <div class="reel-drawer share-drawer">
-            <div class="drawer-header">
-                <span>Share Within Platform</span>
-                <button type="button" class="drawer-close" aria-label="Close share">&times;</button>
-            </div>
-            {% if user.is_authenticated %}
-            <form method="post" action="{% url 'share_reel_post' item.id %}" class="drawer-body share-form">
-                {% csrf_token %}
-                <input type="hidden" name="target" value="messages" class="share-target-input">
-                <div class="share-target-tabs">
-                    <button type="button" class="share-target-btn active" data-target="messages">Messages</button>
-                    <button type="button" class="share-target-btn" data-target="groups">Groups</button>
-                </div>
-
-                <div class="share-messages-picker">
-                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Send to Person</label>
-                    <select name="recipient" class="drawer-select share-recipient-messages" style="width: 100%;">
-                        <option value="General Inbox">General Inbox</option>
-                        {% for person in message_recipients %}
-                        <option value="{{ person.get_full_name|default:person.username }}">{{ person.get_full_name|default:person.username }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="share-groups-picker" style="display: none;">
-                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Share to Group</label>
-                    <select class="drawer-select share-recipient-groups" style="width: 100%;" disabled>
-                        {% for group_name in group_choices %}
-                        <option value="{{ group_name }}">{{ group_name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
+            <div class="story-card-overlay">
+                <div class="story-ring-avatar">{{ story.author.get_full_name|default:story.author.username|slice:":1"|upper }}</div>
                 <div>
-                    <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Note (Optional)</label>
-                    <input type="text" name="note" class="drawer-input" style="width: 100%;" placeholder="Add a quick note...">
+                    <div class="story-card-author">{{ story.author.get_full_name|default:story.author.username }}</div>
+                    <div class="story-card-time">{{ story.created_at|timesince }} ago</div>
                 </div>
-
-                <div class="share-feedback"></div>
-                <button type="submit" class="drawer-submit" style="width: 100%;">Share Now</button>
-            </form>
-            {% else %}
-            <div class="drawer-body" style="align-items: center; justify-content: center;">
-                <a href="{% url 'login' %}?next={% url 'reels' %}?tab=post" style="color: var(--accent); font-size: 0.88rem; font-weight: 600;">Sign in to share to Messages or Groups</a>
             </div>
-            {% endif %}
-        </div>
-
-        {% if user.is_authenticated %}
-        <form method="post" action="{% url 'add_reel_comment' item.id %}" class="ig-inline-comment comment-form">
-            {% csrf_token %}
-            <input type="text" name="text" class="ig-inline-input" placeholder="Add a comment..." required maxlength="500">
-            <button type="submit" class="ig-inline-submit">Post</button>
-        </form>
-        {% else %}
-        <div class="ig-inline-comment" style="justify-content: center;">
-            <a href="{% url 'login' %}?next={% url 'reels' %}?tab=post" style="color: var(--accent); font-size: 0.84rem; font-weight: 600;">Sign in to comment</a>
-        </div>
+        </button>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-social-card">
+        <p style="margin: 0; font-size: 15px; font-weight: 600;">No live stories right now.</p>
+        {% if can_add_reel_post %}
+        <button type="button" class="social-cta-btn" id="openAddStoryBtnEmpty" style="background: var(--brand-primary); color: #FFFFFF;">+ Add Story</button>
         {% endif %}
-    </article>
-    {% endfor %}
-</div>
-{% endif %}
-{% else %}
-<div class="empty-state">
-    <p>No reels or posts have been shared yet.</p>
-    {% if can_add_reel_post %}
-    <a href="{% url 'add_reel_post' %}" class="action-btn">+ Add Reel / Post</a>
+    </div>
+    {% endif %}
     {% endif %}
 </div>
-{% endif %}
+
+<!-- Reel Comments Modal -->
+<div class="social-modal" id="reelCommentsModal" aria-hidden="true">
+    <div class="social-modal-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <strong style="font-size: 16px;">Comments</strong>
+            <button type="button" class="post-more-btn js-close-modal" data-modal="reelCommentsModal">&times;</button>
+        </div>
+        <div id="reelModalCommentsList" style="max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;"></div>
+        {% if user.is_authenticated %}
+        <form method="post" id="reelModalCommentForm" class="comment-form">
+            {% csrf_token %}
+            <input type="text" name="text" id="reelModalCommentInput" class="comment-input" placeholder="Add a comment..." required maxlength="500">
+            <button type="submit" class="comment-submit-btn">Post</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Share Modal -->
+<div class="social-modal" id="shareModal" aria-hidden="true">
+    <div class="social-modal-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <strong style="font-size: 16px;">Share to Chat or Group</strong>
+            <button type="button" class="post-more-btn js-close-modal" data-modal="shareModal">&times;</button>
+        </div>
+        <form method="post" id="shareModalForm" style="display: flex; flex-direction: column; gap: 12px;">
+            {% csrf_token %}
+            <select name="target" style="height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-primary);">
+                <option value="messages">Direct Message</option>
+                <option value="groups">Group Chat</option>
+            </select>
+            <input type="text" name="recipient" placeholder="Recipient name or group (e.g. All Alumni)" required style="height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-primary);">
+            <input type="text" name="note" placeholder="Optional note..." style="height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-primary);">
+            <button type="submit" class="comment-submit-btn" style="height: 40px;">Share Now</button>
+        </form>
+    </div>
+</div>
+
+<!-- Add Story Modal -->
+<div class="social-modal" id="addStoryModal" aria-hidden="true">
+    <div class="social-modal-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <strong style="font-size: 16px;">Add 24-Hour Story</strong>
+            <button type="button" class="post-more-btn js-close-modal" data-modal="addStoryModal">&times;</button>
+        </div>
+        <form method="post" action="{% url 'add_story' %}" enctype="multipart/form-data" id="addStoryForm" style="display: flex; flex-direction: column; gap: 12px;">
+            {% csrf_token %}
+            <label style="font-size: 13px; font-weight: 600;">Photo (JPEG, PNG, WebP)</label>
+            <input type="file" name="image" accept="image/jpeg,image/png,image/webp">
+            <label style="font-size: 13px; font-weight: 600;">Or Short Video (MP4, WebM, MOV)</label>
+            <input type="file" name="video" accept="video/mp4,video/webm,video/quicktime">
+            <input type="text" name="caption" placeholder="Optional caption..." maxlength="300" style="height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-primary);">
+            <div id="addStoryError" style="font-size: 12px; color: #DC2626; font-weight: 600;"></div>
+            <button type="submit" class="comment-submit-btn" style="height: 40px;">Publish Story</button>
+        </form>
+    </div>
+</div>
+
+<!-- Full-Screen Story Viewer Modal -->
+<div class="social-modal" id="storyViewerModal" aria-hidden="true">
+    <div class="story-viewer-box">
+        <div class="story-viewer-top">
+            <div>
+                <div id="storyViewerAuthor" style="font-size: 14px; font-weight: 700;"></div>
+                <div id="storyViewerTime" style="font-size: 11.5px; color: #F5EBD0;"></div>
+            </div>
+            <button type="button" class="post-more-btn js-close-modal" data-modal="storyViewerModal" style="background: rgba(255,255,255,0.2); color: #FFFFFF; border: none;">&times;</button>
+        </div>
+        <button type="button" class="story-nav-btn prev" id="storyPrevBtn" aria-label="Previous story">&lsaquo;</button>
+        <img id="storyViewerImg" class="story-viewer-media" alt="Story image" hidden>
+        <video id="storyViewerVideo" class="story-viewer-media" controls playsinline hidden></video>
+        <button type="button" class="story-nav-btn next" id="storyNextBtn" aria-label="Next story">&rsaquo;</button>
+        <div class="story-viewer-caption" id="storyViewerCaption"></div>
+    </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
     (function () {
-        const scroller = document.getElementById('reelsScroller');
-        if (scroller) {
-            const prevBtn = document.getElementById('reelPrevBtn');
-            const nextBtn = document.getElementById('reelNextBtn');
+        function getCsrfToken() {
+            const el = document.querySelector('input[name="csrfmiddlewaretoken"]');
+            return el ? el.value : '';
+        }
 
-            function scrollBySlide(direction) {
-                scroller.scrollBy({ top: direction * scroller.clientHeight, behavior: 'smooth' });
-            }
-
-            if (prevBtn) prevBtn.addEventListener('click', function () { scrollBySlide(-1); });
-            if (nextBtn) nextBtn.addEventListener('click', function () { scrollBySlide(1); });
-
-            document.addEventListener('keydown', function (event) {
-                if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') return;
-                if (event.key === 'ArrowDown') {
-                    event.preventDefault();
-                    scrollBySlide(1);
-                } else if (event.key === 'ArrowUp') {
-                    event.preventDefault();
-                    scrollBySlide(-1);
-                }
+        // Modal helpers
+        document.querySelectorAll('.js-close-modal').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const modal = document.getElementById(btn.dataset.modal);
+                if (modal) modal.classList.remove('is-open');
+                const v = document.getElementById('storyViewerVideo');
+                if (v) { v.pause(); v.removeAttribute('src'); }
             });
+        });
 
-            const videos = scroller.querySelectorAll('.reel-video');
-            if ('IntersectionObserver' in window && videos.length) {
-                const observer = new IntersectionObserver(function (entries) {
-                    entries.forEach(function (entry) {
-                        const video = entry.target;
-                        if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
-                            video.play().catch(function () {});
-                        } else {
-                            video.pause();
-                        }
-                    });
-                }, { root: scroller, threshold: [0.65] });
+        // Reels navigation
+        const viewport = document.getElementById('reelsViewport');
+        const prevBtn = document.getElementById('reelPrevBtn');
+        const nextBtn = document.getElementById('reelNextBtn');
+        if (viewport && prevBtn && nextBtn) {
+            prevBtn.addEventListener('click', function () {
+                viewport.scrollBy({ top: -viewport.clientHeight, behavior: 'smooth' });
+            });
+            nextBtn.addEventListener('click', function () {
+                viewport.scrollBy({ top: viewport.clientHeight, behavior: 'smooth' });
+            });
+        }
 
-                videos.forEach(function (video) {
-                    observer.observe(video);
-                    video.addEventListener('click', function () {
-                        if (video.paused) video.play().catch(function () {});
-                        else video.pause();
-                    });
+        // Reel click-to-play/pause & fullscreen
+        document.querySelectorAll('.reel-video').forEach(function (video) {
+            video.addEventListener('click', function () {
+                if (video.paused) video.play(); else video.pause();
+            });
+        });
+        document.querySelectorAll('.js-reel-fullscreen').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const slide = btn.closest('.reel-slide');
+                if (slide && slide.requestFullscreen) slide.requestFullscreen();
+            });
+        });
+
+        // Likes (Reels & Posts)
+        document.querySelectorAll('.js-like-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                fetch(btn.dataset.url, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCsrfToken(), 'X-Requested-With': 'XMLHttpRequest' },
+                }).then(r => r.json()).then(function (data) {
+                    btn.classList.toggle('is-liked', Boolean(data.liked));
+                    const target = document.getElementById(btn.dataset.countTarget);
+                    if (target && data.likes_count !== undefined) target.textContent = data.likes_count;
                 });
-            }
+            });
+        });
 
-            scroller.querySelectorAll('.mute-toggle-btn').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    const slide = btn.closest('.feed-item');
-                    const video = slide ? slide.querySelector('.reel-video') : null;
-                    if (!video) return;
-                    video.muted = !video.muted;
-                    btn.textContent = video.muted ? 'Unmute' : 'Mute';
+        // Save Reel
+        document.querySelectorAll('.js-save-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                fetch(btn.dataset.url, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCsrfToken(), 'X-Requested-With': 'XMLHttpRequest' },
+                }).then(r => r.json()).then(function (data) {
+                    btn.classList.toggle('is-saved', Boolean(data.saved));
+                });
+            });
+        });
+
+        // Post More Menu
+        document.querySelectorAll('.js-post-more').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const menu = btn.nextElementSibling;
+                if (menu) menu.classList.toggle('is-open');
+            });
+        });
+
+        // Post Comments AJAX
+        document.querySelectorAll('.js-comment-form').forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCsrfToken(), 'X-Requested-With': 'XMLHttpRequest' },
+                    body: new FormData(form),
+                }).then(r => r.json()).then(function (data) {
+                    if (data.text) {
+                        const list = document.getElementById(form.dataset.listId);
+                        const row = document.createElement('div');
+                        row.className = 'comment-item';
+                        row.innerHTML = '<strong>' + data.author + ':</strong> ' + data.text;
+                        if (list) list.appendChild(row);
+                        const cnt = document.getElementById(form.dataset.countId);
+                        if (cnt && data.comments_count !== undefined) cnt.textContent = data.comments_count;
+                        form.reset();
+                    }
+                });
+            });
+        });
+
+        // Reel Comments Modal
+        const reelCommentsModal = document.getElementById('reelCommentsModal');
+        const reelModalList = document.getElementById('reelModalCommentsList');
+        const reelModalForm = document.getElementById('reelModalCommentForm');
+        let activeReelId = null;
+        document.querySelectorAll('.js-open-comments').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                activeReelId = btn.dataset.itemId;
+                const src = document.getElementById('reelCommentsSource-' + activeReelId);
+                if (reelModalList && src) reelModalList.innerHTML = src.innerHTML;
+                if (reelModalForm) reelModalForm.action = '/reels/' + activeReelId + '/comment/';
+                if (reelCommentsModal) reelCommentsModal.classList.add('is-open');
+            });
+        });
+        if (reelModalForm) {
+            reelModalForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                fetch(reelModalForm.action, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCsrfToken(), 'X-Requested-With': 'XMLHttpRequest' },
+                    body: new FormData(reelModalForm),
+                }).then(r => r.json()).then(function (data) {
+                    if (data.text) {
+                        const empty = reelModalList.querySelector('.js-no-comments');
+                        if (empty) empty.remove();
+                        const row = document.createElement('div');
+                        row.className = 'comment-item';
+                        row.innerHTML = '<strong>' + data.author + ':</strong> ' + data.text;
+                        reelModalList.appendChild(row);
+                        const src = document.getElementById('reelCommentsSource-' + activeReelId);
+                        if (src) src.innerHTML = reelModalList.innerHTML;
+                        const cnt = document.getElementById('reelCommentCount-' + activeReelId);
+                        if (cnt && data.comments_count !== undefined) cnt.textContent = data.comments_count;
+                        reelModalForm.reset();
+                    }
                 });
             });
         }
 
-        // Open/close comments & share drawers (works for both Reels and Posts cards)
-        document.querySelectorAll('.open-comments-btn').forEach(function (btn) {
+        // Share Modal
+        const shareModal = document.getElementById('shareModal');
+        const shareForm = document.getElementById('shareModalForm');
+        document.querySelectorAll('.js-open-share').forEach(function (btn) {
             btn.addEventListener('click', function () {
-                const slide = btn.closest('.feed-item');
-                slide.querySelector('.share-drawer').classList.remove('open');
-                slide.querySelector('.comments-drawer').classList.toggle('open');
+                if (shareForm) shareForm.action = btn.dataset.shareUrl;
+                if (shareModal) shareModal.classList.add('is-open');
             });
         });
 
-        document.querySelectorAll('.open-share-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                const slide = btn.closest('.feed-item');
-                slide.querySelector('.comments-drawer').classList.remove('open');
-                slide.querySelector('.share-drawer').classList.toggle('open');
-            });
+        // Add Story Modal
+        const addStoryModal = document.getElementById('addStoryModal');
+        const addStoryForm = document.getElementById('addStoryForm');
+        const addStoryError = document.getElementById('addStoryError');
+        ['openAddStoryBtn', 'openAddStoryBtnInline', 'openAddStoryBtnEmpty'].forEach(function (id) {
+            const b = document.getElementById(id);
+            if (b && addStoryModal) {
+                b.addEventListener('click', function () {
+                    addStoryModal.classList.add('is-open');
+                });
+            }
         });
-
-        document.querySelectorAll('.drawer-close').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                btn.closest('.reel-drawer').classList.remove('open');
-            });
-        });
-
-        // Share target switcher (Messages vs Groups)
-        document.querySelectorAll('.share-form').forEach(function (form) {
-            const targetInput = form.querySelector('.share-target-input');
-            const msgPicker = form.querySelector('.share-messages-picker');
-            const grpPicker = form.querySelector('.share-groups-picker');
-            const msgSelect = form.querySelector('.share-recipient-messages');
-            const grpSelect = form.querySelector('.share-recipient-groups');
-
-            form.querySelectorAll('.share-target-btn').forEach(function (tabBtn) {
-                tabBtn.addEventListener('click', function () {
-                    form.querySelectorAll('.share-target-btn').forEach(function (b) { b.classList.remove('active'); });
-                    tabBtn.classList.add('active');
-                    const target = tabBtn.getAttribute('data-target');
-                    targetInput.value = target;
-                    if (target === 'groups') {
-                        msgPicker.style.display = 'none';
-                        msgSelect.disabled = true;
-                        msgSelect.removeAttribute('name');
-                        grpPicker.style.display = 'block';
-                        grpSelect.disabled = false;
-                        grpSelect.setAttribute('name', 'recipient');
-                    } else {
-                        grpPicker.style.display = 'none';
-                        grpSelect.disabled = true;
-                        grpSelect.removeAttribute('name');
-                        msgPicker.style.display = 'block';
-                        msgSelect.disabled = false;
-                        msgSelect.setAttribute('name', 'recipient');
+        if (addStoryForm) {
+            addStoryForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (addStoryError) addStoryError.textContent = '';
+                fetch(addStoryForm.action, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCsrfToken() },
+                    body: new FormData(addStoryForm),
+                }).then(r => r.json().then(d => ({ ok: r.ok, d }))).then(function (res) {
+                    if (res.ok && res.d.created) {
+                        window.location.href = "{% url 'reels' %}?tab=stories";
+                    } else if (addStoryError) {
+                        addStoryError.textContent = res.d.error || 'Unable to upload story.';
                     }
                 });
             });
+        }
 
-            form.addEventListener('submit', function (event) {
-                event.preventDefault();
-                const slide = form.closest('.feed-item');
-                const feedback = form.querySelector('.share-feedback');
-                fetch(form.action, {
-                    method: 'POST',
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                    body: new FormData(form),
-                })
-                    .then(function (r) { return r.json(); })
-                    .then(function (data) {
-                        if (data.shared) {
-                            slide.querySelector('.share-count').textContent = data.shares_count;
-                            feedback.textContent = 'Shared to ' + data.target + ' (' + data.recipient + ')!';
-                            feedback.style.display = 'block';
-                            form.querySelector('input[name="note"]').value = '';
-                        }
-                    });
-            });
-        });
+        // Story Viewer
+        const storyBtns = Array.from(document.querySelectorAll('.js-open-story'));
+        const storyViewerModal = document.getElementById('storyViewerModal');
+        const storyImg = document.getElementById('storyViewerImg');
+        const storyVid = document.getElementById('storyViewerVideo');
+        const storyAuthor = document.getElementById('storyViewerAuthor');
+        const storyTime = document.getElementById('storyViewerTime');
+        const storyCaption = document.getElementById('storyViewerCaption');
+        let currentStoryIdx = 0;
 
-        // AJAX Like toggle
-        document.querySelectorAll('.like-form').forEach(function (form) {
-            form.addEventListener('submit', function (event) {
-                event.preventDefault();
-                const btn = form.querySelector('button[type="submit"]');
-                const svg = btn.querySelector('svg');
-                const countEl = btn.querySelector('.like-count');
-                fetch(form.action, {
-                    method: 'POST',
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                    body: new FormData(form),
-                })
-                    .then(function (r) { return r.json(); })
-                    .then(function (data) {
-                        btn.classList.toggle('is-liked', data.liked);
-                        svg.setAttribute('fill', data.liked ? 'currentColor' : 'none');
-                        countEl.textContent = data.likes_count;
-                    });
-            });
-        });
+        function showStory(idx) {
+            if (!storyBtns.length) return;
+            currentStoryIdx = (idx + storyBtns.length) % storyBtns.length;
+            const btn = storyBtns[currentStoryIdx];
+            storyAuthor.textContent = btn.dataset.author;
+            storyTime.textContent = btn.dataset.time;
+            storyCaption.textContent = btn.dataset.caption || '';
+            if (btn.dataset.type === 'video') {
+                storyImg.hidden = true;
+                storyVid.hidden = false;
+                storyVid.src = btn.dataset.src;
+                storyVid.play();
+            } else {
+                storyVid.pause();
+                storyVid.hidden = true;
+                storyImg.hidden = false;
+                storyImg.src = btn.dataset.src;
+            }
+            storyViewerModal.classList.add('is-open');
+        }
 
-        // AJAX Comment submit
-        document.querySelectorAll('.comment-form').forEach(function (form) {
-            form.addEventListener('submit', function (event) {
-                event.preventDefault();
-                const slide = form.closest('.feed-item');
-                const list = slide.querySelector('.comments-list');
-                const input = form.querySelector('input[name="text"]');
-                const countEl = slide.querySelector('.comment-count');
-                fetch(form.action, {
-                    method: 'POST',
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                    body: new FormData(form),
-                })
-                    .then(function (r) { return r.json(); })
-                    .then(function (data) {
-                        if (data.text) {
-                            const empty = list.querySelector('.no-comments');
-                            if (empty) empty.remove();
-                            const item = document.createElement('div');
-                            item.className = 'comment-item';
-                            const authorSpan = document.createElement('span');
-                            authorSpan.className = 'comment-author';
-                            authorSpan.textContent = data.author;
-                            const roleSpan = document.createElement('span');
-                            roleSpan.className = 'comment-role';
-                            roleSpan.textContent = data.role;
-                            const textDiv = document.createElement('div');
-                            textDiv.style.marginTop = '2px';
-                            textDiv.textContent = data.text;
-                            item.appendChild(authorSpan);
-                            item.appendChild(roleSpan);
-                            item.appendChild(textDiv);
-                            list.appendChild(item);
-                            list.scrollTop = list.scrollHeight;
-                            countEl.textContent = data.comments_count;
-                            input.value = '';
-                        }
-                    });
-            });
+        storyBtns.forEach(function (btn, idx) {
+            btn.addEventListener('click', function () { showStory(idx); });
         });
+        const storyPrev = document.getElementById('storyPrevBtn');
+        const storyNext = document.getElementById('storyNextBtn');
+        if (storyPrev) storyPrev.addEventListener('click', function () { showStory(currentStoryIdx - 1); });
+        if (storyNext) storyNext.addEventListener('click', function () { showStory(currentStoryIdx + 1); });
     })();
 </script>
 {% endblock %}

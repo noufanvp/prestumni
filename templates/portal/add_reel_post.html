@@ -130,6 +130,18 @@
     .btn-secondary:hover {
         background-color: #f8fafc;
     }
+    .media-preview {
+        min-height: 180px;
+        border:1px dashed var(--border-color);
+        border-radius:var(--radius-sm);
+        display:none;
+        align-items:center;
+        justify-content:center;
+        overflow:hidden;
+        background:#0f172a;
+    }
+    .media-preview.visible { display:flex; }
+    .media-preview img, .media-preview video { max-width:100%; max-height:320px; object-fit:contain; }
 </style>
 {% endblock %}
 
@@ -142,6 +154,7 @@
     {% if form.non_field_errors %}
     <div class="form-error" style="margin-bottom: 12px;">{{ form.non_field_errors|join:", " }}</div>
     {% endif %}
+    <div class="media-preview" id="mediaPreview" aria-label="Media preview"></div>
 
     <form method="post" enctype="multipart/form-data" class="reel-form">
         {% csrf_token %}
@@ -180,6 +193,7 @@
         const videoField = document.querySelector('[data-field="video"]');
         const imageField = document.querySelector('[data-field="image"]');
         const radios = document.querySelectorAll('input[name="post_type"]');
+        const preview = document.getElementById('mediaPreview');
         if (!videoField || !imageField || !radios.length) return;
 
         function syncVisibility() {
@@ -193,6 +207,30 @@
             radio.addEventListener('change', syncVisibility);
         });
         syncVisibility();
+
+        [videoField.querySelector('input[type="file"]'), imageField.querySelector('input[type="file"]')].forEach(function (input) {
+            if (!input) return;
+            input.addEventListener('change', function () {
+                const file = input.files && input.files[0];
+                preview.innerHTML = '';
+                preview.classList.remove('visible');
+                if (!file) return;
+                const isVideo = file.type.startsWith('video/');
+                const maxSize = isVideo ? 100 * 1024 * 1024 : 10 * 1024 * 1024;
+                if (file.size > maxSize) {
+                    preview.classList.add('visible');
+                    preview.textContent = isVideo ? 'Video must be 100 MB or smaller.' : 'Image must be 10 MB or smaller.';
+                    input.value = '';
+                    return;
+                }
+                const url = URL.createObjectURL(file);
+                const media = document.createElement(isVideo ? 'video' : 'img');
+                if (isVideo) { media.controls = true; media.muted = true; }
+                media.src = url;
+                preview.appendChild(media);
+                preview.classList.add('visible');
+            });
+        });
     })();
 </script>
 {% endblock %}

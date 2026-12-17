@@ -1,90 +1,420 @@
-{% extends "base.html" %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | PRESTUMNI</title>
+    <link rel="icon" type="image/png" href="{% static 'portal/img/prestumni-favicon.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("alumni-portal-theme") || localStorage.getItem("theme");
+                if (saved === "dark" || saved === "light") {
+                    document.documentElement.setAttribute("data-theme", saved);
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <style>
+        :root {
+            --bg-surface: rgba(255, 255, 255, 0.94);
+            --bg-input: #F8FAFC;
+            --text-primary: #102A43;
+            --text-secondary: #475569;
+            --border-color: #E2E8F0;
+            --color-link: #1E4E8C;
+        }
 
-{% block title %}Sign In | Alumni Portal{% endblock %}
-{% block page_title %}Sign In{% endblock %}
+        :root[data-theme="dark"] {
+            --bg-surface: rgba(15, 31, 48, 0.92);
+            --bg-input: #0B1928;
+            --text-primary: #F8FAFC;
+            --text-secondary: #CBD5E1;
+            --border-color: #213A54;
+            --color-link: #D4AF37;
+        }
 
-{% block extra_css %}
-<style>
-    .auth-card {
-        max-width: 420px;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        padding: 28px;
-        box-shadow: var(--shadow-sm);
-    }
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
 
-    .auth-field {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        margin-bottom: 16px;
-    }
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100dvh;
+            font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+        }
 
-    .auth-field label {
-        font-size: 0.88rem;
-        font-weight: 600;
-        color: var(--text-primary);
-    }
+        .login-backdrop {
+            position: relative;
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: 24px 16px;
+            background:
+                linear-gradient(180deg, rgba(11, 32, 51, 0.45) 0%, rgba(16, 42, 67, 0.65) 100%),
+                url("{% static 'portal/img/login-school-bg.jpg' %}") center / cover no-repeat fixed;
+        }
 
-    .auth-field input {
-        height: 42px;
-        padding: 0 12px;
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-sm);
-        font-size: 0.92rem;
-        outline: none;
-    }
+        .auth-card {
+            width: min(100%, 400px);
+            background: var(--bg-surface);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 20px;
+            padding: 32px 28px;
+            box-shadow: 0 24px 56px rgba(7, 20, 34, 0.35);
+            animation: card-rise 240ms ease-out both;
+        }
 
-    .auth-field input:focus {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
-    }
+        :root[data-theme="dark"] .auth-card {
+            border-color: rgba(212, 175, 55, 0.24);
+        }
 
-    .auth-submit {
-        width: 100%;
-        height: 42px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.92rem;
-        font-weight: 600;
-        transition: background-color var(--transition);
-    }
+        @keyframes card-rise {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-    .auth-submit:hover {
-        background-color: var(--accent-hover);
-    }
+        .auth-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
 
-    .auth-error {
-        margin-bottom: 16px;
-        padding: 10px 12px;
-        border-radius: var(--radius-sm);
-        background-color: #fef2f2;
-        border: 1px solid #fecaca;
-        color: #b91c1c;
-        font-size: 0.86rem;
-    }
-</style>
-{% endblock %}
+        .auth-brand-mark {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #102A43;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            padding: 5px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
 
-{% block content %}
-<div class="auth-card">
-    {% if form.errors %}
-    <div class="auth-error">Please enter a valid username and password.</div>
-    {% endif %}
+        .auth-brand-mark img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
 
-    <form method="post">
-        {% csrf_token %}
-        <div class="auth-field">
-            <label for="id_username">Username</label>
-            <input type="text" name="username" id="id_username" autofocus required>
+        .auth-brand-name {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            line-height: 1.1;
+        }
+
+        .auth-brand-school {
+            margin-top: 2px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        .auth-title {
+            margin: 0 0 14px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .demo-toggle {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px;
+            padding: 4px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+        }
+
+        .demo-pill {
+            padding: 7px 6px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-secondary);
+            font: inherit;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .demo-pill:hover {
+            color: var(--text-primary);
+        }
+
+        .demo-pill.is-active {
+            background: #102A43;
+            color: #FFFFFF;
+        }
+
+        :root[data-theme="dark"] .demo-pill.is-active {
+            background: #D4AF37;
+            color: #102A43;
+        }
+
+        .auth-alert {
+            margin-bottom: 16px;
+            padding: 10px 13px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .auth-alert.is-error {
+            background: rgba(185, 28, 28, 0.1);
+            border: 1px solid rgba(185, 28, 28, 0.28);
+            color: #b91c1c;
+        }
+
+        .auth-alert.is-info {
+            background: rgba(30, 78, 140, 0.1);
+            border: 1px solid rgba(30, 78, 140, 0.25);
+            color: var(--text-primary);
+        }
+
+        :root[data-theme="dark"] .auth-alert.is-error {
+            color: #fca5a5;
+        }
+
+        .auth-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+
+        .auth-field label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .auth-field input:not([type="checkbox"]) {
+            width: 100%;
+            height: 44px;
+            padding: 0 13px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font: inherit;
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .auth-field input:not([type="checkbox"]):focus {
+            border-color: var(--color-link);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.24);
+        }
+
+        .password-control {
+            display: flex;
+            gap: 8px;
+        }
+
+        .password-control input {
+            min-width: 0;
+        }
+
+        .password-toggle {
+            flex: 0 0 auto;
+            padding: 0 13px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            font: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .password-toggle:hover {
+            border-color: #D4AF37;
+            color: var(--text-primary);
+        }
+
+        .auth-remember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 4px 0 20px;
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .auth-remember input {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 6px;
+            border: 1.5px solid var(--border-color);
+            background-color: var(--bg-input);
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .auth-remember input:hover {
+            border-color: #D4AF37;
+        }
+        .auth-remember input:checked {
+            background-color: #102A43;
+            border-color: #102A43;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 12px 12px;
+        }
+        :root[data-theme="dark"] .auth-remember input:checked {
+            background-color: #D4AF37;
+            border-color: #D4AF37;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23102A43' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+        }
+
+        .auth-submit {
+            width: 100%;
+            min-height: 44px;
+            border: 0;
+            border-radius: 999px;
+            background: #102A43;
+            color: #FFFFFF;
+            font: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .auth-submit:hover {
+            background: #163656;
+            transform: translateY(-1px);
+        }
+
+        :root[data-theme="dark"] .auth-submit {
+            background: #D4AF37;
+            color: #102A43;
+        }
+
+        :root[data-theme="dark"] .auth-submit:hover {
+            background: #e0be4e;
+        }
+
+        .auth-field-error {
+            color: #dc2626;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <main class="login-backdrop">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="auth-brand-mark">
+                    <img src="{% static 'portal/img/prestumni-logo-mark.png' %}" alt="Prestumni logo">
+                </div>
+                <div>
+                    <div class="auth-brand-name">PRESTUMNI</div>
+                    <div class="auth-brand-school">Prestige Public School</div>
+                </div>
+            </div>
+
+            <h1 class="auth-title">Sign In</h1>
+
+            <div class="demo-toggle" role="group" aria-label="Quick fill account">
+                <button type="button" class="demo-pill" data-demo-user="pres2019@001" data-demo-pass="Prestige@2026">Alumni</button>
+                <button type="button" class="demo-pill" data-demo-user="pres@tch001" data-demo-pass="Prestige@2026">Teacher</button>
+                <button type="button" class="demo-pill" data-demo-user="pres@prn001" data-demo-pass="Prestige@2026">Principal</button>
+                <button type="button" class="demo-pill" data-demo-user="pres@adm001" data-demo-pass="Prestige@2026">Admin</button>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="auth-alert is-info" role="status">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            {% if form.non_field_errors %}
+            <div class="auth-alert is-error" role="alert">{{ form.non_field_errors|join:" " }}</div>
+            {% endif %}
+
+            <form method="post" id="loginForm">
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                <div class="auth-field">
+                    <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+                    {{ form.username }}
+                    {% for error in form.username.errors %}<span class="auth-field-error">{{ error }}</span>{% endfor %}
+                </div>
+
+                <div class="auth-field">
+                    <label for="{{ form.password.id_for_label }}">Password</label>
+                    <div class="password-control">
+                        {{ form.password }}
+                        <button type="button" class="password-toggle" id="passwordToggle"
+                            aria-label="Show password" aria-pressed="false">Show</button>
+                    </div>
+                    {% for error in form.password.errors %}<span class="auth-field-error">{{ error }}</span>{% endfor %}
+                </div>
+
+                <label class="auth-remember" for="{{ form.remember_me.id_for_label }}">
+                    {{ form.remember_me }} Remember me
+                </label>
+
+                <button type="submit" class="auth-submit">Sign In</button>
+            </form>
         </div>
-        <div class="auth-field">
-            <label for="id_password">Password</label>
-            <input type="password" name="password" id="id_password" required>
-        </div>
-        <button type="submit" class="auth-submit">Sign In</button>
-    </form>
-</div>
-{% endblock %}
+    </main>
+
+    <script>
+        (function () {
+            var password = document.getElementById("id_password");
+            var toggle = document.getElementById("passwordToggle");
+            if (password && toggle) {
+                toggle.addEventListener("click", function () {
+                    var reveal = password.type === "password";
+                    password.type = reveal ? "text" : "password";
+                    toggle.textContent = reveal ? "Hide" : "Show";
+                    toggle.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+                    toggle.setAttribute("aria-pressed", String(reveal));
+                });
+            }
+
+            var userInput = document.getElementById("id_username");
+            var pills = document.querySelectorAll(".demo-pill");
+            pills.forEach(function (pill) {
+                pill.addEventListener("click", function () {
+                    pills.forEach(function (p) { p.classList.remove("is-active"); });
+                    pill.classList.add("is-active");
+                    if (userInput) userInput.value = pill.getAttribute("data-demo-user") || "";
+                    if (password) password.value = pill.getAttribute("data-demo-pass") || "";
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

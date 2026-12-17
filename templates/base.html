@@ -5,40 +5,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function () {
+            var storedTheme;
+            try {
+                storedTheme = localStorage.getItem('alumniApp.theme');
+            } catch (error) {
+                storedTheme = null;
+            }
+            var prefersDark = window.matchMedia &&
+                window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute(
+                'data-theme',
+                storedTheme === 'light' || storedTheme === 'dark'
+                    ? storedTheme
+                    : (prefersDark ? 'dark' : 'light')
+            );
+        })();
+    </script>
     <title>{% block title %}Alumni Portal{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'portal/img/prestumni-favicon.png' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-app: #f4f6fb;
-            --bg-surface: #ffffff;
-            --bg-sidebar: #0f172a;
-            --bg-sidebar-hover: rgba(255, 255, 255, 0.08);
-            --bg-sidebar-active: #4f46e5;
-            --text-primary: #0f172a;
-            --text-secondary: #475569;
-            --text-muted: #64748b;
-            --text-sidebar: #cbd5e1;
-            --text-sidebar-active: #ffffff;
-            --border-color: #e2e8f0;
-            --border-sidebar: rgba(255, 255, 255, 0.08);
-            --accent: #4f46e5;
-            --accent-hover: #4338ca;
-            --accent-soft: #eef2ff;
-            --danger: #ef4444;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --sidebar-width: 260px;
-            --sidebar-collapsed-width: 78px;
-            --topbar-height: 68px;
-            --radius-sm: 8px;
-            --radius-md: 12px;
-            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.06);
-            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
         *,
         *::before,
         *::after {
@@ -83,13 +73,13 @@
             left: 0;
             bottom: 0;
             width: var(--sidebar-width);
-            background-color: var(--bg-sidebar);
+            background: linear-gradient(180deg, #0C1F33 0%, #102A43 55%, #0B1B2D 100%);
             color: var(--text-sidebar);
             display: flex;
             flex-direction: column;
             z-index: 50;
             transition: width var(--transition), transform var(--transition);
-            border-right: 1px solid var(--border-sidebar);
+            border-right: 1px solid rgba(212, 175, 55, 0.16);
         }
 
         .app-shell.sidebar-collapsed .sidebar {
@@ -97,28 +87,33 @@
         }
 
         .sidebar-brand {
-            height: var(--topbar-height);
+            min-height: 74px;
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 0 20px;
-            border-bottom: 1px solid var(--border-sidebar);
+            padding: 12px 18px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.16);
             flex-shrink: 0;
         }
 
         .brand-logo {
             width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #6366f1, #4f46e5);
-            color: #ffffff;
+            height: 44px;
+            background: transparent;
+            border: none;
+            padding: 0;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            font-weight: 700;
-            font-size: 1.05rem;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+        }
+
+        .brand-logo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
         }
 
         .brand-text {
@@ -130,15 +125,21 @@
         }
 
         .brand-title {
-            font-size: 1rem;
-            font-weight: 700;
-            color: #ffffff;
-            letter-spacing: -0.01em;
+            font-size: 1.22rem;
+            font-weight: 800;
+            color: #FFFFFF;
+            letter-spacing: 0.01em;
+            line-height: 1.1;
+            text-transform: capitalize;
         }
 
         .brand-subtitle {
-            font-size: 0.72rem;
-            color: #94a3b8;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #D4AF37;
+            margin-top: 3px;
         }
 
         .app-shell.sidebar-collapsed .brand-text,
@@ -183,16 +184,17 @@
         }
 
         .nav-link {
+            position: relative;
             display: flex;
             align-items: center;
             gap: 12px;
             width: 100%;
-            padding: 11px 12px;
-            border-radius: var(--radius-sm);
-            font-size: 0.92rem;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.91rem;
             font-weight: 500;
-            color: var(--text-sidebar);
-            transition: background-color var(--transition), color var(--transition);
+            color: rgba(226, 232, 240, 0.84);
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
             white-space: nowrap;
             text-align: left;
         }
@@ -203,14 +205,28 @@
         }
 
         .nav-link:hover {
-            background-color: var(--bg-sidebar-hover);
-            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #FFFFFF;
+            transform: translateX(2px);
         }
 
         .nav-link.active {
-            background-color: var(--bg-sidebar-active);
-            color: var(--text-sidebar-active);
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.2) 0%, rgba(255, 255, 255, 0.06) 100%);
+            color: #F5EBD0;
+            font-weight: 600;
+            box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.3);
+        }
+
+        .nav-link.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 20px;
+            border-radius: 999px;
+            background: #D4AF37;
         }
 
         .nav-icon {
@@ -231,8 +247,8 @@
             font-weight: 600;
             padding: 2px 7px;
             border-radius: 999px;
-            background-color: rgba(99, 102, 241, 0.22);
-            color: #c7d2fe;
+            background-color: rgba(212, 175, 55, 0.2);
+            color: #F5EBD0;
         }
 
         .nav-link.active .nav-badge {
@@ -281,16 +297,40 @@
         }
 
         .sidebar-footer {
-            padding: 12px;
-            border-top: 1px solid var(--border-sidebar);
-            font-size: 0.78rem;
-            color: #64748b;
-            text-align: center;
-            white-space: nowrap;
-            overflow: hidden;
+            padding: 12px 14px 16px;
+            border-top: 1px solid rgba(212, 175, 55, 0.16);
+            flex-shrink: 0;
         }
 
-        .app-shell.sidebar-collapsed .sidebar-footer {
+        .sidebar-logout-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(248, 113, 113, 0.25);
+            background: rgba(220, 38, 38, 0.12);
+            color: #FCA5A5;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .sidebar-logout-btn:hover {
+            background: rgba(220, 38, 38, 0.24);
+            border-color: rgba(248, 113, 113, 0.45);
+            color: #FFFFFF;
+        }
+
+        .app-shell.sidebar-collapsed .sidebar-logout-btn {
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .app-shell.sidebar-collapsed .sidebar-logout-btn .nav-label {
             display: none;
         }
 
@@ -405,7 +445,8 @@
             width: 34px;
             height: 34px;
             border-radius: 999px;
-            background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+            background: linear-gradient(135deg, #102A43, #1E4E8C);
+            border: 1px solid rgba(212, 175, 55, 0.35);
             color: #ffffff;
             font-size: 0.85rem;
             font-weight: 700;
@@ -470,57 +511,27 @@
             width: 230px;
         }
 
-        .switch-trigger {
+        .topbar-signin-btn {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            height: 38px;
-            padding: 0 12px;
+            height: 36px;
+            padding: 0 16px;
             border-radius: 999px;
-            border: 1px dashed #cbd5e1;
-            background-color: #f8fafc;
+            background-color: #102A43;
+            color: #ffffff;
             font-size: 0.82rem;
             font-weight: 600;
-            color: var(--text-secondary);
-            transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+            white-space: nowrap;
+            transition: background-color var(--transition);
         }
 
-        .switch-trigger:hover {
-            background-color: var(--accent-soft);
-            border-color: var(--accent);
-            color: var(--accent);
+        .topbar-signin-btn:hover {
+            background-color: #0B2033;
         }
 
-        .switch-menu {
-            width: 245px;
-        }
-
-        .switch-option {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            padding: 10px 16px;
-            font-size: 0.87rem;
-            color: var(--text-secondary);
-            text-align: left;
-            transition: background-color var(--transition), color var(--transition);
-        }
-
-        .switch-option:hover {
-            background-color: #f8fafc;
-            color: var(--text-primary);
-        }
-
-        .switch-option.active {
-            background-color: var(--accent-soft);
-            color: var(--accent);
-            font-weight: 600;
-        }
-
-        .switch-check {
-            font-size: 0.76rem;
-            font-weight: 700;
+        :root[data-theme="dark"] .topbar-signin-btn {
+            background-color: #D4AF37;
+            color: #102A43;
         }
 
         .dropdown-header {
@@ -769,11 +780,37 @@
                 padding: 4px;
             }
         }
+
+        /* Smooth Soft-Navigation Transition (no opacity:0 flash on load) */
+        .page-content {
+            transition: opacity 120ms ease;
+        }
+
+        .page-content.is-pjax-loading {
+            opacity: 0.72;
+        }
+
+        .nav-link,
+        .tab-pill {
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .page-content,
+            .nav-link,
+            .tab-pill {
+                transition: none;
+            }
+        }
     </style>
+    <!-- PJAX_EXTRA_CSS_START -->
     {% block extra_css %}{% endblock %}
+    <!-- PJAX_EXTRA_CSS_END -->
+    <link rel="stylesheet" href="{% static 'portal/premium.css' %}?v=3">
 </head>
 
 <body>
+    <a class="skip-link" href="#mainContent">Skip to main content</a>
     <div class="app-shell" id="appShell">
         <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
@@ -781,10 +818,12 @@
         <aside class="sidebar" id="sidebar" aria-label="Primary Sidebar Navigation">
             {% with current_url=request.resolver_match.url_name %}
             <a href="{% url 'home' %}" class="sidebar-brand">
-                <div class="brand-logo" aria-hidden="true">A</div>
+                <div class="brand-logo">
+                    <img src="{% static 'portal/img/prestumni-logo-mark.png' %}" alt="Prestumni logo" class="brand-logo-img">
+                </div>
                 <div class="brand-text">
-                    <span class="brand-title">Alumni Connect</span>
-                    <span class="brand-subtitle">Community Portal</span>
+                    <span class="brand-title">Prestumni</span>
+                    <span class="brand-subtitle">Prestige Public School</span>
                 </div>
             </a>
 
@@ -815,7 +854,7 @@
                 </a>
 
                 <a href="{% url 'events' %}"
-                    class="nav-link {% block nav_events %}{% if current_url == 'events' %}active{% endif %}{% endblock %}"
+                    class="nav-link {% block nav_events %}{% if current_url == 'events' or current_url == 'event_detail' or current_url == 'add_school_event' or current_url == 'edit_school_event' or current_url == 'add_reunion_event' %}active{% endif %}{% endblock %}"
                     title="Events">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"
                         stroke-linejoin="round" aria-hidden="true">
@@ -827,6 +866,8 @@
                     <span class="nav-label">Events</span>
                 </a>
 
+                {# Temporarily hidden: remove {% if False %} / {% endif %} to restore Reels tab #}
+                {% if False %}
                 <a href="{% url 'reels' %}"
                     class="nav-link {% block nav_reels %}{% if current_url == 'reels' or current_url == 'add_reel_post' %}active{% endif %}{% endblock %}"
                     title="Reels">
@@ -837,6 +878,7 @@
                     </svg>
                     <span class="nav-label">Reels</span>
                 </a>
+                {% endif %}
 
                 <a href="{% url 'memories' %}"
                     class="nav-link {% block nav_memories %}{% if current_url == 'memories' %}active{% endif %}{% endblock %}"
@@ -869,12 +911,46 @@
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                     </svg>
                     <span class="nav-label">Messages &amp; Groups</span>
+                    {% if unread_messages_count %}
+                    <span class="nav-unread-badge" style="margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background-color: #16A34A; color: #FFFFFF; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;">{{ unread_messages_count }}</span>
+                    {% endif %}
                     {% block messages_badge %}{% endblock %}
                 </a>
+                {% if user_role == 'administration' or user.is_superuser %}
+                <a href="{% url 'administration' %}"
+                    class="nav-link {% if current_url == 'administration' %}active{% endif %}"
+                    title="School Administration">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.42 1.42-.06-.06A1.65 1.65 0 0 0 16.5 18.9a1.65 1.65 0 0 0-1 .6V21h-2v-.5a1.65 1.65 0 0 0-1-.6 1.65 1.65 0 0 0-1.82.33l-.06.06-1.42-1.42.06-.06A1.65 1.65 0 0 0 9.6 17.1a1.65 1.65 0 0 0-.6-1H7v-2h2a1.65 1.65 0 0 0 .6-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.42-1.42.06.06A1.65 1.65 0 0 0 12.5 9.6a1.65 1.65 0 0 0 1-.6V7h2v2a1.65 1.65 0 0 0 1 .6 1.65 1.65 0 0 0 1.82-.33l.06-.06 1.42 1.42-.06.06A1.65 1.65 0 0 0 18.9 12.5a1.65 1.65 0 0 0 .6 1H21v2h-1.5a1.65 1.65 0 0 0-.1-.5z"/>
+                    </svg>
+                    <span class="nav-label">Administration</span>
+                </a>
+                {% endif %}
             </nav>
 
             <div class="sidebar-footer">
-                &copy; {% now "Y" %} Alumni Network
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="sidebar-logout-btn" title="Log Out">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg>
+                        <span class="nav-label">Log Out</span>
+                    </button>
+                </form>
+                {% else %}
+                <a href="{% url 'login' %}" class="sidebar-logout-btn" style="border-color: rgba(212, 175, 55, 0.35); background: rgba(212, 175, 55, 0.14); color: #F5EBD0;" title="Sign In">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                        <polyline points="10 17 15 12 10 7" />
+                        <line x1="15" y1="12" x2="3" y2="12" />
+                    </svg>
+                    <span class="nav-label">Sign In</span>
+                </a>
+                {% endif %}
             </div>
             {% endwith %}
         </aside>
@@ -909,55 +985,6 @@
                 <div class="topbar-right">
                     {% block topbar_extra %}{% endblock %}
 
-                    {% if allow_role_switch %}
-                    <!-- Switch Account (Testing Role Switcher) -->
-                    <div class="dropdown" id="switchRoleDropdown">
-                        <button type="button" class="switch-trigger" id="switchRoleBtn"
-                            aria-label="Switch test account role" aria-expanded="false" aria-haspopup="true"
-                            title="Switch Role (Testing)">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M16 3h5v5" />
-                                <path d="M8 21H3v-5" />
-                                <path d="M21 3l-7 7" />
-                                <path d="M3 21l7-7" />
-                            </svg>
-                            <span class="switch-label-text">Switch: {{ user_role_label }}</span>
-                        </button>
-
-                        <div class="dropdown-menu switch-menu" role="menu" aria-label="Switch account role">
-                            <div class="dropdown-header">
-                                <span class="dropdown-header-title">Test Role Switch</span>
-                            </div>
-                            {% for role_key, role_label in portal_roles %}
-                            <form method="post" action="{% url 'switch_role' %}">
-                                {% csrf_token %}
-                                <input type="hidden" name="role" value="{{ role_key }}">
-                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                                <button type="submit"
-                                    class="switch-option {% if user_role == role_key %}active{% endif %}"
-                                    role="menuitem">
-                                    <span>{{ role_label }}</span>
-                                    {% if user_role == role_key %}<span class="switch-check">Active</span>{% endif %}
-                                </button>
-                            </form>
-                            {% endfor %}
-                            <div class="menu-divider"></div>
-                            <form method="post" action="{% url 'switch_role' %}">
-                                {% csrf_token %}
-                                <input type="hidden" name="role" value="guest">
-                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                                <button type="submit"
-                                    class="switch-option {% if not user.is_authenticated %}active{% endif %}"
-                                    role="menuitem">
-                                    <span>Guest (Signed Out)</span>
-                                    {% if not user.is_authenticated %}<span class="switch-check">Active</span>{% endif %}
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                    {% endif %}
-
                     <!-- Notifications Dropdown -->
                     <div class="dropdown" id="notificationDropdown">
                         <button type="button" class="icon-btn" id="notificationBtn" aria-label="Notifications"
@@ -967,7 +994,7 @@
                                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
                                 <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                             </svg>
-                            <span class="notification-badge" id="notificationCount">3</span>
+                            <span class="notification-badge" id="notificationCount" {% if not unread_notification_count %}style="display:none"{% endif %}>{{ unread_notification_count }}</span>
                         </button>
 
                         <div class="dropdown-menu notification-menu" role="menu" aria-label="Notifications">
@@ -977,29 +1004,7 @@
                                     read</button>
                             </div>
                             <div class="notification-list" id="notificationList">
-                                {% block notifications_list %}
-                                <a href="{% url 'events' %}" class="notification-item unread">
-                                    <span class="notification-dot" aria-hidden="true"></span>
-                                    <div class="notification-body">
-                                        <p>Annual Alumni Homecoming meetup is scheduled for next Saturday.</p>
-                                        <span class="notification-time">15 mins ago</span>
-                                    </div>
-                                </a>
-                                <a href="{% url 'messages' %}" class="notification-item unread">
-                                    <span class="notification-dot" aria-hidden="true"></span>
-                                    <div class="notification-body">
-                                        <p>You received a new connection message in your inbox.</p>
-                                        <span class="notification-time">2 hours ago</span>
-                                    </div>
-                                </a>
-                                <a href="{% url 'career_hub' %}" class="notification-item unread">
-                                    <span class="notification-dot" aria-hidden="true"></span>
-                                    <div class="notification-body">
-                                        <p>New mentorship opportunity posted in Career Hub.</p>
-                                        <span class="notification-time">Yesterday</span>
-                                    </div>
-                                </a>
-                                {% endblock %}
+                                {% block notifications_list %}{% for item in header_notifications %}<form method="post" action="{% url 'mark_notification_read' item.id %}">{% csrf_token %}<button type="submit" class="notification-item {% if not item.is_read %}unread{% endif %}"><span class="notification-dot" aria-hidden="true"></span><span class="notification-body"><span>{{ item.title }}</span><span class="notification-time">{{ item.created_at|date:"M d, Y H:i" }}</span></span></button></form>{% empty %}<div class="notification-item"><div class="notification-body"><p>No new notifications.</p></div></div>{% endfor %}{% endblock %}
                             </div>
                             <div class="dropdown-footer">
                                 <a href="{% url 'notifications' %}" class="dropdown-action-link">View all
@@ -1008,27 +1013,35 @@
                         </div>
                     </div>
 
-                    <!-- Profile Dropdown -->
+                    <button type="button" class="icon-btn theme-toggle" id="themeToggleBtn"
+                        aria-label="Switch to dark theme" aria-pressed="false" title="Switch to dark theme">
+                        <svg class="theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13z" />
+                        </svg>
+                        <svg class="theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                        </svg>
+                    </button>
+
+                    <!-- Profile Dropdown (Authenticated Users Only) -->
+                    {% if user.is_authenticated %}
                     <div class="dropdown" id="profileDropdown">
                         <button type="button" class="profile-trigger" id="profileBtn" aria-label="User profile menu"
                             aria-expanded="false" aria-haspopup="true">
                             <span class="profile-avatar" aria-hidden="true">
-                                {% if user.is_authenticated %}
                                 {{ user.get_full_name|default:user.username|slice:":1"|upper }}
-                                {% else %}
-                                A
-                                {% endif %}
                             </span>
                             <span class="profile-meta">
                                 <span class="profile-name">
-                                    {% if user.is_authenticated %}
                                     {{ user.get_full_name|default:user.username }}
-                                    {% else %}
-                                    Alumni Member
-                                    {% endif %}
                                 </span>
                                 <span class="profile-role">
-                                    {{ user_role_label|default:"Guest" }}
+                                    {{ user_role_label }}
                                 </span>
                             </span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -1038,7 +1051,6 @@
                         </button>
 
                         <div class="dropdown-menu profile-menu" role="menu" aria-label="Profile options">
-                            {% if user.is_authenticated %}
                             <a href="{% url 'profile' %}" class="menu-item" role="menuitem">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1066,19 +1078,16 @@
                                 </svg>
                                 Sign Out
                             </a>
-                            {% else %}
-                            <a href="{% url 'profile' %}" class="menu-item" role="menuitem">My Profile</a>
-                            <a href="{% url 'settings' %}" class="menu-item" role="menuitem">Settings</a>
-                            <div class="menu-divider"></div>
-                            <a href="{% url 'login' %}" class="menu-item" role="menuitem">Sign In</a>
-                            {% endif %}
                         </div>
                     </div>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="topbar-signin-btn">Sign In</a>
+                    {% endif %}
                 </div>
             </header>
 
             <!-- Main Page Content -->
-            <main class="page-content">
+            <main class="page-content" id="mainContent" tabindex="-1">
                 {% if messages %}
                 <div class="alert-stack" role="status">
                     {% for message in messages %}
@@ -1122,10 +1131,39 @@
             const switchRoleBtn = document.getElementById('switchRoleBtn');
             const notificationDropdown = document.getElementById('notificationDropdown');
             const notificationBtn = document.getElementById('notificationBtn');
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
             const profileDropdown = document.getElementById('profileDropdown');
             const profileBtn = document.getElementById('profileBtn');
             const markAllReadBtn = document.getElementById('markAllReadBtn');
             const notificationCount = document.getElementById('notificationCount');
+
+            function updateThemeToggle(theme) {
+                if (!themeToggleBtn) return;
+                const isDark = theme === 'dark';
+                const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+                themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+                themeToggleBtn.setAttribute('aria-label', label);
+                themeToggleBtn.title = label;
+            }
+
+            if (themeToggleBtn) {
+                const currentTheme = document.documentElement.getAttribute('data-theme') === 'dark'
+                    ? 'dark'
+                    : 'light';
+                updateThemeToggle(currentTheme);
+                themeToggleBtn.addEventListener('click', function () {
+                    const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark'
+                        ? 'light'
+                        : 'dark';
+                    document.documentElement.setAttribute('data-theme', nextTheme);
+                    updateThemeToggle(nextTheme);
+                    try {
+                        localStorage.setItem('alumniApp.theme', nextTheme);
+                    } catch (error) {
+                        themeToggleBtn.setAttribute('data-preference-saved', 'false');
+                    }
+                });
+            }
 
             function closeMobileSidebar() {
                 appShell.classList.remove('mobile-sidebar-open');
@@ -1146,8 +1184,20 @@
             }
 
             if (sidebarCollapseBtn) {
+                try {
+                    if (window.matchMedia('(min-width: 992px)').matches &&
+                        localStorage.getItem('alumniApp.sidebarCollapsed') === 'true') {
+                        appShell.classList.add('sidebar-collapsed');
+                    }
+                } catch (error) {}
                 sidebarCollapseBtn.addEventListener('click', function () {
                     appShell.classList.toggle('sidebar-collapsed');
+                    try {
+                        localStorage.setItem(
+                            'alumniApp.sidebarCollapsed',
+                            appShell.classList.contains('sidebar-collapsed') ? 'true' : 'false'
+                        );
+                    } catch (error) {}
                 });
             }
 
@@ -1165,12 +1215,10 @@
             }
 
             function closeAllDropdowns() {
-                [switchRoleDropdown, notificationDropdown, profileDropdown].forEach(function (dropdown) {
-                    if (dropdown) {
-                        dropdown.classList.remove('open');
-                        const trigger = dropdown.querySelector('button[aria-haspopup="true"]');
-                        if (trigger) trigger.setAttribute('aria-expanded', 'false');
-                    }
+                document.querySelectorAll('.dropdown.open').forEach(function (dropdown) {
+                    dropdown.classList.remove('open');
+                    const trigger = dropdown.querySelector('button[aria-haspopup="true"], a[aria-haspopup="true"]');
+                    if (trigger) trigger.setAttribute('aria-expanded', 'false');
                 });
             }
 
@@ -1190,6 +1238,11 @@
             setupDropdown(switchRoleDropdown, switchRoleBtn);
             setupDropdown(notificationDropdown, notificationBtn);
             setupDropdown(profileDropdown, profileBtn);
+            document.querySelectorAll('.dropdown').forEach(function (dropdown) {
+                if (dropdown === switchRoleDropdown || dropdown === notificationDropdown || dropdown === profileDropdown) return;
+                const trigger = dropdown.querySelector(':scope > button[aria-haspopup="true"], :scope > a[aria-haspopup="true"]');
+                setupDropdown(dropdown, trigger);
+            });
 
             if (markAllReadBtn) {
                 markAllReadBtn.addEventListener('click', function () {
@@ -1200,8 +1253,23 @@
                         notificationCount.style.display = 'none';
                         notificationCount.textContent = '0';
                     }
+                    var csrfMatch = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
+                    fetch('{% url "mark_all_notifications_read" %}', {method: 'POST', headers: {'X-CSRFToken': csrfMatch ? decodeURIComponent(csrfMatch[1]) : ''}}).catch(function () {});
                 });
             }
+
+            {% if user.is_authenticated %}
+            function refreshNotificationCount() {
+                fetch('{% url "notification_feed" %}', {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+                    .then(function (response) { return response.ok ? response.json() : null; })
+                    .then(function (data) {
+                        if (!data || !notificationCount) return;
+                        notificationCount.textContent = data.unread_count;
+                        notificationCount.style.display = data.unread_count ? '' : 'none';
+                    }).catch(function () { /* polling is optional; keep the page usable */ });
+            }
+            window.setInterval(refreshNotificationCount, 30000);
+            {% endif %}
 
             document.addEventListener('click', function (event) {
                 if (!event.target.closest('.dropdown')) {
@@ -1229,10 +1297,6 @@
                 });
             }
 
-            document.querySelectorAll('.switch-menu form').forEach(function (form) {
-                form.addEventListener('submit', syncCsrfTokens);
-            });
-
             window.addEventListener('pageshow', function (event) {
                 if (event.persisted) {
                     syncCsrfTokens();
@@ -1240,7 +1304,227 @@
             });
         })();
     </script>
-    {% block extra_js %}{% endblock %}
+    <div id="pjaxOverlays">{% block page_overlays %}{% endblock %}</div>
+    <script src="{% static 'portal/premium.js' %}?v=2" defer></script>
+    <div id="pjaxExtraJs">{% block extra_js %}{% endblock %}</div>
+    <script>
+        (function () {
+            if (!window.fetch || !window.DOMParser || !window.history || !history.pushState) return;
+
+            let activeController = null;
+
+            function tagInitialExtraCss() {
+                let inside = false;
+                Array.from(document.head.childNodes).forEach(function (node) {
+                    if (node.nodeType === Node.COMMENT_NODE) {
+                        if (node.nodeValue.trim() === 'PJAX_EXTRA_CSS_START') inside = true;
+                        else if (node.nodeValue.trim() === 'PJAX_EXTRA_CSS_END') inside = false;
+                    } else if (inside && node.nodeType === Node.ELEMENT_NODE) {
+                        node.setAttribute('data-pjax-css', '1');
+                    }
+                });
+            }
+            tagInitialExtraCss();
+
+            function isPjaxEligible(link, event) {
+                if (!link || event.defaultPrevented) return false;
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return false;
+                if (link.hasAttribute('download') || link.hasAttribute('data-no-pjax')) return false;
+                const target = (link.getAttribute('target') || '').toLowerCase();
+                if (target && target !== '_self') return false;
+                const href = link.getAttribute('href') || '';
+                if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return false;
+                if (link.origin !== window.location.origin) return false;
+                const path = link.pathname;
+                if (
+                    path.startsWith('/logout') ||
+                    path.startsWith('/login') ||
+                    path.startsWith('/switch-role') ||
+                    path.startsWith('/admin/') ||
+                    path.startsWith('/media/') ||
+                    path.startsWith('/static/') ||
+                    path.endsWith('.xlsx') ||
+                    path.endsWith('.pdf')
+                ) {
+                    return false;
+                }
+                return true;
+            }
+
+            function extractExtraCss(doc) {
+                const nodes = [];
+                let inside = false;
+                Array.from(doc.head.childNodes).forEach(function (node) {
+                    if (node.nodeType === Node.COMMENT_NODE) {
+                        if (node.nodeValue.trim() === 'PJAX_EXTRA_CSS_START') inside = true;
+                        else if (node.nodeValue.trim() === 'PJAX_EXTRA_CSS_END') inside = false;
+                    } else if (inside && node.nodeType === Node.ELEMENT_NODE) {
+                        nodes.push(node);
+                    }
+                });
+                return nodes;
+            }
+
+            function syncSidebarActive(urlObj) {
+                const path = urlObj.pathname;
+                document.querySelectorAll('.sidebar .nav-link').forEach(function (nav) {
+                    try {
+                        const navPath = new URL(nav.href, window.location.origin).pathname;
+                        const isMatch =
+                            navPath === path ||
+                            (navPath !== '/' && path.startsWith(navPath)) ||
+                            (navPath === '/messages/' && path.startsWith('/groups/'));
+                        nav.classList.toggle('active', isMatch);
+                    } catch (e) {}
+                });
+            }
+
+            function runScripts(container) {
+                const scripts = Array.from(container.querySelectorAll('script'));
+                scripts.forEach(function (oldScript) {
+                    const newScript = document.createElement('script');
+                    Array.from(oldScript.attributes).forEach(function (attr) {
+                        newScript.setAttribute(attr.name, attr.value);
+                    });
+                    if (oldScript.textContent) {
+                        newScript.textContent = oldScript.textContent;
+                    }
+                    oldScript.parentNode.replaceChild(newScript, oldScript);
+                });
+            }
+
+            async function navigatePjax(url, pushState) {
+                const main = document.getElementById('mainContent');
+                if (!main) {
+                    window.location.href = url;
+                    return;
+                }
+
+                if (activeController) activeController.abort();
+                activeController = new AbortController();
+
+                main.classList.add('is-pjax-loading');
+
+                try {
+                    const resp = await fetch(url, {
+                        credentials: 'same-origin',
+                        signal: activeController.signal,
+                        headers: { 'X-Requested-With': 'PJAX' },
+                    });
+
+                    const contentType = resp.headers.get('content-type') || '';
+                    if (!resp.ok || !contentType.includes('text/html')) {
+                        window.location.href = url;
+                        return;
+                    }
+
+                    const finalUrl = resp.url || url;
+                    const finalPath = new URL(finalUrl, window.location.origin).pathname;
+                    if (finalPath.startsWith('/login')) {
+                        window.location.href = finalUrl;
+                        return;
+                    }
+
+                    const html = await resp.text();
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+                    const nextMain = doc.getElementById('mainContent');
+                    if (!nextMain) {
+                        window.location.href = finalUrl;
+                        return;
+                    }
+
+                    // 1. Insert new page-specific styles before removing old ones to prevent FOUC
+                    const oldCss = Array.from(document.head.querySelectorAll('[data-pjax-css]'));
+                    const nextCssNodes = extractExtraCss(doc);
+                    const cssPromises = [];
+                    const anchor = document.head.querySelector('link[href*="premium.css"]');
+
+                    nextCssNodes.forEach(function (node) {
+                        const clone = document.importNode(node, true);
+                        clone.setAttribute('data-pjax-css', '1');
+                        if (clone.tagName === 'LINK' && clone.rel === 'stylesheet') {
+                            cssPromises.push(new Promise(function (resolve) {
+                                clone.addEventListener('load', resolve, { once: true });
+                                clone.addEventListener('error', resolve, { once: true });
+                                setTimeout(resolve, 600);
+                            }));
+                        }
+                        if (anchor) {
+                            document.head.insertBefore(clone, anchor);
+                        } else {
+                            document.head.appendChild(clone);
+                        }
+                    });
+
+                    if (cssPromises.length) {
+                        await Promise.all(cssPromises);
+                    }
+                    oldCss.forEach(function (node) { node.remove(); });
+
+                    // 2. Swap main content, title, header, and overlays
+                    document.title = doc.title;
+                    main.innerHTML = nextMain.innerHTML;
+                    main.className = nextMain.className;
+                    runScripts(main);
+
+                    const nextOverlays = doc.getElementById('pjaxOverlays');
+                    const curOverlays = document.getElementById('pjaxOverlays');
+                    if (nextOverlays && curOverlays) {
+                        curOverlays.innerHTML = nextOverlays.innerHTML;
+                        runScripts(curOverlays);
+                    }
+
+                    const nextExtraJs = doc.getElementById('pjaxExtraJs');
+                    const curExtraJs = document.getElementById('pjaxExtraJs');
+                    if (nextExtraJs && curExtraJs) {
+                        curExtraJs.innerHTML = nextExtraJs.innerHTML;
+                        runScripts(curExtraJs);
+                    }
+
+                    const targetUrlObj = new URL(finalUrl, window.location.origin);
+                    syncSidebarActive(targetUrlObj);
+
+                    // Keep sidebar unread messages badge in sync without reloading sidebar
+                    const curMsgLink = document.querySelector('.sidebar a[href*="/messages/"]');
+                    const nextMsgLink = doc.querySelector('.sidebar a[href*="/messages/"]');
+                    if (curMsgLink && nextMsgLink) {
+                        const curBadge = curMsgLink.querySelector('.nav-unread-badge');
+                        const nextBadge = nextMsgLink.querySelector('.nav-unread-badge');
+                        if (curBadge) curBadge.remove();
+                        if (nextBadge) curMsgLink.appendChild(document.importNode(nextBadge, true));
+                    }
+
+                    if (pushState) {
+                        history.pushState({ pjaxUrl: finalUrl }, '', finalUrl);
+                    }
+
+                    // Close mobile sidebar if open
+                    const appShell = document.getElementById('appShell');
+                    if (appShell) appShell.classList.remove('mobile-sidebar-open');
+
+                    if (!targetUrlObj.hash) {
+                        window.scrollTo({ top: 0, behavior: 'auto' });
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                    window.location.href = url;
+                } finally {
+                    main.classList.remove('is-pjax-loading');
+                }
+            }
+
+            document.addEventListener('click', function (event) {
+                const link = event.target.closest('a[href]');
+                if (!isPjaxEligible(link, event)) return;
+                event.preventDefault();
+                navigatePjax(link.href, true);
+            });
+
+            window.addEventListener('popstate', function () {
+                navigatePjax(window.location.href, false);
+            });
+        })();
+    </script>
 </body>
 
 </html>

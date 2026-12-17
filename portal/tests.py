@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from io import BytesIO
+import tempfile
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -9,13 +10,63 @@ from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
 
-from .models import ChatGroup, ChatMessage, Event, JobPost, Memory, ReelComment, ReelLike, ReelPost, SharedReel, UserProfile
+from .models import (
+    AdminActivity,
+    AlumniInvitation,
+    ChatGroup,
+    ChatMessage,
+    Event,
+    JobPost,
+    Memory,
+    ReelComment,
+    ReelLike,
+    ReelPost,
+    SchoolAnnouncement,
+    SchoolPublication,
+    SharedReel,
+    UserProfile,
+)
 
 User = get_user_model()
 
 
+class IsolatedMediaMixin:
+    """Keep test file uploads isolated in a temporary directory."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._media_tmpdir = tempfile.TemporaryDirectory()
+        cls._media_override = override_settings(MEDIA_ROOT=cls._media_tmpdir.name)
+        cls._media_override.enable()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._media_override.disable()
+        cls._media_tmpdir.cleanup()
+        super().tearDownClass()
+
+
 class PortalRoutesTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="route_user", password="pw", first_name="Rohan", last_name="Mehta")
+        self.user.profile.role = UserProfile.ROLE_ALUMNI
+        self.user.profile.save()
+
+    def test_unauthenticated_users_redirected_to_standalone_login(self):
+        for url_name in ("home", "directory", "events", "reels", "memories", "career_hub", "messages", "groups", "profile", "settings", "notifications"):
+            with self.subTest(url_name=url_name):
+                response = self.client.get(reverse(url_name))
+                self.assertEqual(response.status_code, 302)
+                self.assertTrue(response.headers["Location"].startswith(reverse("login")))
+
+        login_resp = self.client.get(reverse("login"))
+        self.assertEqual(login_resp.status_code, 200)
+        self.assertContains(login_resp, "Sign In")
+        self.assertNotContains(login_resp, 'class="sidebar"')
+
     def test_all_navigation_routes_render_successfully(self):
+        self.client.force_login(self.user)
         expected_pages = [
             ("home", "Home"),
             ("directory", "Directory"),
@@ -25,14 +76,9 @@ class PortalRoutesTests(TestCase):
             ("career_hub", "Career Hub"),
             ("messages", "Messages"),
             ("groups", "Group"),
-            ("mentorship", "Mentorship"),
-            ("donations", "Give Back"),
-            ("newsletters", "Newsletters"),
-            ("help", "Help &amp; Support"),
-            ("notifications", "Notifications"),
             ("profile", "My Profile"),
             ("settings", "Account Settings"),
-            ("login", "Sign In"),
+            ("notifications", "Notifications"),
         ]
 
         for url_name, expected_title in expected_pages:
@@ -42,18 +88,15 @@ class PortalRoutesTests(TestCase):
                 self.assertContains(response, expected_title)
 
     def test_home_displays_welcome_back_with_user_name(self):
-        guest_home = self.client.get(reverse("home"))
-        self.assertContains(guest_home, "Welcome back, Guest")
-
-        user = User.objects.create_user(username="home_user", password="pw", first_name="Rohan", last_name="Mehta")
-        self.client.force_login(user)
+        self.client.force_login(self.user)
         user_home = self.client.get(reverse("home"))
         self.assertContains(user_home, "Welcome back, Rohan Mehta")
         self.assertContains(user_home, "Latest Job Vacancies")
-        self.assertContains(user_home, "Latest Event")
+        self.assertContains(user_home, "Upcoming Event")
         self.assertContains(user_home, "View All")
 
     def test_directory_renders_teacher_and_alumni_cards(self):
+        self.client.force_login(self.user)
         response = self.client.get(reverse("directory"))
         self.assertEqual(response.status_code, 200)
 
@@ -70,6 +113,7 @@ class PortalRoutesTests(TestCase):
         self.assertContains(response, "Chat")
 
     def test_directory_filters_by_role_and_query(self):
+        self.client.force_login(self.user)
         teachers_only = self.client.get(reverse("directory"), {"role": "teachers"})
         self.assertEqual(teachers_only.status_code, 200)
         self.assertContains(teachers_only, "Dr. Ananya Sharma")
@@ -86,13 +130,15 @@ class PortalRoutesTests(TestCase):
         self.assertNotContains(batch_search, "Arjun Verma")
 
     def test_chat_link_opens_messages_with_recipient(self):
+        self.client.force_login(self.user)
         response = self.client.get(reverse("messages"), {"to": "Arjun Verma"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Starting conversation with: Arjun Verma")
 
-    def test_logout_redirects_home(self):
+    def test_logout_redirects_to_login(self):
+        self.client.force_login(self.user)
         response = self.client.get(reverse("logout"))
-        self.assertRedirects(response, reverse("home"))
+        self.assertRedirects(response, reverse("login"))
 
 
 class UserRoleTests(TestCase):
@@ -141,7 +187,7 @@ class UserRoleTests(TestCase):
                 self.client.force_login(user)
                 response = self.client.get(reverse("profile"))
                 self.assertEqual(response.status_code, 200)
-                self.assertContains(response, f"Role: {expected_label}")
+                self.assertContains(response, expected_label)
 
     def test_administration_panel_permissions(self):
         # Guest redirected to login
@@ -161,6 +207,7 @@ class UserRoleTests(TestCase):
             self.assertEqual(resp.status_code, 403)
 
     def test_db_teacher_and_alumni_appear_in_directory(self):
+        self.client.force_login(self.alumni)
         response = self.client.get(reverse("directory"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Kiran Rao")
@@ -168,8 +215,8 @@ class UserRoleTests(TestCase):
         self.assertContains(response, "Batch 2019")
         self.assertContains(response, "TCS, Pune")
 
-    def test_principal_and_administration_can_create_teacher_account(self):
-        # Guest redirected to login
+    def test_administration_and_principal_can_create_teacher_account(self):
+        # Unauthenticated redirected to login
         self.assertEqual(self.client.get(reverse("create_teacher")).status_code, 302)
 
         # Teacher & Alumni forbidden
@@ -177,120 +224,313 @@ class UserRoleTests(TestCase):
             self.client.force_login(restricted_user)
             self.assertEqual(self.client.get(reverse("create_teacher")).status_code, 403)
             self.assertEqual(
-                self.client.post(reverse("create_teacher"), {"username": "blocked_teacher"}).status_code,
+                self.client.post(reverse("create_teacher"), {"full_name": "Blocked Teacher"}).status_code,
                 403,
             )
 
-        # Principal creates a teacher account
+        # Principal can access teacher creation page
         self.client.force_login(self.principal)
+        self.assertEqual(self.client.get(reverse("create_teacher")).status_code, 200)
+
+        # Administration creates teacher accounts with auto-generated serial User IDs & OTP
+        self.client.force_login(self.admin_staff)
         create_get_resp = self.client.get(reverse("create_teacher"))
         self.assertEqual(create_get_resp.status_code, 200)
         self.assertNotContains(create_get_resp, "Photo url")
-        resp_principal = self.client.post(
+        resp_admin_1 = self.client.post(
             reverse("create_teacher"),
             {
-                "username": "new_teacher_1",
-                "first_name": "Vikram",
-                "last_name": "Joshi",
+                "full_name": "Vikram Joshi",
                 "email": "vikram@college.edu",
                 "phone": "+91 91234 56789",
-                "password1": "StrongPass#2026",
-                "password2": "StrongPass#2026",
+                "department": "Mathematics",
+                "designation": "Senior Lecturer",
             },
         )
-        self.assertRedirects(resp_principal, reverse("administration"))
-        created_1 = User.objects.get(username="new_teacher_1")
+        self.assertRedirects(resp_admin_1, reverse("administration"))
+        created_1 = User.objects.get(email="vikram@college.edu")
+        self.assertTrue(created_1.username.startswith("pres@tch"))
         self.assertEqual(created_1.profile.role, UserProfile.ROLE_TEACHER)
         self.assertEqual(created_1.profile.phone, "+91 91234 56789")
+        self.assertEqual(created_1.profile.department, "Mathematics")
+        self.assertEqual(created_1.profile.designation, "Senior Lecturer")
+        self.assertTrue(created_1.profile.must_change_password)
 
-        # Administration creates a teacher account
-        self.client.force_login(self.admin_staff)
-        resp_admin = self.client.post(
+        resp_admin_2 = self.client.post(
             reverse("create_teacher"),
             {
-                "username": "new_teacher_2",
-                "first_name": "Neha",
-                "last_name": "Kulkarni",
+                "full_name": "Neha Kulkarni",
                 "email": "neha@college.edu",
                 "phone": "+91 99887 76655",
-                "password1": "StrongPass#2026",
-                "password2": "StrongPass#2026",
             },
         )
-        self.assertRedirects(resp_admin, reverse("administration"))
-        created_2 = User.objects.get(username="new_teacher_2")
+        self.assertRedirects(resp_admin_2, reverse("administration"))
+        created_2 = User.objects.get(email="neha@college.edu")
+        self.assertTrue(created_2.username.startswith("pres@tch"))
+        self.assertNotEqual(created_1.username, created_2.username)
         self.assertEqual(created_2.profile.role, UserProfile.ROLE_TEACHER)
+        self.assertTrue(created_2.profile.must_change_password)
 
         # Both created teachers appear in Directory under Teachers
         directory_resp = self.client.get(reverse("directory"), {"role": "teachers"})
         self.assertContains(directory_resp, "Vikram Joshi")
         self.assertContains(directory_resp, "Neha Kulkarni")
 
+    def test_directory_account_creation_permissions(self):
+        # Unauthenticated redirected to login
+        self.assertEqual(self.client.get(reverse("create_alumni")).status_code, 302)
+        self.assertEqual(self.client.get(reverse("directory")).status_code, 302)
 
-class RoleSwitchTests(TestCase):
+        # Alumni forbidden from all 3 creation routes and sees no creation buttons
+        self.client.force_login(self.alumni)
+        self.assertEqual(self.client.get(reverse("create_principal")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("create_teacher")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("create_alumni")).status_code, 403)
+        alumni_dir = self.client.get(reverse("directory"))
+        self.assertNotContains(alumni_dir, "+ Create Principal")
+        self.assertNotContains(alumni_dir, "+ Create Teacher")
+        self.assertNotContains(alumni_dir, "+ Create Alumni")
+
+        # Principal sees + Create Teacher only, forbidden from create_principal & create_alumni
+        self.client.force_login(self.principal)
+        self.assertEqual(self.client.get(reverse("create_principal")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("create_teacher")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("create_alumni")).status_code, 403)
+        principal_dir = self.client.get(reverse("directory"))
+        self.assertNotContains(principal_dir, "+ Create Principal")
+        self.assertContains(principal_dir, "+ Create Teacher")
+        self.assertNotContains(principal_dir, "+ Create Alumni")
+
+        # Teacher sees + Create Alumni only and can create an alumni account
+        self.client.force_login(self.teacher)
+        teacher_dir = self.client.get(reverse("directory"))
+        self.assertNotContains(teacher_dir, "+ Create Principal")
+        self.assertNotContains(teacher_dir, "+ Create Teacher")
+        self.assertContains(teacher_dir, "+ Create Alumni")
+        self.assertEqual(self.client.get(reverse("create_alumni")).status_code, 200)
+        resp_teacher_create = self.client.post(
+            reverse("create_alumni"),
+            {
+                "first_name": "Aarav",
+                "last_name": "Sharma",
+                "email": "aarav@example.com",
+                "phone": "+91 98765 11111",
+                "batch": "2020",
+                "job": "Product Designer",
+                "work_place": "Bengaluru",
+            },
+        )
+        self.assertRedirects(resp_teacher_create, f"{reverse('directory')}?role=alumni")
+        created_alumni = User.objects.get(email="aarav@example.com")
+        self.assertEqual(created_alumni.username, "pres2020@001")
+        self.assertEqual(created_alumni.profile.role, UserProfile.ROLE_ALUMNI)
+        self.assertEqual(created_alumni.profile.batch, "2020")
+        self.assertTrue(created_alumni.profile.must_change_password)
+
+        # Administration sees + Create Principal, + Create Teacher, and + Create Alumni
+        self.client.force_login(self.admin_staff)
+        admin_dir = self.client.get(reverse("directory"))
+        self.assertContains(admin_dir, "+ Create Principal")
+        self.assertContains(admin_dir, "+ Create Teacher")
+        self.assertContains(admin_dir, "+ Create Alumni")
+        resp_admin_alumni = self.client.post(
+            reverse("create_alumni"),
+            {
+                "first_name": "Meera",
+                "last_name": "Iyer",
+                "email": "meera@example.com",
+                "phone": "+91 98765 22222",
+                "batch": "2018",
+            },
+        )
+        self.assertRedirects(resp_admin_alumni, f"{reverse('directory')}?role=alumni")
+        created_meera = User.objects.get(email="meera@example.com")
+        self.assertEqual(created_meera.username, "pres2018@001")
+        self.assertEqual(created_meera.profile.role, UserProfile.ROLE_ALUMNI)
+
+    def test_default_password_first_login_redirect_and_bulk_excel_upload(self):
+        import io
+        import openpyxl
+
+        # 1. Bulk upload teachers via Excel (auto-generated pres@tch<serial> & 8-char OTP)
+        wb_teachers = openpyxl.Workbook()
+        ws_t = wb_teachers.active
+        ws_t.append(["full_name", "phone", "email", "department", "designation"])
+        ws_t.append(["Suresh Nair", "+91 90000 11111", "suresh@college.edu", "Physics", "HOD"])
+        buf_t = io.BytesIO()
+        wb_teachers.save(buf_t)
+        buf_t.seek(0)
+
+        self.client.force_login(self.admin_staff)
+        resp_bulk_t = self.client.post(
+            reverse("bulk_create_teachers"),
+            {"excel_file": SimpleUploadedFile("teachers.xlsx", buf_t.getvalue(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        )
+        self.assertEqual(resp_bulk_t.status_code, 200)
+        t_created = resp_bulk_t.context["created_accounts"]
+        self.assertEqual(len(t_created), 1)
+        self.assertTrue(t_created[0]["username"].startswith("pres@tch"))
+        self.assertEqual(len(t_created[0]["password"]), 8)
+        bulk_teacher = User.objects.get(username=t_created[0]["username"])
+        self.assertEqual(bulk_teacher.profile.role, UserProfile.ROLE_TEACHER)
+        self.assertEqual(bulk_teacher.profile.department, "Physics")
+        self.assertTrue(bulk_teacher.check_password(t_created[0]["password"]))
+        self.assertTrue(bulk_teacher.profile.must_change_password)
+
+        # 2. Bulk upload alumni via Excel (auto-generated pres<batch>@<serial> & 8-char OTP)
+        wb_alumni = openpyxl.Workbook()
+        ws_a = wb_alumni.active
+        ws_a.append(["full_name", "batch", "phone", "email"])
+        ws_a.append(["Divya Patel", "2021", "+91 90000 22222", "divya@example.com"])
+        buf_a = io.BytesIO()
+        wb_alumni.save(buf_a)
+        buf_a.seek(0)
+
+        self.client.force_login(self.teacher)
+        resp_bulk_a = self.client.post(
+            reverse("bulk_create_alumni"),
+            {"excel_file": SimpleUploadedFile("alumni.xlsx", buf_a.getvalue(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        )
+        self.assertEqual(resp_bulk_a.status_code, 200)
+        a_created = resp_bulk_a.context["created_accounts"]
+        self.assertEqual(len(a_created), 1)
+        self.assertEqual(a_created[0]["username"], "pres2021@001")
+        self.assertEqual(len(a_created[0]["password"]), 8)
+        bulk_alumni = User.objects.get(username=a_created[0]["username"])
+        self.assertEqual(bulk_alumni.profile.role, UserProfile.ROLE_ALUMNI)
+        self.assertEqual(bulk_alumni.profile.batch, "2021")
+        self.assertTrue(bulk_alumni.check_password(a_created[0]["password"]))
+        self.assertTrue(bulk_alumni.profile.must_change_password)
+
+        # 3. Sample Excel downloads return 200 for authorized roles
+        self.assertEqual(self.client.get(reverse("download_alumni_sample_excel")).status_code, 200)
+        self.client.force_login(self.principal)
+        self.assertEqual(self.client.get(reverse("download_teacher_sample_excel")).status_code, 200)
+        self.client.force_login(self.admin_staff)
+        self.assertEqual(self.client.get(reverse("download_teacher_sample_excel")).status_code, 200)
+
+        # 4. Logging in with OTP redirects to change_password before `next`, middleware blocks other pages until changed
+        self.client.logout()
+        otp = a_created[0]["password"]
+        login_resp = self.client.post(
+            f"{reverse('login')}?next={reverse('directory')}",
+            {"username": "pres2021@001", "password": otp},
+        )
+        self.assertRedirects(login_resp, reverse("change_password"))
+        self.assertRedirects(self.client.get(reverse("directory")), reverse("change_password"))
+
+        change_resp = self.client.post(
+            reverse("change_password"),
+            {
+                "old_password": otp,
+                "new_password1": "NewPersonalPass#99",
+                "new_password2": "NewPersonalPass#99",
+            },
+        )
+        self.assertRedirects(change_resp, reverse("home"))
+        bulk_alumni.refresh_from_db()
+        self.assertFalse(bulk_alumni.profile.must_change_password)
+        self.assertTrue(bulk_alumni.check_password("NewPersonalPass#99"))
+
+    def test_principal_account_creation_tenure_and_reset_otp(self):
+        import re
+        from django.contrib.messages import get_messages
+
+        for restricted in (self.principal, self.teacher, self.alumni):
+            self.client.force_login(restricted)
+            self.assertEqual(self.client.get(reverse("create_principal")).status_code, 403)
+            self.assertEqual(
+                self.client.post(reverse("administration_reset_otp", args=[self.alumni.profile.id])).status_code,
+                403,
+            )
+
+        self.client.force_login(self.admin_staff)
+        resp_p1 = self.client.post(
+            reverse("create_principal"),
+            {
+                "first_name": "Dr. Mohan",
+                "last_name": "Rao",
+                "phone": "+91 98111 00001",
+                "tenure_start_year": 2018,
+                "is_current_principal": True,
+            },
+        )
+        self.assertRedirects(resp_p1, reverse("administration"))
+        p1 = User.objects.get(username="pres@prn001")
+        self.assertEqual(p1.profile.role, UserProfile.ROLE_PRINCIPAL)
+        self.assertEqual(p1.profile.tenure_label, "2018 – Present")
+        self.assertTrue(p1.profile.is_current_principal)
+        self.assertTrue(p1.profile.must_change_password)
+
+        resp_p2 = self.client.post(
+            reverse("create_principal"),
+            {
+                "first_name": "Dr. Asha",
+                "last_name": "Nair",
+                "phone": "+91 98111 00002",
+                "tenure_start_year": 2023,
+                "is_current_principal": True,
+            },
+        )
+        self.assertRedirects(resp_p2, reverse("administration"))
+        p2 = User.objects.get(username="pres@prn002")
+        p1.profile.refresh_from_db()
+        self.assertFalse(p1.profile.is_current_principal)
+        self.assertTrue(p2.profile.is_current_principal)
+        self.assertEqual(p2.profile.tenure_label, "2023 – Present")
+
+        # Reset OTP for alumni user
+        self.alumni.profile.must_change_password = False
+        self.alumni.profile.save(update_fields=["must_change_password"])
+        resp_reset = self.client.post(
+            reverse("administration_reset_otp", args=[self.alumni.profile.id]),
+            follow=True,
+        )
+        self.assertEqual(resp_reset.status_code, 200)
+        self.alumni.refresh_from_db()
+        self.assertTrue(self.alumni.profile.must_change_password)
+        msgs = [str(m) for m in get_messages(resp_reset.wsgi_request)]
+        otp_match = re.search(r": ([A-Za-z0-9]{8})$", msgs[-1])
+        self.assertIsNotNone(otp_match)
+        self.assertTrue(self.alumni.check_password(otp_match.group(1)))
+
+    def test_role_based_login_and_inactive_profile_blocked(self):
+        # Administration redirects to administration panel
+        resp_admin = self.client.post(reverse("login"), {"username": "admin_staff", "password": "pw"})
+        self.assertRedirects(resp_admin, reverse("administration"))
+        self.client.logout()
+
+        # Principal, Teacher, Alumni redirect to home
+        for uname in ("principal_user", "teacher_user", "alumni_user"):
+            resp = self.client.post(reverse("login"), {"username": uname, "password": "pw"})
+            self.assertRedirects(resp, reverse("home"))
+            self.client.logout()
+
+        # Deactivated profile is blocked
+        self.alumni.profile.is_active_profile = False
+        self.alumni.profile.save(update_fields=["is_active_profile"])
+        try:
+            blocked_resp = self.client.post(reverse("login"), {"username": "alumni_user", "password": "pw"})
+            self.assertEqual(blocked_resp.status_code, 200)
+            self.assertContains(blocked_resp, "This account is currently deactivated.")
+        finally:
+            self.alumni.profile.is_active_profile = True
+            self.alumni.profile.save(update_fields=["is_active_profile"])
+
+
+class RoleSwitchRemovedTests(TestCase):
     @override_settings(DEBUG=True)
-    def test_switch_role_dropdown_visible_and_switches_roles_in_debug(self):
+    def test_role_toggle_bar_and_route_are_removed(self):
+        user = User.objects.create_user(username="toggle_check", password="pw")
+        self.client.force_login(user)
         home_resp = self.client.get(reverse("home"))
-        self.assertContains(home_resp, "Test Role Switch")
-        self.assertNotContains(home_resp, "Search alumni, events, jobs...")
-
-        # Switch to Principal -> can access administration & create_teacher button
-        resp_principal = self.client.post(
-            reverse("switch_role"),
-            {"role": UserProfile.ROLE_PRINCIPAL, "next": reverse("directory")},
-            follow=True,
-        )
-        self.assertEqual(resp_principal.status_code, 200)
-        self.assertContains(resp_principal, "Switch: Principal")
-        self.assertContains(resp_principal, "+ Create Teacher Account")
-        self.assertEqual(self.client.get(reverse("administration")).status_code, 200)
-
-        # Switch to Teacher -> blocked from administration
-        resp_teacher = self.client.post(
-            reverse("switch_role"),
-            {"role": UserProfile.ROLE_TEACHER, "next": reverse("directory")},
-            follow=True,
-        )
-        self.assertContains(resp_teacher, "Switch: Teacher")
-        self.assertNotContains(resp_teacher, "+ Create Teacher Account")
-        self.assertEqual(self.client.get(reverse("administration")).status_code, 403)
-
-        # Switch to Alumni -> blocked from administration
-        resp_alumni = self.client.post(
-            reverse("switch_role"),
-            {"role": UserProfile.ROLE_ALUMNI, "next": reverse("home")},
-            follow=True,
-        )
-        self.assertContains(resp_alumni, "Switch: Alumni")
-        self.assertEqual(self.client.get(reverse("administration")).status_code, 403)
-
-        # Switch to Administration -> allowed in administration
-        resp_admin = self.client.post(
-            reverse("switch_role"),
-            {"role": UserProfile.ROLE_ADMINISTRATION, "next": reverse("administration")},
-            follow=True,
-        )
-        self.assertEqual(resp_admin.status_code, 200)
-        self.assertContains(resp_admin, "Switch: Administration")
-
-        # Switch to Guest -> logs out
-        resp_guest = self.client.post(
-            reverse("switch_role"),
-            {"role": "guest", "next": reverse("home")},
-            follow=True,
-        )
-        self.assertContains(resp_guest, "Switch: Guest")
-
-    @override_settings(DEBUG=False)
-    def test_switch_role_disabled_when_debug_false(self):
-        home_resp = self.client.get(reverse("home"))
-        self.assertNotContains(home_resp, "Test Role Switch")
-
-        resp = self.client.post(reverse("switch_role"), {"role": UserProfile.ROLE_PRINCIPAL})
-        self.assertEqual(resp.status_code, 403)
+        self.assertEqual(home_resp.status_code, 200)
+        self.assertNotContains(home_resp, "Switch testing role")
+        self.assertNotContains(home_resp, "role-toggle-bar")
+        self.assertEqual(self.client.post("/switch-role/", {"role": UserProfile.ROLE_PRINCIPAL}).status_code, 404)
 
 
-class EventUploadTests(TestCase):
+class EventUploadTests(IsolatedMediaMixin, TestCase):
     def setUp(self):
         self.principal = User.objects.create_user(username="event_principal", password="pw", first_name="Dr. Meera")
         self.principal.profile.role = UserProfile.ROLE_PRINCIPAL
@@ -318,12 +558,8 @@ class EventUploadTests(TestCase):
         school_url = reverse("add_school_event")
         reunion_url = reverse("add_reunion_event")
 
-        # Guest & Teacher see no + Add Event dropdown
-        guest_resp = self.client.get(reverse("events"))
-        self.assertEqual(guest_resp.status_code, 200)
-        self.assertNotContains(guest_resp, "+ Add Event")
-        self.assertNotContains(guest_resp, school_url)
-        self.assertNotContains(guest_resp, reunion_url)
+        # Unauthenticated redirected to login; Teacher sees no + Add Event dropdown
+        self.assertEqual(self.client.get(reverse("events")).status_code, 302)
 
         self.client.force_login(self.teacher)
         teacher_resp = self.client.get(reverse("events"))
@@ -386,8 +622,11 @@ class EventUploadTests(TestCase):
             reverse("add_school_event"),
             {
                 "title": "Annual Alumni Meet 2026",
+                "venue": "Main Auditorium",
                 "location": "Main Auditorium",
                 "event_time": "10:30",
+                "end_time": "12:30",
+                "organizer": "Alumni Association",
                 "event_date": future_date,
                 "description": "Welcome back alumni for keynote talks and campus tour.",
             },
@@ -403,7 +642,11 @@ class EventUploadTests(TestCase):
             reverse("add_school_event"),
             {
                 "title": "Founders Day Celebration",
+                "venue": "School Courtyard",
                 "location": "School Courtyard",
+                "event_time": "09:00",
+                "end_time": "11:00",
+                "organizer": "School Administration",
                 "event_date": future_date,
                 "description": "Celebrating 50 years of excellence.",
             },
@@ -413,19 +656,85 @@ class EventUploadTests(TestCase):
         self.assertContains(resp2, "Founders Day Celebration")
         self.assertEqual(Event.objects.filter(category=Event.CATEGORY_SCHOOL).count(), 2)
 
-        # Principal & Teacher cannot delete a school event
-        event = Event.objects.first()
-        for non_admin in (self.principal, self.teacher, self.alumni):
-            self.client.force_login(non_admin)
-            self.assertEqual(self.client.post(reverse("delete_event", args=[event.id])).status_code, 403)
+        # Non-creators (other than Administration) cannot delete another user's school event
+        admin_event = Event.objects.get(title="Founders Day Celebration")
+        principal_event = Event.objects.get(title="Annual Alumni Meet 2026")
+        for other_user in (self.principal, self.teacher, self.alumni):
+            self.client.force_login(other_user)
+            self.assertEqual(self.client.post(reverse("delete_event", args=[admin_event.id])).status_code, 403)
+            self.assertEqual(self.client.get(reverse("edit_school_event", args=[admin_event.id])).status_code, 403)
+
+        # Teacher & Alumni see no Remove on school events they didn't create
+        for non_creator in (self.teacher, self.alumni):
+            self.client.force_login(non_creator)
             self.assertNotContains(self.client.get(reverse("events")), "Remove")
 
-        # Administration can delete a school event
+        # Principal CAN edit/delete their own school event, but not Administration's
+        self.client.force_login(self.principal)
+        self.assertContains(self.client.get(reverse("events")), f'aria-label="Edit {principal_event.title}"')
+        self.assertNotContains(self.client.get(reverse("events")), f'aria-label="Edit {admin_event.title}"')
+
+        # Administration can delete any school event
         self.client.force_login(self.admin_staff)
         self.assertContains(self.client.get(reverse("events")), "Remove")
-        del_resp = self.client.post(reverse("delete_event", args=[event.id]), follow=True)
+        del_resp = self.client.post(reverse("delete_event", args=[principal_event.id]), follow=True)
         self.assertEqual(del_resp.status_code, 200)
         self.assertEqual(Event.objects.count(), 1)
+
+    def test_school_event_validation_preview_details_and_edit(self):
+        self.client.force_login(self.principal)
+        event_date = (timezone.localdate() + timedelta(days=7)).isoformat()
+        valid_data = {
+            "title": "Cultural Evening",
+            "description": "Music, performances, and campus memories.",
+            "event_date": event_date,
+            "event_time": "18:00",
+            "end_time": "20:00",
+            "venue": "Main Auditorium",
+            "location": "Prestige Public School, Indore",
+            "organizer": "Alumni Association",
+        }
+        invalid = dict(valid_data, end_time="17:00")
+        invalid_response = self.client.post(reverse("add_school_event"), invalid)
+        self.assertEqual(invalid_response.status_code, 200)
+        self.assertContains(invalid_response, "End time must be after start time.")
+        self.assertEqual(Event.objects.count(), 0)
+
+        image_bytes = BytesIO()
+        Image.new("RGB", (32, 24), color="indigo").save(image_bytes, format="PNG")
+        poster = SimpleUploadedFile("poster.png", image_bytes.getvalue(), content_type="image/png")
+        created = self.client.post(
+            reverse("add_school_event"),
+            {**valid_data, "poster": poster},
+        )
+        event = Event.objects.get(title="Cultural Evening")
+        self.assertRedirects(created, reverse("event_detail", args=[event.id]))
+        self.assertTrue(event.poster)
+        self.assertContains(self.client.get(reverse("event_detail", args=[event.id])), "Prestige Public School, Indore")
+        self.assertContains(self.client.get(reverse("events")), "Cultural Evening")
+
+        edited = self.client.post(
+            reverse("edit_school_event", args=[event.id]),
+            {**valid_data, "title": "Cultural Evening Updated"},
+        )
+        self.assertRedirects(edited, reverse("event_detail", args=[event.id]))
+        event.refresh_from_db()
+        self.assertEqual(event.title, "Cultural Evening Updated")
+
+    def test_past_and_upcoming_events_are_separated(self):
+        today = timezone.localdate()
+        past = Event.objects.create(
+            title="Past Assembly", description="Earlier gathering", event_date=today - timedelta(days=1)
+        )
+        upcoming = Event.objects.create(
+            title="Future Assembly", description="Next gathering", event_date=today + timedelta(days=1)
+        )
+        self.client.force_login(self.alumni)
+        response = self.client.get(reverse("events"))
+        self.assertContains(response, "Future Assembly")
+        self.assertContains(response, "Past Assembly")
+        self.assertEqual(response.context["upcoming_events"], [upcoming])
+        self.assertEqual(response.context["past_events"], [past])
 
     def test_alumni_and_administration_can_add_reunion_with_scope(self):
         # Guest redirected to login
@@ -469,18 +778,44 @@ class EventUploadTests(TestCase):
         self.assertEqual(reunion.category, Event.CATEGORY_REUNION)
         self.assertEqual(reunion.reunion_scope, Event.SCOPE_BATCH_ONLY)
 
-        # Non-administration users (including reunion creator) cannot delete reunions; only Administration can
-        for non_admin in (self.alumni, self.other_alumni, self.principal, self.teacher):
-            self.client.force_login(non_admin)
+        # Other non-administration users cannot edit or delete someone else's reunion
+        for other_user in (self.other_alumni, self.principal, self.teacher):
+            self.client.force_login(other_user)
             self.assertEqual(self.client.post(reverse("delete_event", args=[reunion.id])).status_code, 403)
+            self.assertEqual(self.client.get(reverse("edit_school_event", args=[reunion.id])).status_code, 403)
 
+        # Creator (self.alumni) CAN see edit & remove for their own reunion
+        self.client.force_login(self.alumni)
+        self.assertContains(self.client.get(reverse("events")), f'aria-label="Edit {reunion.title}"')
+        self.assertContains(self.client.get(reverse("event_detail", args=[reunion.id])), "Edit Event")
+        self.assertContains(self.client.get(reverse("event_detail", args=[reunion.id])), "Remove Event")
+
+        # Administration can edit and delete any reunion
         self.client.force_login(self.admin_staff)
+        self.assertContains(self.client.get(reverse("events")), f'aria-label="Edit {reunion.title}"')
+        self.assertContains(self.client.get(reverse("event_detail", args=[reunion.id])), "Edit Event")
+        edit_resp = self.client.post(
+            reverse("edit_school_event", args=[reunion.id]),
+            {
+                "title": "2019 Batch Dinner Updated",
+                "location": "City Club",
+                "event_time": "19:30",
+                "event_date": future_date,
+                "reunion_scope": Event.SCOPE_BATCH_ONLY,
+                "batch": "Batch 2019",
+                "description": "Updated dinner meetup.",
+            },
+            follow=True,
+        )
+        self.assertEqual(edit_resp.status_code, 200)
+        self.assertContains(edit_resp, "2019 Batch Dinner Updated")
+
         del_resp = self.client.post(reverse("delete_event", args=[reunion.id]), follow=True)
         self.assertEqual(del_resp.status_code, 200)
         self.assertEqual(Event.objects.count(), 0)
 
 
-class ReelPostTests(TestCase):
+class ReelPostTests(IsolatedMediaMixin, TestCase):
     def setUp(self):
         self.alumni = User.objects.create_user(username="reel_alumni", password="pw", first_name="Riya")
         self.alumni.profile.role = UserProfile.ROLE_ALUMNI
@@ -500,17 +835,15 @@ class ReelPostTests(TestCase):
         self.admin_staff.profile.save()
 
     def test_all_authenticated_roles_can_upload_reels_and_posts(self):
-        # Guest cannot see upload button and is redirected on /reels/add/
-        guest_resp = self.client.get(reverse("reels"))
-        self.assertEqual(guest_resp.status_code, 200)
-        self.assertNotContains(guest_resp, "+ Add Reel / Post")
+        # Unauthenticated redirected on /reels/ and /reels/add/
+        self.assertEqual(self.client.get(reverse("reels")).status_code, 302)
         self.assertEqual(self.client.get(reverse("add_reel_post")).status_code, 302)
 
         for user in (self.alumni, self.teacher, self.principal, self.admin_staff):
             self.client.force_login(user)
             resp = self.client.get(reverse("reels"))
             self.assertEqual(resp.status_code, 200)
-            self.assertContains(resp, "+ Add Reel / Post")
+            self.assertContains(resp, "+ Upload Reel")
             self.assertEqual(self.client.get(reverse("add_reel_post")).status_code, 200)
 
         # Alumni uploads a video reel
@@ -551,6 +884,12 @@ class ReelPostTests(TestCase):
         posts_only = self.client.get(reverse("reels"), {"tab": "post"})
         self.assertContains(posts_only, "Proud of our 2019 batch!")
         self.assertNotContains(posts_only, "Campus walk memory!")
+
+        stories_only = self.client.get(reverse("reels"), {"tab": "stories"})
+        self.assertEqual(stories_only.status_code, 200)
+        self.assertContains(stories_only, "Active 24-Hour Stories")
+        self.assertNotContains(stories_only, "Campus walk memory!")
+        self.assertNotContains(stories_only, "Proud of our 2019 batch!")
 
         # Principal cannot delete Teacher's post, but Administration can
         teacher_post = ReelPost.objects.get(author=self.teacher)
@@ -623,7 +962,8 @@ class ReelPostTests(TestCase):
         self.assertContains(messages_page, "Alumni reunion highlight!")
         self.assertContains(messages_page, "Check this out")
 
-        groups_page = self.client.get(reverse("groups"))
+        all_alumni_group = ChatGroup.objects.get(name="All Alumni")
+        groups_page = self.client.get(reverse("groups"), {"group": all_alumni_group.id})
         self.assertContains(groups_page, "Alumni reunion highlight!")
         self.assertContains(groups_page, "All Alumni")
 
@@ -634,7 +974,137 @@ class ReelPostTests(TestCase):
         self.assertEqual(ReelPost.objects.count(), 0)
 
 
-class MemoryGalleryTests(TestCase):
+class SchoolAdministrationTests(IsolatedMediaMixin, TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user(username="school_admin", password="pw", first_name="School")
+        self.admin.profile.role = UserProfile.ROLE_ADMINISTRATION
+        self.admin.profile.save()
+        self.alumni = User.objects.create_user(username="admin_test_alumni", password="pw", first_name="Riya")
+        self.alumni.profile.role = UserProfile.ROLE_ALUMNI
+        self.alumni.profile.batch = "2019"
+        self.alumni.profile.save()
+
+    def test_admin_panel_permission_and_alumni_search(self):
+        self.client.force_login(self.alumni)
+        self.assertEqual(self.client.get(reverse("administration")).status_code, 403)
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("administration"), {"q": "Riya", "batch": "2019"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Riya")
+
+    def test_assign_unique_id_suspend_and_verification_log(self):
+        self.client.force_login(self.admin)
+        profile = self.alumni.profile
+        assign = self.client.post(reverse("administration_assign_id", args=[profile.id]), {"alumni_id": ""})
+        self.assertEqual(assign.status_code, 302)
+        profile.refresh_from_db()
+        self.assertTrue(profile.alumni_id.startswith("pres2019@"))
+
+        toggle = self.client.post(reverse("administration_toggle_account", args=[profile.id]))
+        self.assertEqual(toggle.status_code, 302)
+        self.alumni.refresh_from_db()
+        self.assertFalse(self.alumni.is_active)
+
+        verify = self.client.post(
+            reverse("administration_verify", args=[profile.id]),
+            {"decision": "verified", "reason": ""},
+        )
+        self.assertEqual(verify.status_code, 302)
+        profile.refresh_from_db()
+        self.assertEqual(profile.verification_status, "verified")
+        self.assertTrue(AdminActivity.objects.filter(action="Alumni verification").exists())
+
+    def test_edit_announcement_save_and_cancel(self):
+        self.client.force_login(self.admin)
+        announcement = SchoolAnnouncement.objects.create(
+            title="Original title",
+            description="Original description",
+            publication_date=timezone.now().date(),
+            author=self.admin,
+        )
+        edit_url = reverse("administration_edit_announcement", args=[announcement.id])
+        page = self.client.get(edit_url)
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "Original title")
+        self.assertContains(page, reverse("administration"))
+
+        saved = self.client.post(
+            edit_url,
+            {
+                "title": "Updated title",
+                "description": "Updated description",
+                "publication_date": timezone.now().date().isoformat(),
+                "is_pinned": "on",
+            },
+        )
+        self.assertEqual(saved.status_code, 302)
+        announcement.refresh_from_db()
+        self.assertEqual(announcement.title, "Updated title")
+        self.assertEqual(announcement.description, "Updated description")
+        self.assertTrue(announcement.is_pinned)
+        self.assertTrue(AdminActivity.objects.filter(action="Announcement edited").exists())
+
+        self.client.force_login(self.alumni)
+        self.assertEqual(self.client.get(edit_url).status_code, 403)
+
+    def test_edit_publication_save_and_cancel(self):
+        self.client.force_login(self.admin)
+        pdf = SimpleUploadedFile(
+            "annual-report.pdf",
+            b"%PDF-1.4\nDemo publication",
+            content_type="application/pdf",
+        )
+        publication = SchoolPublication.objects.create(
+            title="Annual Report",
+            description="Original description",
+            publication_type=SchoolPublication.TYPE_MAGAZINE,
+            publication_year="2025",
+            publication_date=timezone.now().date(),
+            file=pdf,
+            author=self.admin,
+        )
+        edit_url = reverse("administration_edit_publication", args=[publication.id])
+        page = self.client.get(edit_url)
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "Annual Report")
+        self.assertContains(page, reverse("administration"))
+
+        saved = self.client.post(
+            edit_url,
+            {
+                "title": "Annual Report 2026",
+                "description": "Updated publication description",
+                "publication_type": SchoolPublication.TYPE_NEWS,
+                "publication_year": "2026",
+                "publication_date": timezone.now().date().isoformat(),
+            },
+        )
+        self.assertEqual(saved.status_code, 302)
+        publication.refresh_from_db()
+        self.assertEqual(publication.title, "Annual Report 2026")
+        self.assertEqual(publication.publication_type, SchoolPublication.TYPE_NEWS)
+        self.assertEqual(publication.publication_year, "2026")
+        self.assertTrue(AdminActivity.objects.filter(action="Publication edited").exists())
+
+        self.client.force_login(self.alumni)
+        self.assertEqual(self.client.get(edit_url).status_code, 403)
+
+    def test_create_and_revoke_invitation(self):
+        self.client.force_login(self.admin)
+        create = self.client.post(
+            reverse("administration_create_invitation"),
+            {"full_name": "New Student", "email": "student@example.com", "pass_out_year": "2024"},
+        )
+        self.assertEqual(create.status_code, 302)
+        invitation = AlumniInvitation.objects.get(full_name="New Student")
+        self.assertTrue(invitation.code)
+        revoke = self.client.post(reverse("administration_revoke_invitation", args=[invitation.id]))
+        self.assertEqual(revoke.status_code, 302)
+        invitation.refresh_from_db()
+        self.assertEqual(invitation.status, AlumniInvitation.STATUS_REVOKED)
+
+
+class MemoryGalleryTests(IsolatedMediaMixin, TestCase):
     def setUp(self):
         self.alumni = User.objects.create_user(username="mem_alumni", password="pw", first_name="Riya")
         self.alumni.profile.role = UserProfile.ROLE_ALUMNI
@@ -658,10 +1128,8 @@ class MemoryGalleryTests(TestCase):
         return SimpleUploadedFile(name, buf.getvalue(), content_type="image/jpeg")
 
     def test_all_authenticated_roles_can_upload_memories_with_description(self):
-        # Guest cannot see upload button and is redirected on /memories/upload/
-        guest_resp = self.client.get(reverse("memories"))
-        self.assertEqual(guest_resp.status_code, 200)
-        self.assertNotContains(guest_resp, "+ Upload Photo")
+        # Unauthenticated redirected on /memories/ and /memories/upload/
+        self.assertEqual(self.client.get(reverse("memories")).status_code, 302)
         self.assertEqual(self.client.get(reverse("upload_memory")).status_code, 302)
 
         for user in (self.alumni, self.teacher, self.principal, self.admin_staff):
@@ -723,9 +1191,9 @@ class CareerHubTests(TestCase):
         self.admin_staff.profile.save()
 
     def test_only_alumni_can_post_jobs_and_chat_button_renders(self):
-        # Guest redirected
+        # Unauthenticated redirected
         self.assertEqual(self.client.get(reverse("add_job_post")).status_code, 302)
-        self.assertNotContains(self.client.get(reverse("career_hub")), "+ Post Job")
+        self.assertEqual(self.client.get(reverse("career_hub")).status_code, 302)
 
         # Teacher and Principal cannot post jobs
         for user in (self.teacher, self.principal):
@@ -756,10 +1224,14 @@ class CareerHubTests(TestCase):
         self.assertContains(post_resp, "Backend Engineer")
         self.assertContains(post_resp, "Google India, Bengaluru")
         self.assertContains(post_resp, "2+ years Python/Django experience. Ping me for a referral!")
-        self.assertContains(post_resp, f"{reverse('messages')}?to=Arjun%20Verma")
         self.assertEqual(JobPost.objects.count(), 1)
 
         job = JobPost.objects.first()
+        self.assertEqual(job.moderation_status, JobPost.STATUS_PENDING)
+        job.moderation_status = JobPost.STATUS_APPROVED
+        job.save(update_fields=["moderation_status"])
+        approved_resp = self.client.get(reverse("career_hub"))
+        self.assertContains(approved_resp, "Chat")
 
         # Other alumni, teacher, principal cannot remove; uploader & administration can
         for restricted in (self.other_alumni, self.teacher, self.principal):
@@ -831,9 +1303,9 @@ class MessagesAndGroupsChatTests(TestCase):
         self.assertEqual(ChatMessage.objects.count(), 2)
 
     def test_any_authenticated_user_can_create_group(self):
-        # Guest redirected
+        # Unauthenticated redirected
         self.assertEqual(self.client.get(reverse("create_chat_group")).status_code, 302)
-        self.assertNotContains(self.client.get(reverse("messages")), "+ Create Group")
+        self.assertEqual(self.client.get(reverse("messages")).status_code, 302)
 
         # Signed-in user can see + Create Group and create a new group
         self.client.force_login(self.user_a)

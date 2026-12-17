@@ -2,47 +2,219 @@
 
 {% block title %}{{ section.title }} | Alumni Portal{% endblock %}
 {% block page_title %}{{ section.title }}{% endblock %}
-
-{% block page_actions %}
-{% if can_add_job %}
-<a href="{% url 'add_job_post' %}" class="action-btn">+ Post Job</a>
-{% endif %}
-{% endblock %}
+{% block page_header %}{% endblock %}
+{% block nav_career_hub %}active{% endblock %}
 
 {% block extra_css %}
 <style>
-    .action-btn {
+    .career-shell {
+        max-width: 1180px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .career-hero {
+        background: linear-gradient(135deg, #102A43 0%, #1A3C5E 100%);
+        border-radius: var(--radius-lg);
+        padding: 26px 30px;
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        box-shadow: var(--shadow-md);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .career-hero::after {
+        content: "";
+        position: absolute;
+        right: -40px;
+        top: -40px;
+        width: 210px;
+        height: 210px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.24) 0%, rgba(212, 175, 55, 0) 70%);
+        pointer-events: none;
+    }
+
+    .career-hero-copy {
+        position: relative;
+        z-index: 1;
+        max-width: 660px;
+    }
+
+    .career-hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #F5EBD0;
+        margin-bottom: 6px;
+    }
+
+    .career-hero-title {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #FFFFFF;
+    }
+
+    .career-hero-subtitle {
+        margin: 6px 0 0;
+        font-size: 14px;
+        line-height: 1.5;
+        color: rgba(248, 250, 252, 0.84);
+    }
+
+    .career-hero-cta {
+        position: relative;
+        z-index: 1;
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        height: 40px;
-        padding: 0 16px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.88rem;
-        font-weight: 600;
-        transition: background-color var(--transition);
-    }
-
-    .action-btn:hover {
-        background-color: var(--accent-hover);
-    }
-
-    .search-pill {
-        display: inline-block;
-        margin-bottom: 16px;
-        padding: 6px 12px;
+        height: 42px;
+        padding: 0 20px;
         border-radius: 999px;
-        background-color: var(--accent-soft);
-        color: var(--accent);
-        font-size: 0.85rem;
-        font-weight: 500;
+        background-color: #D4AF37;
+        color: #102A43;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .career-hero-cta:hover {
+        background-color: #E2BF4B;
+        transform: translateY(-1px);
+    }
+
+    .career-filter-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 18px 20px;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .career-filter-form {
+        display: grid;
+        grid-template-columns: minmax(220px, 1.5fr) minmax(160px, 1fr) minmax(160px, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .career-input,
+    .career-select {
+        width: 100%;
+        height: 42px;
+        padding: 0 14px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background-color: var(--bg-main);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 14px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .career-input:focus,
+    .career-select:focus {
+        outline: none;
+        border-color: var(--color-link);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .career-search-btn {
+        height: 42px;
+        padding: 0 22px;
+        border: none;
+        border-radius: 999px;
+        background-color: var(--brand-primary);
+        color: #FFFFFF;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+    .career-search-btn:hover {
+        background-color: var(--brand-primary-hover);
+    }
+
+    .career-filter-pills {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .career-tabs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .career-tab-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 15px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-surface);
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .career-tab-pill:hover {
+        border-color: var(--brand-primary);
+        color: var(--brand-primary);
+    }
+
+    .career-tab-pill.is-active {
+        background-color: var(--brand-primary);
+        border-color: var(--brand-primary);
+        color: #FFFFFF;
+    }
+
+    .career-results-meta {
+        font-size: 13px;
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .career-clear-link {
+        color: var(--color-link);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .career-clear-link:hover {
+        text-decoration: underline;
     }
 
     .jobs-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
         grid-auto-rows: 1fr;
         gap: 18px;
         align-items: stretch;
@@ -52,12 +224,18 @@
         height: 100%;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
+        border-radius: var(--radius-lg);
         box-shadow: var(--shadow-sm);
-        padding: 20px;
+        padding: 22px;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 14px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .job-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
     }
 
     .job-meta-top {
@@ -68,45 +246,103 @@
         flex-wrap: wrap;
     }
 
+    .job-badge-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
     .job-type-badge {
+        padding: 4px 11px;
+        border-radius: 999px;
+        background-color: var(--brand-secondary-tint);
+        color: #102A43;
+        font-size: 11.5px;
+        font-weight: 700;
+    }
+
+    .job-status-badge {
         padding: 4px 10px;
         border-radius: 999px;
-        background-color: var(--accent-soft);
-        color: var(--accent);
-        font-size: 0.76rem;
+        background-color: var(--bg-main);
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+        font-size: 11.5px;
         font-weight: 600;
     }
 
     .job-time {
-        font-size: 0.76rem;
+        font-size: 12px;
         color: var(--text-muted);
+    }
+
+    .job-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .job-company-avatar {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #102A43 0%, #1E3A5F 100%);
+        color: #F5EBD0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        font-weight: 700;
     }
 
     .job-title {
         margin: 0;
-        font-size: 1.08rem;
+        font-size: 17px;
         font-weight: 700;
         color: var(--text-primary);
         line-height: 1.35;
     }
 
     .job-company {
-        font-size: 0.9rem;
+        margin-top: 2px;
+        font-size: 13.5px;
         font-weight: 600;
         color: var(--text-secondary);
     }
 
     .job-location {
-        font-size: 0.82rem;
+        margin-top: 2px;
+        font-size: 12.5px;
         color: var(--text-muted);
     }
 
     .job-caption {
         margin: 0;
-        font-size: 0.9rem;
+        font-size: 13.5px;
         line-height: 1.55;
         color: var(--text-secondary);
         white-space: pre-line;
+    }
+
+    .job-specs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .job-spec-chip {
+        padding: 5px 10px;
+        border-radius: 8px;
+        background-color: var(--bg-main);
+        border: 1px solid var(--border-color);
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+
+    .job-spec-chip strong {
+        color: var(--text-primary);
     }
 
     .job-footer {
@@ -114,141 +350,375 @@
         padding-top: 14px;
         border-top: 1px solid var(--border-color);
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
+        flex-direction: column;
+        gap: 12px;
     }
 
     .job-poster {
-        font-size: 0.8rem;
+        font-size: 12.5px;
         color: var(--text-muted);
         display: flex;
-        flex-direction: column;
-        gap: 2px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
     }
 
     .job-poster strong {
-        color: var(--text-secondary);
+        color: var(--text-primary);
     }
 
     .job-actions {
         display: flex;
         align-items: center;
         gap: 8px;
+        flex-wrap: wrap;
     }
 
-    .btn-chat {
+    .btn-apply {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 6px;
-        height: 34px;
-        padding: 0 12px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.82rem;
+        height: 36px;
+        padding: 0 16px;
+        border-radius: 999px;
+        background-color: var(--brand-primary);
+        color: #FFFFFF;
+        font-size: 13px;
         font-weight: 600;
-        transition: background-color var(--transition);
+        text-decoration: none;
+        transition: background-color 0.2s ease;
     }
 
-    .btn-chat:hover {
-        background-color: var(--accent-hover);
+    .btn-apply:hover {
+        background-color: var(--brand-primary-hover);
+    }
+
+    .btn-ghost-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-ghost-pill:hover {
+        border-color: var(--brand-primary);
+        color: var(--brand-primary);
     }
 
     .btn-remove-job {
-        height: 34px;
-        padding: 0 10px;
-        border-radius: var(--radius-sm);
-        border: 1px solid #fecaca;
-        background-color: #fef2f2;
-        color: var(--danger);
-        font-size: 0.8rem;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(220, 38, 38, 0.28);
+        background-color: rgba(220, 38, 38, 0.08);
+        color: #DC2626;
+        font-size: 12.5px;
         font-weight: 600;
         cursor: pointer;
     }
 
     .btn-remove-job:hover {
-        background-color: #fee2e2;
+        background-color: rgba(220, 38, 38, 0.14);
+    }
+
+    .career-section-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .career-section-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .career-section-count {
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--brand-secondary-tint);
+        color: #102A43;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .career-pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
     }
 
     .empty-state {
         background-color: var(--bg-surface);
         border: 1px dashed var(--border-color);
-        border-radius: var(--radius-md);
-        padding: 40px 24px;
+        border-radius: var(--radius-lg);
+        padding: 44px 24px;
         text-align: center;
         color: var(--text-secondary);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
     }
 
     .empty-state p {
-        margin: 0 0 16px;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .app-status-form {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .app-status-select {
+        height: 36px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-main);
+        color: var(--text-primary);
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+        .career-filter-form {
+            grid-template-columns: 1fr 1fr;
+        }
     }
 
     @media (max-width: 640px) {
+        .career-filter-form,
         .jobs-grid {
             grid-template-columns: 1fr;
+        }
+
+        .career-hero {
+            padding: 20px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .career-hero-cta,
+        .job-card,
+        .career-tab-pill,
+        .btn-apply,
+        .btn-ghost-pill {
+            transition: none;
         }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-{% if search_query %}
-<span class="search-pill">Showing results for: "{{ search_query }}"</span>
-{% endif %}
-
-{% if jobs %}
-<div class="jobs-grid">
-    {% for job in jobs %}
-    <article class="job-card">
-        <div class="job-meta-top">
-            <span class="job-type-badge">{{ job.get_job_type_display }}</span>
-            <span class="job-time">{{ job.created_at|timesince }} ago</span>
+<div class="career-shell">
+    <section class="career-hero">
+        <div class="career-hero-copy">
+            <div class="career-hero-eyebrow">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <rect x="2" y="7" width="20" height="14" rx="2"></rect>
+                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+                </svg>
+                Prestige Public School · Opportunities &amp; Hiring
+            </div>
+            <h1 class="career-hero-title">Career Hub</h1>
+            <p class="career-hero-subtitle">
+                Explore job openings, internships, and referrals shared by Prestige alumni and administration.
+            </p>
         </div>
 
-        <div>
-            <h3 class="job-title">{{ job.title }}</h3>
-            <div class="job-company">{{ job.company }}</div>
-            {% if job.location %}
-            <div class="job-location">{{ job.location }}</div>
+        {% if can_add_job %}
+        <a href="{% url 'add_job_post' %}" class="career-hero-cta">+ Post Job</a>
+        {% endif %}
+    </section>
+
+    <div class="career-filter-card">
+        <form method="get" class="career-filter-form">
+            <input type="search" name="q" value="{{ search_query|default:'' }}" placeholder="Search title, company, or location..." class="career-input">
+            <select name="type" class="career-select" aria-label="Employment type">
+                <option value="">All employment types</option>
+                <option value="full_time" {% if request.GET.type == 'full_time' %}selected{% endif %}>Full-time</option>
+                <option value="part_time" {% if request.GET.type == 'part_time' %}selected{% endif %}>Part-time</option>
+                <option value="internship" {% if request.GET.type == 'internship' %}selected{% endif %}>Internship</option>
+                <option value="remote" {% if request.GET.type == 'remote' %}selected{% endif %}>Remote</option>
+                <option value="contract" {% if request.GET.type == 'contract' %}selected{% endif %}>Contract</option>
+            </select>
+            <select name="category" class="career-select" aria-label="Category">
+                <option value="">All categories</option>
+                <option value="technology" {% if request.GET.category == 'technology' %}selected{% endif %}>Technology</option>
+                <option value="finance" {% if request.GET.category == 'finance' %}selected{% endif %}>Finance</option>
+                <option value="education" {% if request.GET.category == 'education' %}selected{% endif %}>Education</option>
+                <option value="healthcare" {% if request.GET.category == 'healthcare' %}selected{% endif %}>Healthcare</option>
+                <option value="business" {% if request.GET.category == 'business' %}selected{% endif %}>Business</option>
+                <option value="other" {% if request.GET.category == 'other' %}selected{% endif %}>Other</option>
+            </select>
+            <button class="career-search-btn" type="submit">Search</button>
+        </form>
+
+        <div class="career-filter-pills">
+            <div class="career-tabs">
+                <a class="career-tab-pill {% if request.GET.tab != 'internships' %}is-active{% endif %}" href="{% url 'career_hub' %}">All Openings</a>
+                <a class="career-tab-pill {% if request.GET.tab == 'internships' %}is-active{% endif %}" href="{% url 'career_hub' %}?tab=internships">Internships</a>
+            </div>
+
+            {% if search_query or request.GET.type or request.GET.category or request.GET.tab %}
+            <div class="career-results-meta">
+                {% if search_query %}<span>Results for "{{ search_query }}"</span>{% endif %}
+                <a href="{% url 'career_hub' %}" class="career-clear-link">Clear filters</a>
+            </div>
             {% endif %}
         </div>
+    </div>
 
-        <p class="job-caption">{{ job.caption }}</p>
+    {% if jobs %}
+    <div class="jobs-grid">
+        {% for job in jobs %}
+        <article class="job-card">
+            <div class="job-meta-top">
+                <div class="job-badge-group">
+                    <span class="job-type-badge">{{ job.get_job_type_display }}</span>
+                    {% if job.moderation_status != 'approved' %}
+                    <span class="job-status-badge">{{ job.get_moderation_status_display }}</span>
+                    {% endif %}
+                </div>
+                <span class="job-time">{{ job.created_at|timesince }} ago</span>
+            </div>
 
-        <div class="job-footer">
-            <div class="job-poster">
-                <span>Posted by <strong>{{ job.posted_by.get_full_name|default:job.posted_by.username }}</strong></span>
-                {% if job.posted_by.profile.batch %}
-                <span>Batch {{ job.posted_by.profile.batch }}</span>
-                {% endif %}
+            <div class="job-head">
+                <div class="job-company-avatar" aria-hidden="true">{{ job.company|slice:":1"|upper }}</div>
+                <div>
+                    <h3 class="job-title">{{ job.title }}</h3>
+                    <div class="job-company">{{ job.company }}</div>
+                    {% if job.location %}
+                    <div class="job-location">{{ job.location }}</div>
+                    {% endif %}
+                </div>
             </div>
-            <div class="job-actions">
-                <a href="{% url 'messages' %}?to={{ job.posted_by.get_full_name|default:job.posted_by.username|urlencode }}" class="btn-chat">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                    </svg>
-                    <span>Chat</span>
-                </a>
-                {% if can_admin_delete or job.posted_by_id == request.user.id %}
-                <form method="post" action="{% url 'delete_job_post' job.id %}" onsubmit="return confirm('Remove this job post?');">
-                    {% csrf_token %}
-                    <button type="submit" class="btn-remove-job">Remove</button>
-                </form>
-                {% endif %}
+
+            <p class="job-caption">{{ job.caption }}</p>
+
+            {% if job.requirements %}
+            <p class="job-caption"><strong>Requirements:</strong> {{ job.requirements }}</p>
+            {% endif %}
+
+            {% if job.salary_range or job.application_deadline or job.duration %}
+            <div class="job-specs">
+                {% if job.salary_range %}<span class="job-spec-chip"><strong>Salary:</strong> {{ job.salary_range }}</span>{% endif %}
+                {% if job.application_deadline %}<span class="job-spec-chip"><strong>Deadline:</strong> {{ job.application_deadline|date:"M d, Y" }}</span>{% endif %}
+                {% if job.duration %}<span class="job-spec-chip"><strong>Duration:</strong> {{ job.duration }}</span>{% endif %}
             </div>
+            {% endif %}
+
+            <div class="job-footer">
+                <div class="job-poster">
+                    <span>Posted by <strong>{{ job.posted_by.get_full_name|default:job.posted_by.username }}</strong></span>
+                    {% if job.posted_by.profile.batch %}
+                    <span class="job-status-badge">Batch {{ job.posted_by.profile.batch }}</span>
+                    {% endif %}
+                </div>
+                <div class="job-actions">
+                    <a href="{% url 'messages' %}?to={{ job.posted_by.get_full_name|default:job.posted_by.username|urlencode }}" class="btn-apply">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                        <span>Chat</span>
+                    </a>
+                    {% if job.posted_by_id == request.user.id %}
+                    <a href="{% url 'edit_job_post' job.id %}" class="btn-ghost-pill">Edit</a>
+                    {% endif %}
+                    {% if can_admin_delete or job.posted_by_id == request.user.id %}
+                    <form method="post" action="{% url 'delete_job_post' job.id %}" onsubmit="return confirm('Remove this job post?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-remove-job">Remove</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No job openings match your current filters.</p>
+        {% if can_add_job %}
+        <a href="{% url 'add_job_post' %}" class="career-hero-cta">+ Post Job</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if page_obj and page_obj.paginator.num_pages > 1 %}
+    <div class="career-pagination">
+        {% if page_obj.has_previous %}
+        <a class="career-tab-pill" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">Previous</a>
+        {% endif %}
+        <span class="career-tab-pill is-active">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a class="career-tab-pill" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if user.is_authenticated and applications %}
+    <section style="margin-top: 8px;">
+        <div class="career-section-head">
+            <h2 class="career-section-title">Applications</h2>
+            <span class="career-section-count">{{ applications|length }}</span>
         </div>
-    </article>
-    {% endfor %}
-</div>
-{% else %}
-<div class="empty-state">
-    <p>No job openings have been posted yet.</p>
-    {% if can_add_job %}
-    <a href="{% url 'add_job_post' %}" class="action-btn">+ Post Job</a>
+        <div class="jobs-grid">
+            {% for application in applications %}
+            <article class="job-card">
+                <div class="job-meta-top">
+                    <span class="job-type-badge">{{ application.get_status_display }}</span>
+                    <span class="job-time">{{ application.created_at|date:"M d, Y" }}</span>
+                </div>
+                <div>
+                    <h3 class="job-title">{{ application.job.title }}</h3>
+                    <div class="job-company">Applicant: {{ application.applicant.get_full_name|default:application.applicant.username }}</div>
+                </div>
+                <div class="job-footer">
+                    <div class="job-actions">
+                        <a class="btn-ghost-pill" href="{% url 'download_job_resume' application.id %}">Download CV</a>
+                        {% if application.job.posted_by_id == request.user.id or is_admin %}
+                        <form method="post" action="{% url 'update_job_application' application.id %}" class="app-status-form">
+                            {% csrf_token %}
+                            <select name="status" aria-label="Application status" class="app-status-select">
+                                {% for value,label in application.STATUS_CHOICES %}
+                                <option value="{{ value }}" {% if application.status == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn-apply" type="submit">Update</button>
+                        </form>
+                        {% elif application.applicant_id == request.user.id %}
+                        <form method="post" action="{% url 'withdraw_job_application' application.id %}">
+                            {% csrf_token %}
+                            <button class="btn-remove-job" type="submit">Withdraw</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
     {% endif %}
 </div>
-{% endif %}
 {% endblock %}
-

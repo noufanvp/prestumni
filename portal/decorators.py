@@ -1,7 +1,7 @@
 from functools import wraps
 
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponseForbidden
+from django.shortcuts import render
 
 from .models import get_or_create_profile
 
@@ -17,7 +17,7 @@ def role_required(*allowed_roles):
                 return view_func(request, *args, **kwargs)
             profile = get_or_create_profile(request.user)
             if not profile.has_role(*allowed_roles):
-                return HttpResponseForbidden("You do not have permission to access this page.")
+                return render(request, "403.html", status=403)
             return view_func(request, *args, **kwargs)
 
         return _wrapped

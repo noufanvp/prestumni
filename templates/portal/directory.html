@@ -1,327 +1,531 @@
 {% extends "base.html" %}
-
 {% block title %}Directory | Alumni Portal{% endblock %}
 {% block page_title %}Directory{% endblock %}
 
-{% block page_actions %}
-{% if user.is_superuser or user_role == 'principal' or user_role == 'administration' %}
-<a href="{% url 'create_teacher' %}" class="directory-search-btn" style="display: inline-flex; align-items: center;">+ Create Teacher Account</a>
-{% endif %}
-{% endblock %}
-
 {% block extra_css %}
 <style>
-    .directory-toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-        margin-bottom: 24px;
+    /* ---------- Prestumni Directory ---------- */
+    .lm-dir {
+        --lm-navy: #102A43;
+        --lm-navy-2: #0B2033;
+        --lm-peach: #D4AF37;
+        --lm-peach-2: #F5EBD0;
+        --lm-lav: #F1F5F9;
+        --lm-card: #FFFFFF;
+        --lm-border: #E2E8F0;
+        --lm-ink: #1E293B;
+        --lm-ink-2: #475569;
+        --lm-ink-3: #64748B;
+        --lm-shadow: 0 2px 10px rgba(16, 42, 67, .06);
+        --lm-serif: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--lm-ink);
     }
 
-    .filter-tabs {
+    /* Hero */
+    .lm-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 16px;
+        padding: 32px 34px;
+        margin-bottom: 22px;
+        color: #fff;
+        background: linear-gradient(135deg, #102A43 0%, #163656 100%);
+        border: 1px solid rgba(212, 175, 55, .28);
+        box-shadow: var(--lm-shadow);
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+    }
+    .lm-hero::after {
+        content: "";
+        position: absolute;
+        right: -60px;
+        bottom: -80px;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        border: 1px solid rgba(255,255,255,.14);
+        box-shadow: 0 0 0 40px rgba(255,255,255,.03), 0 0 0 80px rgba(255,255,255,.02);
+        pointer-events: none;
+    }
+    .lm-sparkle {
+        position: absolute;
+        color: #D4AF37;
+        opacity: .75;
+        pointer-events: none;
+    }
+    .lm-sparkle.s1 { top: 22px; right: 34%; width: 22px; height: 22px; }
+    .lm-sparkle.s2 { top: 54px; right: 26%; width: 12px; height: 12px; opacity: .55; }
+    .lm-hero-copy { position: relative; z-index: 1; max-width: 620px; }
+    .lm-eyebrow {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 4px;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 10px;
+        font-size: .74rem;
+        font-weight: 600;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: #F5EBD0;
+        background: rgba(212, 175, 55, .16);
+        border: 1px solid rgba(212, 175, 55, .36);
+        padding: 5px 12px;
+        border-radius: 999px;
+        margin-bottom: 14px;
     }
-
-    .filter-tab {
-        padding: 7px 14px;
-        border-radius: 7px;
-        font-size: 0.86rem;
-        font-weight: 500;
-        color: var(--text-secondary);
-        transition: background-color var(--transition), color var(--transition);
+    .lm-hero h1 {
+        margin: 0 0 10px;
+        font-family: var(--lm-serif);
+        font-weight: 700;
+        font-size: clamp(1.7rem, 3vw, 2.25rem);
+        line-height: 1.15;
+        color: #fff;
+        letter-spacing: -.02em;
     }
-
-    .filter-tab:hover {
-        color: var(--text-primary);
-        background-color: #f8fafc;
+    .lm-hero p {
+        margin: 0;
+        color: #CBD5E1;
+        font-size: .95rem;
+        line-height: 1.6;
     }
-
-    .filter-tab.active {
-        background-color: var(--accent);
-        color: #ffffff;
-    }
-
-    .directory-search-form {
+    .lm-hero-stat {
+        position: relative;
+        z-index: 1;
         display: flex;
         align-items: center;
-        gap: 8px;
-        flex: 1;
-        max-width: 360px;
+        gap: 12px;
+        padding: 12px 18px 12px 12px;
+        border-radius: 16px;
+        background: rgba(255,255,255,.1);
+        border: 1px solid rgba(212, 175, 55, .28);
+        backdrop-filter: blur(8px);
     }
-
-    .directory-search-form input {
-        flex: 1;
-        height: 40px;
-        padding: 0 14px;
-        border: 1px solid var(--border-color);
-        border-radius: 10px;
-        background-color: var(--bg-surface);
-        font-size: 0.88rem;
-        outline: none;
+    .lm-hero-stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: #F5EBD0;
+        color: #102A43;
     }
+    .lm-hero-stat strong { display: block; font-size: 1.35rem; line-height: 1.1; color: #fff; }
+    .lm-hero-stat span { font-size: .78rem; color: #CBD5E1; }
 
-    .directory-search-form input:focus {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    /* Panel (search + filters) */
+    .lm-panel {
+        background: var(--lm-card);
+        border: 1px solid var(--lm-border);
+        border-radius: 16px;
+        padding: 18px 20px;
+        box-shadow: var(--lm-shadow);
+        margin-bottom: 18px;
     }
-
-    .directory-search-btn {
-        height: 40px;
-        padding: 0 16px;
-        border-radius: 10px;
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.86rem;
-        font-weight: 600;
-        transition: background-color var(--transition);
-    }
-
-    .directory-search-btn:hover {
-        background-color: var(--accent-hover);
-    }
-
-    .directory-section {
-        margin-bottom: 32px;
-    }
-
-    .directory-section-header {
+    .lm-panel-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
         margin-bottom: 14px;
     }
-
-    .directory-section-title {
-        margin: 0;
-        font-size: 1.12rem;
-        font-weight: 700;
-        color: var(--text-primary);
-    }
-
-    .directory-count {
-        font-size: 0.8rem;
-        font-weight: 600;
-        padding: 3px 10px;
-        border-radius: 999px;
-        background-color: var(--accent-soft);
-        color: var(--accent);
-    }
-
-    .directory-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-        gap: 18px;
-    }
-
-    .directory-card {
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        padding: 20px;
-        box-shadow: var(--shadow-sm);
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        transition: transform var(--transition), box-shadow var(--transition);
-    }
-
-    .directory-card:hover {
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-md);
-    }
-
-    .card-top {
+    .lm-panel-head-right {
         display: flex;
         align-items: center;
-        gap: 14px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .lm-dir-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: var(--lm-navy);
+        color: #fff !important;
+        font-size: .82rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background .18s ease, transform .18s ease;
+    }
+    .lm-dir-action:hover { background: var(--lm-navy-2); transform: translateY(-1px); }
+    .lm-dir-action.is-peach {
+        background: #F5EBD0;
+        color: #102A43 !important;
+        border: 1px solid rgba(212, 175, 55, .45);
+    }
+    .lm-dir-action.is-peach:hover { background: #EEDEB4; }
+    :root[data-theme="dark"] .lm-dir-action {
+        background: #16304B;
+        color: #F8FAFC !important;
+        border: 1px solid #213B57;
+    }
+    :root[data-theme="dark"] .lm-dir-action.is-peach {
+        background: #D4AF37;
+        color: #102A43 !important;
+        border-color: #D4AF37;
+    }
+    .lm-panel-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--lm-ink);
+    }
+    .lm-panel-title svg { color: var(--lm-navy-2); }
+    .lm-count { font-size: .82rem; color: var(--lm-ink-3); }
+
+    .lm-search-form { display: flex; flex-direction: column; gap: 12px; }
+    .lm-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 48px;
+        padding: 0 6px 0 16px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.85);
+        border: 1px solid var(--lm-border);
+        transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .lm-search:focus-within {
+        border-color: #2563EB;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .14);
+    }
+    .lm-search svg { color: var(--lm-ink-3); flex: none; }
+    .lm-search input {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        border: 0 !important;
+        outline: 0;
+        box-shadow: none !important;
+        background: transparent !important;
+        color: var(--lm-ink) !important;
+        font: inherit;
+        font-size: .92rem;
+    }
+    .lm-search input::placeholder { color: var(--lm-ink-3); }
+    .lm-search-btn {
+        height: 36px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--lm-navy);
+        color: #fff;
+        font-weight: 600;
+        font-size: .84rem;
+        cursor: pointer;
+        transition: background .18s ease, transform .18s ease;
+    }
+    .lm-search-btn:hover { background: var(--lm-navy-2); }
+
+    .lm-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .lm-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 14px;
+        border-radius: 999px;
+        font-size: .8rem;
+        font-weight: 600;
+        color: var(--lm-ink-2);
+        background: #F1F5F9;
+        border: 1px solid transparent;
+        text-decoration: none;
+        transition: all .15s ease;
+    }
+    .lm-chip:hover { border-color: #CBD5E1; color: var(--lm-navy); }
+    .lm-chip.is-active {
+        background: #102A43;
+        color: #FFFFFF;
+        border-color: #102A43;
+        box-shadow: 0 2px 8px rgba(16, 42, 67, .14);
+    }
+    .lm-chips-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; }
+    .lm-chip-clear { color: var(--lm-ink-3); background: transparent; }
+    .lm-batch-select {
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid var(--lm-border);
+        background: var(--lm-card);
+        color: var(--lm-ink-2);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .lm-batch-select:focus {
+        outline: none;
+        border-color: #D4AF37;
+    }
+    :root[data-theme="dark"] .lm-batch-select {
+        background: #16304B;
+        color: #E2E8F0;
     }
 
-    .card-avatar {
-        width: 58px;
-        height: 58px;
-        border-radius: 999px;
-        color: #ffffff;
-        font-size: 1.1rem;
+    /* Grid + cards */
+    .lm-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 16px;
+    }
+    .lm-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 24px 18px 18px;
+        border-radius: 16px;
+        background: var(--lm-card);
+        border: 1px solid var(--lm-border);
+        box-shadow: var(--lm-shadow);
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .lm-card:hover {
+        transform: translateY(-2px);
+        border-color: #CBD5E1;
+        box-shadow: 0 12px 32px rgba(16, 42, 67, .12);
+    }
+    .lm-role {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        font-size: .66rem;
         font-weight: 700;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: #EBF1F8;
+        color: #102A43;
+    }
+    .lm-role.is-teacher { background: #F5EBD0; color: #7C5A0B; }
+    .lm-role.is-principal { background: #102A43; color: #F5EBD0; border: 1px solid rgba(212, 175, 55, .45); }
+    .lm-avatar {
+        width: 86px;
+        height: 86px;
+        border-radius: 50%;
+        padding: 3px;
+        background: linear-gradient(135deg, #fff, #dfe2f8);
+        box-shadow: 0 8px 20px -8px rgba(36, 44, 92, .35);
+        margin-bottom: 12px;
+    }
+    .lm-avatar-inner {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 1.3rem;
+        border: 2px solid #fff;
+    }
+    .lm-avatar-inner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lm-name {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--lm-ink);
+        line-height: 1.3;
+    }
+    .lm-sub { margin: 3px 0 0; font-size: .8rem; color: var(--lm-ink-3); }
+    .lm-job { margin: 2px 0 0; font-size: .82rem; color: var(--lm-ink-2); font-weight: 500; }
+    .lm-meta {
+        width: 100%;
+        margin: 14px 0 16px;
+        padding-top: 12px;
+        border-top: 1px dashed var(--lm-border);
+        display: grid;
+        gap: 6px;
+    }
+    .lm-meta-row {
         display: flex;
         align-items: center;
         justify-content: center;
-        overflow: hidden;
-        flex-shrink: 0;
-        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+        gap: 6px;
+        font-size: .78rem;
+        color: var(--lm-ink-2);
+        overflow-wrap: anywhere;
     }
-
-    .card-avatar img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .card-identity {
-        min-width: 0;
-        flex: 1;
-    }
-
-    .role-badge {
-        display: inline-block;
-        font-size: 0.7rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        padding: 2px 8px;
-        border-radius: 999px;
-        margin-bottom: 5px;
-    }
-
-    .role-teacher {
-        background-color: #ecfdf5;
-        color: #047857;
-    }
-
-    .role-alumni {
-        background-color: var(--accent-soft);
-        color: var(--accent);
-    }
-
-    .card-name {
-        margin: 0;
-        font-size: 1.04rem;
-        font-weight: 700;
-        color: var(--text-primary);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .card-details {
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-        flex: 1;
-    }
-
-    .detail-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 9px;
-        font-size: 0.88rem;
-        color: var(--text-secondary);
-        line-height: 1.4;
-    }
-
-    .detail-icon {
-        width: 16px;
-        height: 16px;
-        color: var(--text-muted);
-        flex-shrink: 0;
-        margin-top: 2px;
-    }
-
-    .detail-text {
-        word-break: break-word;
-    }
-
-    a.detail-text:hover {
-        color: var(--accent);
-        text-decoration: underline;
-    }
-
-    .card-actions {
-        padding-top: 12px;
-        border-top: 1px solid #f1f5f9;
-    }
-
-    .chat-btn {
+    .lm-meta-row svg { width: 14px; height: 14px; color: var(--lm-ink-3); flex: none; }
+    .lm-meta-row a { color: inherit; text-decoration: none; }
+    .lm-meta-row a:hover { color: var(--lm-navy); }
+    .lm-connect {
+        margin-top: auto;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
+        gap: 7px;
         width: 100%;
-        height: 38px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.88rem;
+        max-width: 160px;
+        height: 36px;
+        border-radius: 999px;
+        background: var(--lm-navy);
+        color: #fff !important;
+        font-size: .84rem;
         font-weight: 600;
-        transition: background-color var(--transition);
+        text-decoration: none;
+        transition: background .18s ease, transform .18s ease;
     }
+    .lm-connect:hover { background: var(--lm-navy-2); transform: translateY(-1px); }
 
-    .chat-btn:hover {
-        background-color: var(--accent-hover);
-    }
-
-    .empty-state {
-        background-color: var(--bg-surface);
-        border: 1px dashed #cbd5e1;
-        border-radius: var(--radius-md);
-        padding: 28px;
+    .lm-empty {
+        grid-column: 1 / -1;
+        padding: 48px 18px;
         text-align: center;
-        color: var(--text-secondary);
+        border-radius: 22px;
+        background: var(--lm-card);
+        border: 1px dashed #c4c9ef;
+        color: var(--lm-ink-2);
+    }
+    .lm-empty strong { display: block; font-family: var(--lm-serif); font-style: italic; font-size: 1.3rem; color: var(--lm-ink); margin-bottom: 6px; }
+    .lm-empty p { margin: 0; }
+
+    .lm-pager { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 22px; }
+    .lm-pager a, .lm-pager span {
+        display: inline-flex;
+        align-items: center;
+        height: 36px;
+        padding: 0 16px;
+        border-radius: 999px;
+        font-size: .84rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--lm-border);
+        background: var(--lm-card);
+        color: var(--lm-ink-2);
+    }
+    .lm-pager a:hover { border-color: #b9bfe8; color: var(--lm-navy); }
+
+    /* Dark theme */
+    :root[data-theme="dark"] .lm-dir {
+        --lm-card: #10243A;
+        --lm-border: #213B57;
+        --lm-ink: #F8FAFC;
+        --lm-ink-2: #CBD5E1;
+        --lm-ink-3: #94A3B8;
+        --lm-shadow: 0 2px 10px rgba(0,0,0,.28);
+    }
+    :root[data-theme="dark"] .lm-search { background: #0B1928; }
+    :root[data-theme="dark"] .lm-chip { background: #16304B; }
+    :root[data-theme="dark"] .lm-chip.is-active { background: #D4AF37; color: #102A43; border-color: #D4AF37; }
+    :root[data-theme="dark"] .lm-chip-clear { background: transparent; }
+    :root[data-theme="dark"] .lm-role { background: rgba(37, 99, 235, .18); color: #BFDBFE; }
+    :root[data-theme="dark"] .lm-role.is-teacher { background: rgba(212, 175, 55, .2); color: #F5EBD0; }
+    :root[data-theme="dark"] .lm-role.is-principal { background: #D4AF37; color: #102A43; border-color: #D4AF37; }
+    :root[data-theme="dark"] .lm-avatar { background: linear-gradient(135deg, #213B57, #10243A); }
+    :root[data-theme="dark"] .lm-avatar-inner { border-color: #10243A; }
+    :root[data-theme="dark"] .lm-connect,
+    :root[data-theme="dark"] .lm-search-btn { background: #D4AF37; color: #102A43 !important; }
+    :root[data-theme="dark"] .lm-connect:hover,
+    :root[data-theme="dark"] .lm-search-btn:hover { background: #E2C15A; }
+
+    @media (max-width: 640px) {
+        .lm-hero { padding: 26px 22px; border-radius: 20px; }
+        .lm-panel { padding: 16px; border-radius: 18px; }
+        .lm-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+        .lm-card { padding: 20px 12px 14px; }
+        .lm-avatar { width: 72px; height: 72px; }
+        .lm-chips-meta { margin-left: 0; width: 100%; justify-content: space-between; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="directory-toolbar">
-    <div class="filter-tabs" role="tablist" aria-label="Filter directory">
-        <a href="{% url 'directory' %}?role=all{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
-           class="filter-tab {% if role_filter == 'all' %}active{% endif %}">All</a>
-        <a href="{% url 'directory' %}?role=teachers{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
-           class="filter-tab {% if role_filter == 'teachers' %}active{% endif %}">Teachers</a>
-        <a href="{% url 'directory' %}?role=alumni{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
-           class="filter-tab {% if role_filter == 'alumni' %}active{% endif %}">Alumni</a>
+<div class="lm-dir">
+    <section class="lm-hero">
+        <svg class="lm-sparkle s1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z"/></svg>
+        <svg class="lm-sparkle s2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z"/></svg>
+        <div class="lm-hero-copy">
+            <span class="lm-eyebrow">Directory</span>
+            <h1>Find your alumni community</h1>
+            <p>Reconnect with graduates and teachers, and explore where their journeys have taken them.</p>
+        </div>
+        <div class="lm-hero-stat">
+            <div class="lm-hero-stat-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div>
+                <strong>{% if page_obj %}{{ page_obj.paginator.count }}{% else %}{{ teachers|length|add:alumni|length }}{% endif %}</strong>
+                <span>profiles</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="lm-panel" aria-label="Alumni directory filters">
+        <div class="lm-panel-head">
+            <h2 class="lm-panel-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                Browse people
+            </h2>
+            <div class="lm-panel-head-right">
+                {% if can_create_principal %}
+                <a href="{% url 'create_principal' %}?next=directory" class="lm-dir-action">+ Create Principal</a>
+                {% endif %}
+                {% if can_create_teacher %}
+                <a href="{% url 'create_teacher' %}?next=directory" class="lm-dir-action">+ Create Teacher</a>
+                {% endif %}
+                {% if can_create_alumni %}
+                <a href="{% url 'create_alumni' %}" class="lm-dir-action is-peach">+ Create Alumni</a>
+                {% endif %}
+            </div>
+        </div>
+        <form method="get" class="lm-search-form">
+            <input type="hidden" name="role" value="{{ role_filter }}">
+            <label class="lm-search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input name="q" type="search" value="{{ search_query }}" placeholder="Search by name, batch, company or profession..." aria-label="Search directory">
+                <button class="lm-search-btn" type="submit">Search</button>
+            </label>
+            <div class="lm-chips" role="tablist" aria-label="Filter by role">
+                <a class="lm-chip {% if role_filter == 'all' %}is-active{% endif %}" href="?role=all&q={{ search_query|urlencode }}">All</a>
+                <a class="lm-chip {% if role_filter == 'principal' %}is-active{% endif %}" href="?role=principal&q={{ search_query|urlencode }}">Principal</a>
+                <a class="lm-chip {% if role_filter == 'teachers' %}is-active{% endif %}" href="?role=teachers&q={{ search_query|urlencode }}">Teachers</a>
+                <a class="lm-chip {% if role_filter == 'alumni' %}is-active{% endif %}" href="?role=alumni&q={{ search_query|urlencode }}{% if batch_filter %}&batch={{ batch_filter|urlencode }}{% endif %}">Alumni</a>
+                {% if batch_options and role_filter == 'alumni' %}
+                <select name="batch" class="lm-batch-select" onchange="this.form.submit()" aria-label="Filter alumni by batch">
+                    <option value="">All Batches</option>
+                    {% for b in batch_options %}
+                    <option value="{{ b }}" {% if batch_filter == b %}selected{% endif %}>Batch {{ b }}</option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+                <div class="lm-chips-meta">
+                    {% if search_query or role_filter != 'all' or batch_filter %}
+                    <a class="lm-chip lm-chip-clear" href="{% url 'directory' %}">Clear filters &times;</a>
+                    {% endif %}
+                    <span class="lm-count">{% if page_obj %}{{ page_obj.paginator.count }}{% else %}{{ teachers|length|add:alumni|length }}{% endif %} matching profiles</span>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <div class="lm-grid">
+        {% for person in principals %}{% include 'portal/_directory_card.html' with person=person role_type='principal' role_label='Principal' %}{% endfor %}
+        {% for person in teachers %}{% include 'portal/_directory_card.html' with person=person role_type='teacher' role_label='Teacher' %}{% endfor %}
+        {% for person in alumni %}{% include 'portal/_directory_card.html' with person=person role_type='alumni' role_label='Alumni' %}{% endfor %}
+        {% if not principals and not teachers and not alumni %}
+        <div class="lm-empty">
+            <strong>No one found</strong>
+            <p>Try adjusting your search or role filter.</p>
+        </div>
+        {% endif %}
     </div>
 
-    <form class="directory-search-form" action="{% url 'directory' %}" method="get">
-        <input type="hidden" name="role" value="{{ role_filter }}">
-        <input type="search" name="q" value="{{ search_query }}" placeholder="Filter by name, batch, job, workplace, phone...">
-        <button type="submit" class="directory-search-btn">Search</button>
-    </form>
+    {% if page_obj and page_obj.paginator.num_pages > 1 %}
+    <nav class="lm-pager" aria-label="Directory pages">
+        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&role={{ role_filter }}&q={{ search_query|urlencode }}{% if batch_filter %}&batch={{ batch_filter|urlencode }}{% endif %}">&larr; Previous</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&role={{ role_filter }}&q={{ search_query|urlencode }}{% if batch_filter %}&batch={{ batch_filter|urlencode }}{% endif %}">Next &rarr;</a>{% endif %}
+    </nav>
+    {% endif %}
 </div>
-
-{% if role_filter == 'all' or role_filter == 'teachers' %}
-<section class="directory-section" aria-labelledby="teachers-heading">
-    <div class="directory-section-header">
-        <h2 class="directory-section-title" id="teachers-heading">Teachers</h2>
-        <span class="directory-count">{{ teachers|length }}</span>
-    </div>
-
-    {% if teachers %}
-    <div class="directory-grid">
-        {% for teacher in teachers %}
-            {% include "portal/_directory_card.html" with person=teacher role_type="teacher" role_label="Teacher" %}
-        {% endfor %}
-    </div>
-    {% else %}
-    <div class="empty-state">No teachers matched your search.</div>
-    {% endif %}
-</section>
-{% endif %}
-
-{% if role_filter == 'all' or role_filter == 'alumni' %}
-<section class="directory-section" aria-labelledby="alumni-heading">
-    <div class="directory-section-header">
-        <h2 class="directory-section-title" id="alumni-heading">Alumni</h2>
-        <span class="directory-count">{{ alumni|length }}</span>
-    </div>
-
-    {% if alumni %}
-    <div class="directory-grid">
-        {% for alumnus in alumni %}
-            {% include "portal/_directory_card.html" with person=alumnus role_type="alumni" role_label="Alumni" %}
-        {% endfor %}
-    </div>
-    {% else %}
-    <div class="empty-state">No alumni matched your search.</div>
-    {% endif %}
-</section>
-{% endif %}
 {% endblock %}

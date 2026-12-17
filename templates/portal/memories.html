@@ -41,22 +41,19 @@
     }
 
     .gallery-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        grid-auto-rows: 1fr;
-        gap: 18px;
-        align-items: stretch;
+        columns: 270px;
+        column-gap: 18px;
     }
 
     .memory-card {
-        height: 100%;
-        background-color: var(--bg-surface);
+        position: relative;
+        break-inside: avoid;
+        margin-bottom: 18px;
+        background-color: #102A43;
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
+        border-radius: var(--radius-lg, 16px);
         box-shadow: var(--shadow-sm);
         overflow: hidden;
-        display: flex;
-        flex-direction: column;
     }
 
     .memory-photo-btn {
@@ -64,79 +61,104 @@
         width: 100%;
         padding: 0;
         border: none;
-        background: #0f172a;
+        background: #102A43;
         cursor: pointer;
         overflow: hidden;
-        flex-shrink: 0;
     }
 
     .memory-photo {
         width: 100%;
-        height: 230px;
+        height: auto;
+        max-height: 520px;
         object-fit: cover;
+        object-position: center 22%;
         display: block;
-        transition: transform 0.2s ease;
+        transition: transform 0.25s ease;
     }
 
-    .memory-photo-btn:hover .memory-photo {
-        transform: scale(1.03);
+    .memory-card:hover .memory-photo,
+    .memory-card:focus-within .memory-photo {
+        transform: scale(1.04);
     }
 
-    .memory-body {
-        padding: 16px;
+    .memory-overlay {
+        position: absolute;
+        inset: 0;
+        padding: 18px;
+        background: linear-gradient(180deg, rgba(16, 42, 67, 0.08) 0%, rgba(16, 42, 67, 0.58) 46%, rgba(16, 42, 67, 0.94) 100%);
+        color: #ffffff;
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        flex: 1;
+        justify-content: flex-end;
+        gap: 8px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    .memory-card:hover .memory-overlay,
+    .memory-card:focus-within .memory-overlay {
+        opacity: 1;
     }
 
     .memory-desc {
         margin: 0;
-        font-size: 0.92rem;
-        line-height: 1.55;
-        color: var(--text-primary);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: #F8FAFC;
         display: -webkit-box;
-        -webkit-line-clamp: 3;
+        -webkit-line-clamp: 4;
         -webkit-box-orient: vertical;
         overflow: hidden;
     }
 
-    .memory-footer {
-        margin-top: auto;
-        padding-top: 12px;
-        border-top: 1px solid var(--border-color);
+    .memory-author-wrap {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        font-size: 0.78rem;
-        color: var(--text-muted);
-    }
-
-    .memory-author-wrap {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(212, 175, 55, 0.3);
+        font-size: 0.76rem;
+        color: #CBD5E1;
     }
 
     .memory-author {
-        font-weight: 600;
-        color: var(--text-secondary);
+        font-weight: 700;
+        color: #F5EBD0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .memory-remove-form {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 2;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    .memory-card:hover .memory-remove-form,
+    .memory-card:focus-within .memory-remove-form {
+        opacity: 1;
     }
 
     .btn-remove-memory {
-        padding: 4px 10px;
-        border-radius: var(--radius-sm);
-        border: 1px solid #fecaca;
-        background-color: #fef2f2;
-        color: var(--danger);
-        font-size: 0.76rem;
+        padding: 5px 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(254, 202, 202, 0.5);
+        background-color: rgba(185, 28, 28, 0.88);
+        color: #ffffff;
+        font-size: 0.75rem;
         font-weight: 600;
         cursor: pointer;
+        backdrop-filter: blur(4px);
     }
 
     .btn-remove-memory:hover {
-        background-color: #fee2e2;
+        background-color: #DC2626;
     }
 
     .empty-state {
@@ -156,12 +178,13 @@
     .lightbox-backdrop {
         position: fixed;
         inset: 0;
-        background-color: rgba(15, 23, 42, 0.85);
-        z-index: 60;
+        background-color: rgba(16, 42, 67, 0.84);
+        backdrop-filter: blur(6px);
+        z-index: 1200;
         display: none;
         align-items: center;
         justify-content: center;
-        padding: 20px;
+        padding: 24px;
     }
 
     .lightbox-backdrop.open {
@@ -171,34 +194,39 @@
     .lightbox-card {
         width: 100%;
         max-width: 760px;
+        max-height: calc(100vh - 48px);
         background-color: var(--bg-surface);
-        border-radius: var(--radius-md);
+        border-radius: var(--radius-lg, 16px);
         overflow: hidden;
-        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.4);
+        box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45);
         position: relative;
+        display: flex;
+        flex-direction: column;
     }
 
     .lightbox-close {
         position: absolute;
         top: 12px;
         right: 12px;
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
         border-radius: 999px;
-        background-color: rgba(15, 23, 42, 0.75);
+        background-color: rgba(16, 42, 67, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.25);
         color: #ffffff;
-        font-size: 1.2rem;
+        font-size: 1.25rem;
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
+        z-index: 2;
     }
 
     .lightbox-img {
         width: 100%;
-        max-height: 70vh;
+        max-height: calc(100vh - 170px);
         object-fit: contain;
-        background-color: #0f172a;
+        background-color: #0B2033;
         display: block;
     }
 
@@ -224,6 +252,325 @@
             grid-template-columns: 1fr;
         }
     }
+
+    /* ---------- 3D Scrapbook / Yearbook Hero ---------- */
+    .scrapbook-hero {
+        background: linear-gradient(135deg, #102A43 0%, #163656 100%);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: var(--radius-lg, 16px);
+        padding: 24px 26px 28px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow-md);
+        color: #ffffff;
+    }
+
+    .scrapbook-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .scrapbook-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: #D4AF37;
+    }
+
+    .scrapbook-title {
+        margin: 4px 0 2px;
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: -0.02em;
+    }
+
+    .scrapbook-sub {
+        margin: 0;
+        font-size: 0.86rem;
+        color: #CBD5E1;
+    }
+
+    .scrapbook-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .book-ctrl-btn {
+        height: 34px;
+        min-width: 34px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        color: #ffffff;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .book-ctrl-btn:hover {
+        background: #D4AF37;
+        color: #102A43;
+    }
+
+    .book-page-indicator {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #F5EBD0;
+        padding: 0 6px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .book-stage {
+        perspective: 2200px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .book-cover {
+        width: 100%;
+        max-width: 940px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: linear-gradient(145deg, #0B2033 0%, #102A43 50%, #091827 100%);
+        border: 1px solid rgba(212, 175, 55, 0.42);
+        box-shadow: 0 22px 46px -14px rgba(0, 0, 0, 0.58), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .book-spread {
+        position: relative;
+        width: 100%;
+        height: 540px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        transform-style: preserve-3d;
+        border-radius: 8px;
+    }
+
+    .book-spine-crease {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 22px;
+        transform: translateX(-50%);
+        background: linear-gradient(90deg, rgba(16, 42, 67, 0) 0%, rgba(16, 42, 67, 0.24) 50%, rgba(16, 42, 67, 0) 100%);
+        pointer-events: none;
+        z-index: 6;
+    }
+
+    .book-page {
+        position: relative;
+        height: 100%;
+        padding: 24px 26px 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        color: #1E293B;
+        transform: translateZ(0);
+    }
+
+    .book-page-left {
+        border-radius: 8px 0 0 8px;
+        background: linear-gradient(90deg, #FBF8F1 0%, #F7F1E4 92%, #EAE0CC 100%);
+        border-right: 1px solid rgba(16, 42, 67, 0.14);
+        box-shadow: -3px 0 0 #EAE0CC, -6px 0 0 #DDD1B8;
+        cursor: pointer;
+    }
+
+    .book-page-right {
+        border-radius: 0 8px 8px 0;
+        background: linear-gradient(270deg, #FBF8F1 0%, #F7F1E4 92%, #EAE0CC 100%);
+        box-shadow: 3px 0 0 #EAE0CC, 6px 0 0 #DDD1B8;
+        cursor: pointer;
+    }
+
+    .book-page-num {
+        position: absolute;
+        bottom: 10px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #64748B;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .book-page-left .book-page-num { left: 16px; }
+    .book-page-right .book-page-num { right: 16px; }
+
+    /* 3D Turning Sheet */
+    .book-flip-sheet {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 50%;
+        height: 100%;
+        transform-origin: left center;
+        transform-style: preserve-3d;
+        pointer-events: none;
+        z-index: 5;
+        visibility: hidden;
+        will-change: transform;
+    }
+
+    .book-flip-sheet.is-visible {
+        visibility: visible;
+    }
+
+    .book-flip-sheet.is-animating {
+        transition: transform 0.78s cubic-bezier(0.645, 0.045, 0.355, 1);
+    }
+
+    .flip-face {
+        position: absolute;
+        inset: 0;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        transform-style: flat;
+        box-shadow: none !important;
+    }
+
+    .flip-front {
+        transform: rotateY(0deg) translateZ(1px);
+        border-radius: 0 8px 8px 0;
+    }
+
+    .flip-back {
+        transform: rotateY(180deg) translateZ(1px);
+        border-radius: 8px 0 0 8px;
+    }
+
+    /* Taped Polaroid Photo inside Page */
+    .polaroid-card {
+        position: relative;
+        width: 100%;
+        max-width: 310px;
+        background: #FFFFFF;
+        padding: 10px 10px 14px;
+        border-radius: 4px;
+        border: 1px solid rgba(16, 42, 67, 0.08);
+        box-shadow: 0 10px 24px -8px rgba(16, 42, 67, 0.24), 0 2px 6px rgba(16, 42, 67, 0.08);
+        transform: rotate(-1.6deg);
+        cursor: pointer;
+        text-align: left;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .book-page-right .polaroid-card,
+    .flip-front .polaroid-card {
+        transform: rotate(1.6deg);
+    }
+
+    .polaroid-card:hover {
+        transform: rotate(0deg) scale(1.02);
+        box-shadow: 0 14px 30px -8px rgba(16, 42, 67, 0.32);
+    }
+
+    .washi-tape {
+        position: absolute;
+        top: -10px;
+        left: 50%;
+        width: 78px;
+        height: 20px;
+        transform: translateX(-50%) rotate(-3deg);
+        background: rgba(212, 175, 55, 0.45);
+        border-left: 2px dotted rgba(255, 255, 255, 0.65);
+        border-right: 2px dotted rgba(255, 255, 255, 0.65);
+        box-shadow: 0 2px 4px rgba(16, 42, 67, 0.12);
+        pointer-events: none;
+    }
+
+    .book-page-right .washi-tape,
+    .flip-front .washi-tape {
+        transform: translateX(-50%) rotate(2.5deg);
+    }
+
+    .polaroid-card.is-portrait {
+        max-width: 248px;
+    }
+
+    .polaroid-img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        object-position: center 22%;
+        border-radius: 2px;
+        display: block;
+        background: #E2E8F0;
+        transition: none !important;
+    }
+
+    .polaroid-card.is-portrait .polaroid-img {
+        height: 355px;
+    }
+
+    .polaroid-caption {
+        margin: 10px 2px 4px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        line-height: 1.4;
+        color: #1E293B;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .polaroid-author {
+        display: block;
+        margin: 0 2px;
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: #64748B;
+    }
+
+    .book-blank-note {
+        text-align: center;
+        color: #64748B;
+        font-size: 0.86rem;
+        line-height: 1.6;
+        padding: 16px;
+        border: 1px dashed rgba(16, 42, 67, 0.2);
+        border-radius: 10px;
+    }
+
+    @media (max-width: 760px) {
+        .scrapbook-hero {
+            padding: 18px 16px 22px;
+        }
+        .book-spread {
+            grid-template-columns: 1fr;
+            height: 500px;
+        }
+        .book-page-left,
+        .book-spine-crease,
+        .book-flip-sheet {
+            display: none !important;
+        }
+        .book-page-right {
+            border-radius: 8px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .book-flip-sheet.is-animating {
+            transition: none;
+        }
+    }
 </style>
 {% endblock %}
 
@@ -233,6 +580,24 @@
 {% endif %}
 
 {% if memories %}
+<!-- Interactive 3D Yearbook / Scrapbook Hero -->
+<section class="scrapbook-hero" id="memoriesScrapbook" aria-label="School Memories Scrapbook">
+    <div class="book-stage">
+        <div class="book-cover">
+            <div class="book-spread" id="bookSpread">
+                <div class="book-page book-page-left" id="bookStaticLeft" title="Click blank page area for previous page"></div>
+                <div class="book-page book-page-right" id="bookStaticRight" title="Click blank page area for next page"></div>
+                <div class="book-spine-crease" aria-hidden="true"></div>
+
+                <div class="book-flip-sheet" id="bookFlipSheet" aria-hidden="true">
+                    <div class="book-page book-page-right flip-face flip-front" id="bookFlipFront"></div>
+                    <div class="book-page book-page-left flip-face flip-back" id="bookFlipBack"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 <div class="gallery-grid">
     {% for memory in memories %}
     <article class="memory-card">
@@ -241,30 +606,28 @@
             class="memory-photo-btn"
             data-src="{{ memory.image.url }}"
             data-desc="{{ memory.description }}"
-            data-meta="Uploaded by {{ memory.uploaded_by.get_full_name|default:memory.uploaded_by.username }} ({{ memory.uploaded_by.profile.get_role_display }}) · {{ memory.created_at|timesince }} ago"
+            data-meta="Uploaded by {{ memory.uploaded_by.get_full_name|default:memory.uploaded_by.username }} ({{ memory.uploaded_by.profile.get_role_display }}){% if memory.batch %} · {{ memory.batch }}{% endif %} · {{ memory.created_at|timesince }} ago"
             aria-label="View memory photo"
         >
             <img src="{{ memory.image.url }}" alt="{{ memory.description|truncatechars:60 }}" class="memory-photo">
         </button>
 
-        <div class="memory-body">
+        <div class="memory-overlay">
             <p class="memory-desc">{{ memory.description }}</p>
-            <div class="memory-footer">
-                <div class="memory-author-wrap">
-                    <span class="memory-author">
-                        {{ memory.uploaded_by.get_full_name|default:memory.uploaded_by.username }}
-                        ({{ memory.uploaded_by.profile.get_role_display }})
-                    </span>
-                    <span>{{ memory.created_at|timesince }} ago</span>
-                </div>
-                {% if can_admin_delete or memory.uploaded_by_id == request.user.id %}
-                <form method="post" action="{% url 'delete_memory' memory.id %}" onsubmit="return confirm('Remove this photo from Memories?');">
-                    {% csrf_token %}
-                    <button type="submit" class="btn-remove-memory">Remove</button>
-                </form>
-                {% endif %}
+            <div class="memory-author-wrap">
+                <span class="memory-author">
+                    {{ memory.uploaded_by.get_full_name|default:memory.uploaded_by.username }}{% if memory.batch %} · {{ memory.batch }}{% endif %}
+                </span>
+                <span>{{ memory.created_at|timesince }} ago</span>
             </div>
         </div>
+
+        {% if can_admin_delete or memory.uploaded_by_id == request.user.id %}
+        <form method="post" action="{% url 'delete_memory' memory.id %}" class="memory-remove-form" onsubmit="return confirm('Remove this photo from Memories?');">
+            {% csrf_token %}
+            <button type="submit" class="btn-remove-memory">Remove</button>
+        </form>
+        {% endif %}
     </article>
     {% endfor %}
 </div>
@@ -276,7 +639,9 @@
     {% endif %}
 </div>
 {% endif %}
+{% endblock %}
 
+{% block page_overlays %}
 <!-- Lightbox Modal -->
 <div class="lightbox-backdrop" id="memoryLightbox" role="dialog" aria-modal="true" aria-label="Memory photo preview">
     <div class="lightbox-card">
@@ -321,6 +686,223 @@
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') closeLightbox();
         });
+
+        // 3D Scrapbook Page-Flipping Engine
+        const scrapbook = document.getElementById('memoriesScrapbook');
+        const staticLeft = document.getElementById('bookStaticLeft');
+        const staticRight = document.getElementById('bookStaticRight');
+        const flipSheet = document.getElementById('bookFlipSheet');
+        const flipFront = document.getElementById('bookFlipFront');
+        const flipBack = document.getElementById('bookFlipBack');
+
+        if (!scrapbook || !staticLeft || !staticRight || !flipSheet) return;
+
+        const items = Array.from(document.querySelectorAll('.memory-photo-btn')).map(function (btn) {
+            const card = btn.closest('.memory-card');
+            const authorEl = card ? card.querySelector('.memory-author') : null;
+            return {
+                src: btn.getAttribute('data-src') || '',
+                desc: btn.getAttribute('data-desc') || '',
+                meta: btn.getAttribute('data-meta') || '',
+                author: authorEl ? authorEl.textContent.trim() : 'Alumni Member'
+            };
+        });
+
+        if (!items.length) return;
+
+        // Preload all memory images and detect portrait orientation
+        items.forEach(function (it) {
+            if (!it.src) return;
+            const pre = new Image();
+            pre.onload = function () {
+                it.isPortrait = pre.naturalHeight > pre.naturalWidth;
+                if (currentSpread === 0) updateSpreadInstant(0);
+            };
+            pre.src = it.src;
+            if (pre.complete && pre.naturalWidth) {
+                it.isPortrait = pre.naturalHeight > pre.naturalWidth;
+            }
+        });
+
+        const spreads = [];
+        for (let i = 0; i < items.length; i += 2) {
+            spreads.push({
+                left: items[i],
+                right: items[i + 1] || items[0]
+            });
+        }
+
+        let currentSpread = 0;
+        let isFlipping = false;
+        let autoPlay = spreads.length > 1;
+        let autoTimer = null;
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function renderPage(container, item, pageNumber) {
+            container.textContent = '';
+            if (!item) {
+                const blank = document.createElement('div');
+                blank.className = 'book-blank-note';
+                blank.textContent = 'More campus memories coming soon. Upload a photo to add it to the yearbook.';
+                container.appendChild(blank);
+            } else {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'polaroid-card' + (item.isPortrait ? ' is-portrait' : '');
+                card.setAttribute('aria-label', 'Open memory: ' + item.desc);
+
+                const tape = document.createElement('span');
+                tape.className = 'washi-tape';
+                tape.setAttribute('aria-hidden', 'true');
+
+                const img = document.createElement('img');
+                img.src = item.src;
+                img.alt = item.desc;
+                img.className = 'polaroid-img';
+                if (item.isPortrait === undefined) {
+                    img.addEventListener('load', function () {
+                        if (img.naturalHeight > img.naturalWidth) {
+                            item.isPortrait = true;
+                            card.classList.add('is-portrait');
+                        } else {
+                            item.isPortrait = false;
+                        }
+                    });
+                }
+
+                const cap = document.createElement('p');
+                cap.className = 'polaroid-caption';
+                cap.textContent = item.desc;
+
+                const auth = document.createElement('span');
+                auth.className = 'polaroid-author';
+                auth.textContent = '— ' + item.author;
+
+                card.appendChild(tape);
+                card.appendChild(img);
+                card.appendChild(cap);
+                card.appendChild(auth);
+
+                card.addEventListener('click', function () {
+                    lightboxImg.src = item.src;
+                    lightboxDesc.textContent = item.desc;
+                    lightboxMeta.textContent = item.meta;
+                    lightbox.classList.add('open');
+                });
+
+                container.appendChild(card);
+            }
+
+            const num = document.createElement('span');
+            num.className = 'book-page-num';
+            num.textContent = String(pageNumber).padStart(2, '0');
+            container.appendChild(num);
+        }
+
+        function updateSpreadInstant(index) {
+            const sp = spreads[index];
+            renderPage(staticLeft, sp.left, index * 2 + 1);
+            renderPage(staticRight, sp.right, index * 2 + 2);
+        }
+
+        function flipTo(targetIndex, direction) {
+            if (isFlipping || spreads.length <= 1 || targetIndex === currentSpread) return;
+            if (reduceMotion || window.matchMedia('(max-width: 760px)').matches) {
+                currentSpread = targetIndex;
+                updateSpreadInstant(currentSpread);
+                return;
+            }
+
+            isFlipping = true;
+            const cur = spreads[currentSpread];
+            const nxt = spreads[targetIndex];
+            const startDeg = direction === 'next' ? 'translateZ(2px) rotateY(0deg)' : 'translateZ(2px) rotateY(-180deg)';
+            const endDeg = direction === 'next' ? 'translateZ(2px) rotateY(-180deg)' : 'translateZ(2px) rotateY(0deg)';
+
+            if (direction === 'next') {
+                renderPage(staticLeft, cur.left, currentSpread * 2 + 1);
+                renderPage(staticRight, nxt.right, targetIndex * 2 + 2);
+                renderPage(flipFront, cur.right, currentSpread * 2 + 2);
+                renderPage(flipBack, nxt.left, targetIndex * 2 + 1);
+            } else {
+                renderPage(staticLeft, nxt.left, targetIndex * 2 + 1);
+                renderPage(staticRight, cur.right, currentSpread * 2 + 2);
+                renderPage(flipFront, nxt.right, targetIndex * 2 + 2);
+                renderPage(flipBack, cur.left, currentSpread * 2 + 1);
+            }
+
+            flipSheet.classList.remove('is-animating');
+            flipSheet.style.transform = startDeg;
+            flipSheet.classList.add('is-visible');
+
+            let finalized = false;
+            function finishFlip() {
+                if (finalized) return;
+                finalized = true;
+                flipSheet.removeEventListener('transitionend', onTransitionEnd);
+                currentSpread = targetIndex;
+                updateSpreadInstant(currentSpread);
+                window.requestAnimationFrame(function () {
+                    flipSheet.classList.remove('is-animating', 'is-visible');
+                    flipSheet.style.transform = '';
+                    isFlipping = false;
+                });
+            }
+
+            function onTransitionEnd(event) {
+                if (event.target === flipSheet && event.propertyName === 'transform') {
+                    finishFlip();
+                }
+            }
+
+            flipSheet.addEventListener('transitionend', onTransitionEnd);
+            window.setTimeout(finishFlip, 900);
+
+            window.requestAnimationFrame(function () {
+                window.requestAnimationFrame(function () {
+                    flipSheet.classList.add('is-animating');
+                    flipSheet.style.transform = endDeg;
+                });
+            });
+        }
+
+        function goNext() {
+            flipTo((currentSpread + 1) % spreads.length, 'next');
+        }
+
+        function goPrev() {
+            flipTo((currentSpread - 1 + spreads.length) % spreads.length, 'prev');
+        }
+
+        function startAuto() {
+            stopAuto();
+            if (spreads.length <= 1) return;
+            autoTimer = window.setInterval(function () {
+                if (!lightbox.classList.contains('open')) goNext();
+            }, 3600);
+        }
+
+        function stopAuto() {
+            if (autoTimer) {
+                window.clearInterval(autoTimer);
+                autoTimer = null;
+            }
+        }
+
+        staticLeft.addEventListener('click', function (event) {
+            if (event.target.closest('.polaroid-card')) return;
+            goPrev();
+            startAuto();
+        });
+
+        staticRight.addEventListener('click', function (event) {
+            if (event.target.closest('.polaroid-card')) return;
+            goNext();
+            startAuto();
+        });
+
+        updateSpreadInstant(0);
+        startAuto();
     })();
 </script>
 {% endblock %}

@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ event.title }} | Alumni Portal{% endblock %}
+{% block page_title %}Event Details{% endblock %}
+{% block page_header %}{% endblock %}
+
+{% block nav_events %}active{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'portal/events_lumia.css' %}?v=5">
+{% endblock %}
+
+{% block content %}
+<div class="lumia-events-shell">
+    <div class="lumia-detail-bar">
+        <a href="{% url 'events' %}" class="lumia-btn-ghost-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"/>
+                <polyline points="12 19 5 12 12 5"/>
+            </svg>
+            <span>Back to Events</span>
+        </a>
+
+        {% if can_edit_event or can_edit_school_events %}
+        <a href="{% url 'edit_school_event' event.id %}" class="lumia-cta-champagne">Edit Event</a>
+        {% endif %}
+    </div>
+
+    <div class="lumia-detail-grid">
+        <div>
+            {% if event.category != "fundraising" %}
+            <div class="lumia-detail-poster-card">
+                <div class="lumia-detail-poster-frame">
+                    {% if event.poster %}
+                    <img src="{{ event.poster.url }}" alt="{{ event.title }} poster" class="lumia-detail-poster">
+                    {% elif event.category == "fundraising" and event.payment_qr_code %}
+                    <div class="lumia-detail-poster-placeholder" style="gap: 10px;">
+                        <img src="{{ event.payment_qr_code.url }}" alt="Payment QR Code" style="width: 190px; height: 190px; object-fit: contain; background: #FFFFFF; border-radius: 14px; padding: 10px;">
+                        <span class="month" style="margin-top: 4px;">Scan QR Code to Contribute</span>
+                    </div>
+                    {% elif event.event_date %}
+                    <div class="lumia-detail-poster-placeholder" aria-hidden="true">
+                        <span class="day">{{ event.event_date|date:"d" }}</span>
+                        <span class="month">{{ event.event_date|date:"F Y" }}</span>
+                    </div>
+                    {% else %}
+                    <div class="lumia-detail-poster-placeholder" aria-hidden="true">
+                        <span class="day">₹</span>
+                        <span class="month">Fundraising</span>
+                    </div>
+                    {% endif %}
+                    <div class="lumia-media-overlay">
+                        {% if event.event_date %}
+                        <span class="lumia-glass-badge">{{ event.event_date|date:"M d, Y" }}</span>
+                        {% elif event.category == "fundraising" %}
+                        <span class="lumia-glass-badge">{{ event.fundraising_progress_pct }}% Funded</span>
+                        {% endif %}
+                        {% if event.category == "reunion" %}
+                        <span class="lumia-glass-badge is-champagne">Reunion</span>
+                        {% elif event.category == "fundraising" %}
+                        <span class="lumia-glass-badge is-champagne">Fundraising</span>
+                        {% else %}
+                        <span class="lumia-glass-badge">School Event</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <section class="lumia-detail-story-card">
+                <div class="lumia-pill-row">
+                    {% if event.category == "reunion" %}
+                    <span class="lumia-pill lumia-pill-scope">{{ event.get_reunion_scope_display|default:"Reunion" }}</span>
+                    {% if event.batch %}<span class="lumia-pill lumia-pill-batch">{{ event.batch }}</span>{% endif %}
+                    {% elif event.category == "fundraising" %}
+                    <span class="lumia-pill lumia-pill-scope">Fundraising</span>
+                    {% if event.fundraising_goal %}<span class="lumia-pill lumia-pill-batch">Goal: ₹{{ event.fundraising_goal|floatformat:0 }}</span>{% endif %}
+                    {% if event.is_hidden %}<span class="lumia-pill" style="background: #FEE2E2; color: #991B1B;">Hidden</span>{% endif %}
+                    {% else %}
+                    <span class="lumia-pill lumia-pill-school">School Event</span>
+                    {% endif %}
+                    {% if event.category != "fundraising" %}
+                    <span class="lumia-pill lumia-pill-status is-{{ event.status }}">
+                        {% if event.status == "ongoing" %}<span class="lumia-live-dot" aria-hidden="true"></span>{% endif %}
+                        {{ event.status_label }}
+                    </span>
+                    {% endif %}
+                </div>
+
+                <h1 class="lumia-detail-title">{{ event.title }}</h1>
+
+                {% if event.category == "fundraising" and event.fundraising_purpose %}
+                <p class="lumia-detail-venue">Purpose: {{ event.fundraising_purpose }}</p>
+                {% endif %}
+
+                {% if event.venue_display %}
+                <p class="lumia-detail-venue">Venue: {{ event.venue_display }}</p>
+                {% endif %}
+
+                {% if event.description and event.category != "fundraising" %}
+                <p class="lumia-detail-description">{{ event.description }}</p>
+                {% endif %}
+            </section>
+        </div>
+
+        <aside class="lumia-detail-sidebar">
+            {% if event.status == "upcoming" and event.event_date %}
+            <div class="lumia-detail-countdown-card"
+                 data-lumia-countdown
+                 data-target="{{ event.event_date|date:'Y-m-d' }}T{{ event.event_time|time:'H:i:s'|default:'09:00:00' }}"
+                 data-status="{{ event.status }}">
+                <span class="lumia-spotlight-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/>
+                        <polyline points="12 7 12 12 15 14"/>
+                    </svg>
+                    Event Countdown
+                </span>
+                <div class="lumia-countdown-grid" data-countdown-grid>
+                    <div class="lumia-count-tile">
+                        <span class="lumia-count-num" data-unit="days">--</span>
+                        <span class="lumia-count-lbl">Days</span>
+                    </div>
+                    <div class="lumia-count-tile">
+                        <span class="lumia-count-num" data-unit="hours">--</span>
+                        <span class="lumia-count-lbl">Hours</span>
+                    </div>
+                    <div class="lumia-count-tile">
+                        <span class="lumia-count-num" data-unit="mins">--</span>
+                        <span class="lumia-count-lbl">Mins</span>
+                    </div>
+                    <div class="lumia-count-tile">
+                        <span class="lumia-count-num" data-unit="secs">--</span>
+                        <span class="lumia-count-lbl">Secs</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if event.category != "fundraising" %}
+            <div class="lumia-facts-card">
+                <div class="lumia-fact-row">
+                    <span class="lumia-fact-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <span class="lumia-fact-label">Date</span>
+                        <strong class="lumia-fact-val">{{ event.event_date|date:"l, F j, Y" }}</strong>
+                    </div>
+                </div>
+
+                <div class="lumia-fact-row">
+                    <span class="lumia-fact-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"/>
+                            <polyline points="12 7 12 12 15 14"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <span class="lumia-fact-label">Time</span>
+                        <strong class="lumia-fact-val">{{ event.time_range_display|default:"To be announced" }}</strong>
+                    </div>
+                </div>
+
+                <div class="lumia-fact-row">
+                    <span class="lumia-fact-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <span class="lumia-fact-label">Venue</span>
+                        <strong class="lumia-fact-val">{{ event.venue|default:event.location|default:"To be announced" }}</strong>
+                    </div>
+                </div>
+
+                <div class="lumia-fact-row">
+                    <span class="lumia-fact-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <span class="lumia-fact-label">Location</span>
+                        <strong class="lumia-fact-val">{{ event.location|default:"To be announced" }}</strong>
+                    </div>
+                </div>
+
+                <div class="lumia-fact-row">
+                    <span class="lumia-fact-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <span class="lumia-fact-label">Organizer</span>
+                        <strong class="lumia-fact-val">{{ event.organizer_display }}</strong>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if event.category == "fundraising" %}
+            <div id="payment-qr" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 16px; padding: 18px; margin-bottom: 14px; text-align: center; box-shadow: var(--shadow-sm);">
+                <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 6px;">Fundraising Contribution</div>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px;">
+                    <div style="padding: 8px; border-radius: 10px; background: var(--bg-main); border: 1px solid var(--border-color);">
+                        <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Required</div>
+                        <div style="font-size: 16px; font-weight: 800; color: var(--brand-primary);">₹{{ event.fundraising_goal|default:0|floatformat:0 }}</div>
+                    </div>
+                    <div style="padding: 8px; border-radius: 10px; background: var(--bg-main); border: 1px solid var(--border-color);">
+                        <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Collected</div>
+                        <div style="font-size: 16px; font-weight: 800; color: #0F766E;">₹{{ event.fundraising_collected|default:0|floatformat:0 }}</div>
+                    </div>
+                </div>
+                {% if event.payment_qr_code %}
+                <img src="{{ event.payment_qr_code.url }}" alt="Payment QR code for {{ event.title }}" style="width: 180px; height: 180px; object-fit: contain; border-radius: 12px; border: 1px solid var(--border-color); background: #FFFFFF; padding: 8px; margin: 0 auto 8px;">
+                <div style="font-size: 12px; color: var(--text-secondary);">Scan QR code to contribute</div>
+                {% else %}
+                <div style="font-size: 12px; color: var(--text-muted);">Contact Administration via chat for payment details.</div>
+                {% endif %}
+
+                {% if can_manage_fundraising %}
+                <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 10px; text-align: left;">
+                    <form method="post" action="{% url 'update_fundraising_collected' event.id %}" style="display: flex; flex-direction: column; gap: 6px;">
+                        {% csrf_token %}
+                        <label for="detailCollectedInput" style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Update Fund Collected (₹)</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input id="detailCollectedInput" type="number" name="fundraising_collected" step="0.01" min="0" value="{{ event.fundraising_collected|floatformat:0 }}" style="flex: 1; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-primary); font-size: 13px;">
+                            <button type="submit" style="height: 38px; padding: 0 16px; border-radius: 10px; border: none; background: #102A43; color: #FFFFFF; font-size: 13px; font-weight: 600; cursor: pointer;">Update</button>
+                        </div>
+                    </form>
+                    <form method="post" action="{% url 'toggle_fundraising_visibility' event.id %}">
+                        {% csrf_token %}
+                        <button type="submit" style="width: 100%; height: 38px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-primary); font-size: 13px; font-weight: 600; cursor: pointer;">
+                            {% if event.is_hidden %}Unhide Fundraising on Portal{% else %}Hide Fundraising from Portal{% endif %}
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="lumia-detail-actions-stack">
+                {% if event.created_by and event.created_by != request.user %}
+                <a href="{% url 'messages' %}?user={{ event.created_by.id }}" class="lumia-chat-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <span>{% if event.category == "fundraising" %}Chat with Admin{% else %}Chat with Organizer{% endif %}</span>
+                </a>
+                {% elif not event.created_by %}
+                <a href="{% url 'messages' %}?to={{ event.organizer_display|urlencode }}" class="lumia-chat-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <span>{% if event.category == "fundraising" %}Chat with Admin{% else %}Chat with Organizer{% endif %}</span>
+                </a>
+                {% endif %}
+                <button type="button" class="lumia-copy-btn" id="copyEventLinkBtn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                    </svg>
+                    <span>Copy Event Link</span>
+                </button>
+
+                {% if can_remove_events %}
+                <form method="post" action="{% url 'delete_event' event.id %}" onsubmit="return confirm('Delete this event? This action cannot be undone.');">
+                    {% csrf_token %}
+                    <button type="submit" class="lumia-detail-delete-btn">Remove Event</button>
+                </form>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const countdownEls = document.querySelectorAll('[data-lumia-countdown]');
+        if (countdownEls.length) {
+            const parseLocalTarget = function (isoString) {
+                const parts = isoString.split('T');
+                if (parts.length !== 2) return null;
+                const d = parts[0].split('-').map(Number);
+                const t = parts[1].split(':').map(Number);
+                if (d.length !== 3 || t.length < 2) return null;
+                return new Date(d[0], d[1] - 1, d[2], t[0] || 0, t[1] || 0, t[2] || 0);
+            };
+            const pad = function (n) { return String(n).padStart(2, '0'); };
+            const updateAll = function () {
+                const now = Date.now();
+                countdownEls.forEach(function (el) {
+                    if (el.getAttribute('data-status') === 'ongoing') return;
+                    const target = parseLocalTarget(el.getAttribute('data-target') || '');
+                    const grid = el.querySelector('[data-countdown-grid]');
+                    if (!target || !grid) return;
+                    const diffMs = target.getTime() - now;
+                    if (diffMs <= 0) {
+                        el.style.display = 'none';
+                        return;
+                    }
+                    const totalSecs = Math.floor(diffMs / 1000);
+                    const days = Math.floor(totalSecs / 86400);
+                    const hours = Math.floor((totalSecs % 86400) / 3600);
+                    const mins = Math.floor((totalSecs % 3600) / 60);
+                    const secs = totalSecs % 60;
+                    const dEl = el.querySelector('[data-unit="days"]');
+                    const hEl = el.querySelector('[data-unit="hours"]');
+                    const mEl = el.querySelector('[data-unit="mins"]');
+                    const sEl = el.querySelector('[data-unit="secs"]');
+                    if (dEl) dEl.textContent = String(days);
+                    if (hEl) hEl.textContent = pad(hours);
+                    if (mEl) mEl.textContent = pad(mins);
+                    if (sEl) sEl.textContent = pad(secs);
+                });
+            };
+            updateAll();
+            window.setInterval(updateAll, 1000);
+        }
+
+        const copyBtn = document.getElementById('copyEventLinkBtn');
+        if (copyBtn) {
+            const labelSpan = copyBtn.querySelector('span');
+            copyBtn.addEventListener('click', function () {
+                const url = window.location.href;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(url).then(function () {
+                        if (labelSpan) labelSpan.textContent = 'Link Copied \u2713';
+                        window.setTimeout(function () {
+                            if (labelSpan) labelSpan.textContent = 'Copy Event Link';
+                        }, 2000);
+                    }).catch(function () {});
+                }
+            });
+        }
+    })();
+</script>
+{% endblock %}

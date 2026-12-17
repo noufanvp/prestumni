@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Alumni Profile | Prestumni{% endblock %}
+{% block page_title %}Alumni Profile{% endblock %}
+{% block extra_css %}
+<style>
+    /* ---------- Prestumni Alumni Public Profile ---------- */
+    .profile-page {
+        max-width: 1040px;
+        margin: 0 auto;
+        color: var(--text-primary);
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        margin: 0 0 18px;
+        transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .back-link:hover {
+        border-color: #D4AF37;
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .hero-panel {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding: 28px 30px;
+        margin-bottom: 20px;
+        border-radius: 16px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #102A43 0%, #163656 100%);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        box-shadow: 0 8px 24px rgba(16, 42, 67, 0.14);
+    }
+    .hero-panel::after {
+        content: "";
+        position: absolute;
+        right: -50px;
+        bottom: -70px;
+        width: 240px;
+        height: 240px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 0 0 36px rgba(255, 255, 255, 0.03);
+        pointer-events: none;
+    }
+
+    .hero-avatar {
+        position: relative;
+        z-index: 1;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        flex: none;
+        background: linear-gradient(135deg, #1D4368 0%, #0B2033 100%);
+        border: 3px solid rgba(212, 175, 55, 0.6);
+        color: #F5EBD0;
+        font-weight: 700;
+        font-size: 1.75rem;
+        letter-spacing: 0.03em;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+    .hero-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .hero-copy {
+        position: relative;
+        z-index: 1;
+        flex: 1;
+        min-width: 0;
+    }
+    .hero-copy .alumni-batch {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(212, 175, 55, 0.16);
+        border: 1px solid rgba(212, 175, 55, 0.42);
+        color: #F5EBD0;
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+    }
+    .hero-copy h1 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        line-height: 1.2;
+        margin: 10px 0 6px;
+        color: #ffffff;
+        letter-spacing: -0.02em;
+    }
+    .hero-copy p {
+        color: rgba(255, 255, 255, 0.84);
+        font-size: 0.96rem;
+        margin: 0 0 10px;
+    }
+    .hero-copy .alumni-id {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.09);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 0.78rem;
+        font-weight: 600;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .edit-link {
+        position: relative;
+        z-index: 1;
+        margin-left: auto;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .profile-panel {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+    .profile-panel h1 {
+        font-size: 1.45rem;
+        font-weight: 800;
+        margin: 0 0 6px;
+        color: var(--text-primary);
+    }
+    .profile-panel h2 {
+        margin: 0 0 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .profile-panel h2::before {
+        content: "";
+        width: 4px;
+        height: 16px;
+        border-radius: 999px;
+        background: #D4AF37;
+        flex: none;
+    }
+
+    .about-text {
+        color: var(--text-secondary);
+        line-height: 1.7;
+        font-size: 0.94rem;
+        margin: 0;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+    .info-item {
+        background: var(--bg-main);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 12px 14px;
+    }
+    .info-item span,
+    .field > span {
+        display: block;
+        color: var(--text-muted);
+        font-size: 0.74rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 5px;
+    }
+    .info-item strong {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        overflow-wrap: anywhere;
+    }
+    .info-grid .muted {
+        grid-column: 1 / -1;
+        margin: 4px 0 0;
+    }
+    .muted {
+        color: var(--text-muted);
+        font-size: 0.86rem;
+    }
+
+    /* Buttons */
+    .save-btn,
+    .cancel-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 0 20px;
+        border-radius: 999px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .save-btn {
+        background: #102A43;
+        color: #ffffff;
+    }
+    .save-btn:hover {
+        background: #163656;
+        transform: translateY(-1px);
+    }
+    .hero-panel .save-btn {
+        background: #D4AF37;
+        color: #102A43;
+    }
+    .hero-panel .save-btn:hover {
+        background: #e0be4e;
+    }
+    .cancel-btn {
+        background: var(--bg-surface);
+        color: var(--text-secondary);
+        border-color: var(--border-color);
+    }
+    .cancel-btn:hover {
+        border-color: #D4AF37;
+        color: var(--text-primary);
+    }
+
+    /* Edit Form */
+    .edit-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 18px;
+    }
+    .field input,
+    .field textarea {
+        width: 100%;
+        min-height: 42px;
+        background: var(--bg-main);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 10px 13px;
+        font: inherit;
+        font-size: 0.9rem;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field input:focus,
+    .field textarea:focus {
+        outline: none;
+        border-color: var(--color-link);
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+    }
+    .field input[readonly] {
+        opacity: 0.72;
+        cursor: not-allowed;
+    }
+    .field textarea {
+        min-height: 96px;
+        resize: vertical;
+    }
+    .wide {
+        grid-column: 1 / -1;
+    }
+
+    .photo-picker {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: var(--bg-main);
+        border: 1px dashed var(--border-color);
+    }
+    .photo-picker > span {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+    .photo-picker small {
+        display: block;
+        color: var(--text-muted);
+        font-weight: 500;
+        margin-top: 3px;
+    }
+    .photo-picker input {
+        grid-column: 1 / -1;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+    .photo-picker img {
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 2px solid #D4AF37;
+        grid-column: 1;
+    }
+    .photo-picker button {
+        background: var(--bg-surface);
+        color: var(--text-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .photo-picker button:hover {
+        border-color: #D4AF37;
+        color: var(--text-primary);
+    }
+
+    .privacy-box {
+        margin-top: 20px;
+        padding: 16px 18px;
+        border-radius: 12px;
+        background: var(--bg-main);
+        border: 1px solid var(--border-color);
+        display: grid;
+        gap: 10px;
+    }
+    .privacy-box strong {
+        font-size: 0.88rem;
+        color: var(--text-primary);
+    }
+    .privacy-box label {
+        font-size: 0.86rem;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+    }
+    .privacy-box input {
+        accent-color: #102A43;
+    }
+
+    .profile-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 22px;
+        flex-wrap: wrap;
+    }
+
+    #notice:not(:empty) {
+        margin: 12px 0 4px;
+        padding: 11px 14px;
+        border-radius: 10px;
+        background: rgba(185, 28, 28, 0.1);
+        border: 1px solid rgba(185, 28, 28, 0.25);
+        color: #b91c1c;
+        font-size: 0.86rem;
+        font-weight: 600;
+    }
+
+    [data-theme="dark"] .profile-actions .save-btn {
+        background: #D4AF37;
+        color: #102A43;
+    }
+    [data-theme="dark"] .profile-actions .save-btn:hover {
+        background: #e0be4e;
+    }
+    [data-theme="dark"] #notice:not(:empty) {
+        color: #fca5a5;
+    }
+
+    @media (max-width: 720px) {
+        .hero-panel {
+            align-items: flex-start;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+        .hero-avatar {
+            width: 78px;
+            height: 78px;
+            font-size: 1.4rem;
+        }
+        .hero-copy h1 {
+            font-size: 1.38rem;
+        }
+        .edit-link {
+            margin-left: 0;
+        }
+        .detail-grid,
+        .info-grid,
+        .edit-grid {
+            grid-template-columns: 1fr;
+        }
+        .wide {
+            grid-column: auto;
+        }
+    }
+</style>
+{% endblock %}
+{% block content %}<div class="profile-page" id="alumni-profile" data-id="{{ alumni_id|escape }}"></div>{% endblock %}
+{% block extra_js %}<script src="{% static 'portal/alumni.js' %}"></script>{% endblock %}

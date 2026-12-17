@@ -1,0 +1,492 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications | Alumni Portal{% endblock %}
+{% block page_title %}Notification Centre{% endblock %}
+{% block page_header %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .notice-shell {
+        max-width: 1140px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .notice-hero {
+        background: linear-gradient(135deg, #102A43 0%, #1A3C5E 100%);
+        border-radius: var(--radius-lg);
+        padding: 24px 28px;
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+        box-shadow: var(--shadow-md);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .notice-hero::after {
+        content: "";
+        position: absolute;
+        right: -40px;
+        top: -40px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0) 70%);
+        pointer-events: none;
+    }
+
+    .notice-hero-copy {
+        position: relative;
+        z-index: 1;
+    }
+
+    .notice-hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #F5EBD0;
+        margin-bottom: 6px;
+    }
+
+    .notice-hero-title {
+        margin: 0;
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #FFFFFF;
+    }
+
+    .notice-hero-sub {
+        margin: 6px 0 0;
+        font-size: 14px;
+        color: rgba(248, 250, 252, 0.84);
+    }
+
+    .notice-hero-actions {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .notice-gold-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 40px;
+        padding: 0 18px;
+        border: none;
+        border-radius: 999px;
+        background-color: #D4AF37;
+        color: #102A43;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+        transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .notice-gold-btn:hover {
+        background-color: #E2BF4B;
+        transform: translateY(-1px);
+    }
+
+    .notice-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.85fr) minmax(290px, 0.9fr);
+        gap: 22px;
+        align-items: start;
+    }
+
+    .notice-card,
+    .pref-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 22px 24px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .notice-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .notice-tabs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .notice-tab-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-main);
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .notice-tab-pill:hover {
+        border-color: var(--brand-primary);
+        color: var(--brand-primary);
+    }
+
+    .notice-tab-pill.is-active {
+        background: var(--brand-primary);
+        border-color: var(--brand-primary);
+        color: #FFFFFF;
+    }
+
+    .notice-tab-count {
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: var(--brand-secondary-tint);
+        color: #102A43;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .notice-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .notice-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-surface);
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .notice-row:hover {
+        border-color: var(--brand-primary);
+    }
+
+    .notice-row.unread {
+        background: rgba(212, 175, 55, 0.08);
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+
+    .notice-type-icon {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        background: var(--brand-secondary-tint);
+        color: #102A43;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .notice-type-icon.is-message {
+        background: linear-gradient(135deg, #102A43 0%, #1E3A5F 100%);
+        color: #F5EBD0;
+    }
+
+    .notice-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .notice-open-btn {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: none;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        color: inherit;
+    }
+
+    .notice-title-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .notice-title {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .notice-unread-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #D4AF37;
+        flex-shrink: 0;
+    }
+
+    .notice-message {
+        margin: 5px 0 8px;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--text-secondary);
+        word-break: break-word;
+    }
+
+    .notice-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    .notice-type-pill {
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: var(--bg-main);
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .notice-delete-btn {
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(220, 38, 38, 0.28);
+        background: rgba(220, 38, 38, 0.07);
+        color: #DC2626;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .notice-delete-btn:hover {
+        background: rgba(220, 38, 38, 0.14);
+    }
+
+    .empty-state {
+        padding: 44px 20px;
+        text-align: center;
+        color: var(--text-muted);
+        border: 1px dashed var(--border-color);
+        border-radius: 14px;
+        background: var(--bg-main);
+        font-size: 14px;
+    }
+
+    /* Preferences Card */
+    .pref-title {
+        margin: 0 0 4px;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .pref-sub {
+        margin: 0 0 16px;
+        font-size: 12.5px;
+        color: var(--text-muted);
+        line-height: 1.45;
+    }
+
+    .pref-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .pref-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: var(--bg-main);
+        border: 1px solid var(--border-color);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .pref-row input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #102A43;
+        cursor: pointer;
+    }
+
+    .pref-save-btn {
+        margin-top: 6px;
+        width: 100%;
+        height: 40px;
+        border: none;
+        border-radius: 999px;
+        background: var(--brand-primary);
+        color: #FFFFFF;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+    .pref-save-btn:hover {
+        background: var(--brand-primary-hover);
+    }
+
+    @media (max-width: 860px) {
+        .notice-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="notice-shell">
+    <section class="notice-hero">
+        <div class="notice-hero-copy">
+            <div class="notice-hero-eyebrow">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                Prestige Public School · Alerts &amp; Messages
+            </div>
+            <h1 class="notice-hero-title">Notification Centre</h1>
+            <p class="notice-hero-sub">
+                Stay updated on new chat messages, campus events, announcements, and community activity.
+            </p>
+        </div>
+
+        <div class="notice-hero-actions">
+            {% if notifications %}
+            <form method="post" action="{% url 'mark_all_notifications_read' %}">
+                {% csrf_token %}
+                <button class="notice-gold-btn" type="submit">Mark all read</button>
+            </form>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="notice-layout">
+        <section class="notice-card">
+            <div class="notice-card-head">
+                <nav class="notice-tabs" aria-label="Notification filter">
+                    <a href="{% url 'notifications' %}" class="notice-tab-pill {% if active_tab == 'all' %}is-active{% endif %}">
+                        All
+                    </a>
+                    <a href="{% url 'notifications' %}?tab=unread" class="notice-tab-pill {% if active_tab == 'unread' %}is-active{% endif %}">
+                        Unread
+                        {% if unread_count %}<span class="notice-tab-count">{{ unread_count }}</span>{% endif %}
+                    </a>
+                    <a href="{% url 'notifications' %}?tab=messages" class="notice-tab-pill {% if active_tab == 'messages' %}is-active{% endif %}">
+                        Messages
+                        {% if message_unread_count %}<span class="notice-tab-count">{{ message_unread_count }}</span>{% endif %}
+                    </a>
+                </nav>
+            </div>
+
+            <div class="notice-list">
+                {% for notification in notifications %}
+                <article class="notice-row {% if not notification.is_read %}unread{% endif %}">
+                    <div class="notice-type-icon {% if notification.notification_type == 'message' %}is-message{% endif %}" aria-hidden="true">
+                        {% if notification.notification_type == 'message' %}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        {% else %}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        {% endif %}
+                    </div>
+
+                    <div class="notice-main">
+                        <form method="post" action="{% url 'mark_notification_read' notification.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="notice-open-btn">
+                                <div class="notice-title-row">
+                                    {% if not notification.is_read %}
+                                    <span class="notice-unread-dot" aria-label="Unread"></span>
+                                    {% endif %}
+                                    <span class="notice-title">{{ notification.title }}</span>
+                                </div>
+                                <p class="notice-message">{{ notification.message }}</p>
+                            </button>
+                        </form>
+                        <div class="notice-meta">
+                            <span class="notice-type-pill">{{ notification.get_notification_type_display }}</span>
+                            <span>{{ notification.created_at|date:"M d, Y · g:i A" }}</span>
+                        </div>
+                    </div>
+
+                    <form method="post" action="{% url 'delete_notification' notification.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="notice-delete-btn">Delete</button>
+                    </form>
+                </article>
+                {% empty %}
+                <div class="empty-state">
+                    {% if active_tab == 'messages' %}
+                    No message notifications yet.
+                    {% elif active_tab == 'unread' %}
+                    You're all caught up — no unread notifications.
+                    {% else %}
+                    You have no notifications yet.
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <aside class="pref-card">
+            <h2 class="pref-title">Preferences</h2>
+            <p class="pref-sub">Choose which updates appear in your feed. Account and security alerts always remain enabled.</p>
+            <form method="post" action="{% url 'update_notification_preferences' %}" class="pref-form">
+                {% csrf_token %}
+                {% for field in preferences_form %}
+                <label class="pref-row" for="{{ field.id_for_label }}">
+                    <span>{{ field.label }}</span>
+                    {{ field }}
+                </label>
+                {% endfor %}
+                <button class="pref-save-btn" type="submit">Save preferences</button>
+            </form>
+        </aside>
+    </div>
+</div>
+{% endblock %}

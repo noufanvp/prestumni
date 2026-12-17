@@ -2,69 +2,201 @@
 
 {% block title %}{{ page_heading }} | Alumni Portal{% endblock %}
 {% block page_title %}{{ page_heading }}{% endblock %}
+{% block page_header %}{% endblock %}
+{% block nav_events %}active{% endblock %}
 
 {% block extra_css %}
 <style>
-    .form-card {
-        max-width: 620px;
+    .event-studio {
+        max-width: 1120px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .studio-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: var(--shadow-sm);
+        transition: border-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+    }
+
+    .back-link:hover {
+        border-color: var(--brand-primary);
+        color: var(--brand-primary);
+        transform: translateY(-1px);
+    }
+
+    :root[data-theme="dark"] .back-link:hover {
+        border-color: var(--brand-secondary);
+        color: var(--brand-secondary);
+    }
+
+    .studio-hero {
+        background: linear-gradient(135deg, #102A43 0%, #1A3C5E 100%);
+        border-radius: var(--radius-lg);
+        padding: 24px 28px;
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        box-shadow: var(--shadow-md);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .studio-hero::after {
+        content: "";
+        position: absolute;
+        right: -40px;
+        top: -40px;
+        width: 190px;
+        height: 190px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0) 70%);
+        pointer-events: none;
+    }
+
+    .studio-hero-copy {
+        position: relative;
+        z-index: 1;
+        max-width: 680px;
+    }
+
+    .studio-hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #F5EBD0;
+        margin-bottom: 6px;
+    }
+
+    .studio-hero-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #FFFFFF;
+    }
+
+    .studio-hero-subtitle {
+        margin: 6px 0 0;
+        font-size: 14px;
+        line-height: 1.5;
+        color: rgba(248, 250, 252, 0.84);
+    }
+
+    .studio-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+        gap: 22px;
+        align-items: start;
+    }
+
+    .studio-card,
+    .preview-card {
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
+        border-radius: var(--radius-lg);
         padding: 26px;
         box-shadow: var(--shadow-sm);
     }
 
-    .form-intro {
-        margin: 0 0 18px;
-        font-size: 0.9rem;
-        color: var(--text-secondary);
-        line-height: 1.5;
+    .card-heading {
+        margin: 0 0 4px;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
     }
 
-    .event-form {
+    .card-subheading {
+        margin: 0 0 20px;
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    .event-form-grid {
         display: grid;
-        gap: 14px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
     }
 
     .form-field {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 7px;
+    }
+
+    .form-field.is-full {
+        grid-column: 1 / -1;
     }
 
     .form-field label {
-        font-size: 0.85rem;
+        font-size: 13px;
         font-weight: 600;
         color: var(--text-primary);
     }
 
-    .form-field input[type="text"],
-    .form-field input[type="date"],
-    .form-field input[type="time"],
-    .form-field textarea {
-        padding: 9px 12px;
+    .event-form-grid input[type="text"],
+    .event-form-grid input[type="number"],
+    .event-form-grid input[type="date"],
+    .event-form-grid input[type="time"],
+    .event-form-grid input[type="url"],
+    .event-form-grid input[type="email"],
+    .event-form-grid select,
+    .event-form-grid textarea {
+        width: 100%;
+        padding: 11px 14px;
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-sm);
-        font-size: 0.9rem;
+        border-radius: 12px;
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
         font-family: inherit;
+        font-size: 14px;
+        line-height: 1.5;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .event-form-grid textarea {
+        min-height: 112px;
+        resize: vertical;
+    }
+
+    .event-form-grid input:focus,
+    .event-form-grid select:focus,
+    .event-form-grid textarea:focus {
         outline: none;
-    }
-
-    .form-field input[type="text"],
-    .form-field input[type="date"],
-    .form-field input[type="time"] {
-        height: 40px;
-    }
-
-    .form-field input:focus,
-    .form-field textarea:focus {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        border-color: var(--color-link);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
 
     .scope-toggle {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
     }
 
@@ -82,102 +214,619 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        height: 42px;
-        padding: 0 14px;
+        min-height: 44px;
+        padding: 10px 14px;
+        border-radius: 12px;
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-sm);
-        background-color: #f8fafc;
+        background: var(--bg-main);
         color: var(--text-secondary);
-        font-size: 0.9rem;
+        font-size: 13px;
         font-weight: 600;
         cursor: pointer;
-        transition: all var(--transition);
+        text-align: center;
+        transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
     }
 
     .scope-option input[type="radio"]:checked + label {
-        background-color: var(--accent-soft);
-        border-color: var(--accent);
-        color: var(--accent);
+        border-color: var(--brand-primary);
+        background: rgba(16, 42, 67, 0.08);
+        color: var(--brand-primary);
+    }
+
+    :root[data-theme="dark"] .scope-option input[type="radio"]:checked + label {
+        border-color: var(--brand-secondary);
+        background: rgba(212, 175, 55, 0.14);
+        color: var(--brand-secondary);
+    }
+
+    .dropzone {
+        position: relative;
+        border: 1.5px dashed var(--border-color);
+        border-radius: 14px;
+        background-color: var(--bg-main);
+        padding: 22px 18px;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.is-dragover {
+        border-color: var(--color-link);
+        background-color: rgba(37, 99, 235, 0.04);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+    }
+
+    .dropzone.has-file {
+        border-style: solid;
+        border-color: var(--brand-secondary);
+        background-color: rgba(212, 175, 55, 0.06);
+    }
+
+    .dropzone-icon {
+        width: 40px;
+        height: 40px;
+        margin: 0 auto 8px;
+        border-radius: 11px;
+        background: var(--brand-secondary-tint);
+        color: #102A43;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .dropzone-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 3px;
+    }
+
+    .dropzone-hint {
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    .dropzone-file-pill {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 10px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .dropzone.has-file .dropzone-file-pill {
+        display: inline-flex;
+    }
+
+    .dropzone-file-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 240px;
+    }
+
+    .dropzone input[type="file"] {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .form-help {
+        font-size: 12px;
+        color: var(--text-muted);
     }
 
     .form-error {
-        font-size: 0.82rem;
-        color: var(--danger);
+        font-size: 12px;
+        font-weight: 600;
+        color: #DC2626;
+    }
+
+    .form-error-banner {
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: rgba(220, 38, 38, 0.08);
+        border: 1px solid rgba(220, 38, 38, 0.25);
+        color: #DC2626;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 16px;
     }
 
     .form-actions {
+        grid-column: 1 / -1;
         display: flex;
         align-items: center;
         gap: 12px;
-        margin-top: 6px;
+        flex-wrap: wrap;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-color);
     }
 
     .btn-primary {
-        height: 40px;
-        padding: 0 18px;
-        border-radius: var(--radius-sm);
-        background-color: var(--accent);
-        color: #ffffff;
-        font-size: 0.9rem;
+        padding: 11px 22px;
+        border: none;
+        border-radius: 999px;
+        background-color: var(--brand-primary);
+        color: #FFFFFF;
+        font-size: 14px;
         font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: var(--shadow-sm);
+        transition: background-color 0.2s ease, transform 0.2s ease;
     }
 
     .btn-primary:hover {
-        background-color: var(--accent-hover);
+        background-color: var(--brand-primary-hover);
+        transform: translateY(-1px);
     }
 
     .btn-secondary {
-        height: 40px;
-        padding: 0 16px;
-        border-radius: var(--radius-sm);
+        padding: 10px 20px;
         border: 1px solid var(--border-color);
-        display: inline-flex;
-        align-items: center;
-        font-size: 0.88rem;
+        border-radius: 999px;
+        background-color: var(--bg-surface);
         color: var(--text-secondary);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: border-color 0.2s ease, color 0.2s ease;
     }
 
     .btn-secondary:hover {
-        background-color: #f8fafc;
+        border-color: var(--text-primary);
+        color: var(--text-primary);
+    }
+
+    /* Live Event Preview */
+    .preview-event-shell {
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        overflow: hidden;
+        background: var(--bg-main);
+    }
+
+    .preview-poster-box {
+        position: relative;
+        width: 100%;
+        height: 190px;
+        background: linear-gradient(135deg, #102A43 0%, #1E3A5F 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .preview-poster-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+    }
+
+    .preview-poster-img.is-visible {
+        display: block;
+    }
+
+    .preview-poster-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        color: rgba(248, 250, 252, 0.78);
+        font-size: 12px;
+        text-align: center;
+        padding: 16px;
+    }
+
+    .preview-category-pill {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--brand-secondary-tint);
+        color: #102A43;
+        font-size: 11px;
+        font-weight: 700;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .preview-event-body {
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .preview-event-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.35;
+    }
+
+    .preview-event-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+
+    .preview-meta-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .preview-event-desc {
+        margin: 2px 0 0;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--text-muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .preview-organizer {
+        padding-top: 10px;
+        border-top: 1px solid var(--border-color);
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    @media (max-width: 880px) {
+        .studio-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .event-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .studio-hero,
+        .studio-card,
+        .preview-card {
+            padding: 20px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .back-link,
+        .dropzone,
+        .event-form-grid input,
+        .event-form-grid select,
+        .event-form-grid textarea,
+        .btn-primary,
+        .btn-secondary {
+            transition: none;
+        }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="form-card">
-    <p class="form-intro">{{ intro_text }}</p>
+<div class="event-studio">
+    <div class="studio-topbar">
+        <a href="{% url 'events' %}" class="back-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"/>
+                <polyline points="12 19 5 12 12 5"/>
+            </svg>
+            Back to Events
+        </a>
+    </div>
 
-    {% if form.non_field_errors %}
-    <div class="form-error" style="margin-bottom: 12px;">{{ form.non_field_errors|join:", " }}</div>
-    {% endif %}
+    <section class="studio-hero">
+        <div class="studio-hero-copy">
+            <div class="studio-hero-eyebrow">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                Prestige Public School · {% if event_kind == "reunion" %}Reunion Planner{% elif event_kind == "fundraising" %}Fundraising Drive{% else %}Campus Events{% endif %}
+            </div>
+            <h1 class="studio-hero-title">{{ page_heading }}</h1>
+            <p class="studio-hero-subtitle">{{ intro_text }}</p>
+        </div>
+    </section>
 
-    <form method="post" enctype="multipart/form-data" class="event-form">
-        {% csrf_token %}
-        {% for field in form %}
-        <div class="form-field">
-            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
-            {% if field.name == "reunion_scope" %}
-            <div class="scope-toggle">
-                {% for choice in field %}
-                <div class="scope-option">
-                    {{ choice.tag }}
-                    <label for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+    <div class="studio-grid">
+        <div class="studio-card">
+            <h2 class="card-heading">Event Details</h2>
+            <p class="card-subheading">Fill in the schedule, venue, and poster to publish to the Events calendar.</p>
+
+            {% if form.non_field_errors %}
+            <div class="form-error-banner">{{ form.non_field_errors|join:", " }}</div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" class="event-form-grid">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-field {% if field.name == 'title' or field.name == 'fundraising_purpose' or field.name == 'reunion_scope' or field.name == 'description' or field.name == 'poster' or field.name == 'payment_qr_code' %}is-full{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+
+                    {% if field.name == "reunion_scope" %}
+                    <div class="scope-toggle">
+                        {% for choice in field %}
+                        <div class="scope-option">
+                            {{ choice.tag }}
+                            <label for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% elif field.name == "poster" %}
+                    <div class="dropzone" id="posterDropzone">
+                        <div class="dropzone-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                        <div class="dropzone-title">Click to upload or drag &amp; drop an event poster</div>
+                        <div class="dropzone-hint">{% if event.poster %}Leave empty to keep the current poster{% else %}Optional banner image (JPG, PNG, WEBP){% endif %}</div>
+                        <div class="dropzone-file-pill" id="posterFilePill">
+                            <span class="dropzone-file-name" id="posterFileName"></span>
+                        </div>
+                        {{ field }}
+                    </div>
+                    {% elif field.name == "payment_qr_code" %}
+                    <div class="dropzone" id="qrDropzone">
+                        <div class="dropzone-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="3" width="7" height="7"></rect>
+                                <rect x="3" y="14" width="7" height="7"></rect>
+                                <path d="M14 14h3v3h-3z"></path>
+                                <path d="M20 14v7h-6"></path>
+                            </svg>
+                        </div>
+                        <div class="dropzone-title">Upload Payment QR Code (UPI / Bank QR)</div>
+                        <div class="dropzone-hint">{% if event.payment_qr_code %}Leave empty to keep the current QR code{% else %}JPG, PNG, or WEBP{% endif %}</div>
+                        <div class="dropzone-file-pill" id="qrFilePill">
+                            <span class="dropzone-file-name" id="qrFileName"></span>
+                        </div>
+                        {{ field }}
+                    </div>
+                    {% else %}
+                    {{ field }}
+                    {% endif %}
+
+                    {% if field.help_text %}
+                    <span class="form-help">{{ field.help_text }}</span>
+                    {% endif %}
+                    {% if field.errors %}
+                    <span class="form-error">{{ field.errors|join:", " }}</span>
+                    {% endif %}
                 </div>
                 {% endfor %}
-            </div>
-            {% else %}
-            {{ field }}
-            {% endif %}
-            {% if field.errors %}
-            <span class="form-error">{{ field.errors|join:", " }}</span>
-            {% endif %}
-        </div>
-        {% endfor %}
 
-        <div class="form-actions">
-            <button type="submit" class="btn-primary">{{ submit_label }}</button>
-            <a href="{% url 'events' %}" class="btn-secondary">Cancel</a>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">{{ submit_label }}</button>
+                    <a href="{% url 'events' %}" class="btn-secondary">Cancel</a>
+                </div>
+            </form>
         </div>
-    </form>
+
+        <aside class="preview-card" aria-label="Live event preview">
+            <h2 class="card-heading">Live Event Card</h2>
+            <p class="card-subheading">Preview how this event will appear on the Events page.</p>
+
+            <div class="preview-event-shell">
+                <div class="preview-poster-box">
+                    <span class="preview-category-pill">
+                        {% if event_kind == "reunion" %}Reunion{% elif event_kind == "fundraising" %}Fundraising{% else %}School Event{% endif %}
+                    </span>
+                    <img
+                        id="posterPreviewImage"
+                        class="preview-poster-img {% if event.poster %}is-visible{% endif %}"
+                        {% if event.poster %}src="{{ event.poster.url }}"{% endif %}
+                        alt="Event poster preview"
+                    >
+                    <div class="preview-poster-placeholder" id="posterPreviewPlaceholder" {% if event.poster %}style="display:none;"{% endif %}>
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        <span>No poster selected</span>
+                    </div>
+                </div>
+
+                <div class="preview-event-body">
+                    <h3 class="preview-event-title" id="previewEventTitle">
+                        {% if event.title %}{{ event.title }}{% else %}Your Event Title{% endif %}
+                    </h3>
+
+                    {% if event_kind == "fundraising" %}
+                    <div class="preview-event-meta">
+                        <div class="preview-meta-row">
+                            <span id="previewFundPurpose">{% if event.fundraising_purpose %}Purpose: {{ event.fundraising_purpose }}{% else %}Purpose will appear here{% endif %}</span>
+                        </div>
+                        <div class="preview-meta-row">
+                            <span id="previewFundAmounts">Required: ₹{{ event.fundraising_goal|default:0|floatformat:0 }} · Collected: ₹{{ event.fundraising_collected|default:0|floatformat:0 }}</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="preview-event-meta">
+                        <div class="preview-meta-row">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <span id="previewEventSchedule">Date &amp; time will appear here</span>
+                        </div>
+                        <div class="preview-meta-row">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            <span id="previewEventVenue">Campus venue or location</span>
+                        </div>
+                    </div>
+
+                    <p class="preview-event-desc" id="previewEventDesc">
+                        {% if event.description %}{{ event.description }}{% else %}Event highlights and details will appear here as you type.{% endif %}
+                    </p>
+                    {% endif %}
+
+                    <div class="preview-organizer">
+                        Posted by {{ request.user.get_full_name|default:request.user.username }}
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const posterInput = document.getElementById("id_poster");
+        const dropzone = document.getElementById("posterDropzone");
+        const fileNameEl = document.getElementById("posterFileName");
+        const qrInput = document.getElementById("id_payment_qr_code");
+        const qrDropzone = document.getElementById("qrDropzone");
+        const qrFileNameEl = document.getElementById("qrFileName");
+        const purposeInput = document.getElementById("id_fundraising_purpose");
+        const goalInput = document.getElementById("id_fundraising_goal");
+        const collectedInput = document.getElementById("id_fundraising_collected");
+        const previewFundPurpose = document.getElementById("previewFundPurpose");
+        const previewFundAmounts = document.getElementById("previewFundAmounts");
+        const previewImg = document.getElementById("posterPreviewImage");
+        const previewPlaceholder = document.getElementById("posterPreviewPlaceholder");
+
+        const titleInput = document.getElementById("id_title");
+        const dateInput = document.getElementById("id_event_date") || document.getElementById("id_date");
+        const timeInput = document.getElementById("id_event_time") || document.getElementById("id_time");
+        const venueInput = document.getElementById("id_venue");
+        const locationInput = document.getElementById("id_location");
+        const descInput = document.getElementById("id_description");
+
+        const previewTitle = document.getElementById("previewEventTitle");
+        const previewSchedule = document.getElementById("previewEventSchedule");
+        const previewVenue = document.getElementById("previewEventVenue");
+        const previewDesc = document.getElementById("previewEventDesc");
+
+        let previewUrl = null;
+
+        function releasePreviewUrl() {
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+            }
+        }
+
+        function handlePosterFile(file) {
+            releasePreviewUrl();
+            if (!file || !file.type.startsWith("image/")) {
+                if (dropzone) dropzone.classList.remove("has-file");
+                if (fileNameEl) fileNameEl.textContent = "";
+                return;
+            }
+            if (dropzone) dropzone.classList.add("has-file");
+            if (fileNameEl) fileNameEl.textContent = file.name;
+            previewUrl = URL.createObjectURL(file);
+            previewImg.src = previewUrl;
+            previewImg.classList.add("is-visible");
+            if (previewPlaceholder) previewPlaceholder.style.display = "none";
+        }
+
+        if (posterInput && dropzone) {
+            posterInput.addEventListener("change", function () {
+                handlePosterFile(posterInput.files && posterInput.files[0]);
+            });
+            ["dragenter", "dragover"].forEach(function (evtName) {
+                dropzone.addEventListener(evtName, function (evt) {
+                    evt.preventDefault();
+                    dropzone.classList.add("is-dragover");
+                });
+            });
+            ["dragleave", "drop"].forEach(function (evtName) {
+                dropzone.addEventListener(evtName, function (evt) {
+                    evt.preventDefault();
+                    dropzone.classList.remove("is-dragover");
+                });
+            });
+            dropzone.addEventListener("drop", function (evt) {
+                const files = evt.dataTransfer && evt.dataTransfer.files;
+                if (files && files.length > 0) {
+                    posterInput.files = files;
+                    handlePosterFile(files[0]);
+                }
+            });
+        }
+
+        if (qrInput && qrDropzone && qrFileNameEl) {
+            qrInput.addEventListener("change", function () {
+                const file = qrInput.files && qrInput.files[0];
+                qrDropzone.classList.toggle("has-file", Boolean(file));
+                qrFileNameEl.textContent = file ? file.name : "";
+            });
+        }
+
+        function updateTextPreview() {
+            if (titleInput && previewTitle) {
+                previewTitle.textContent = titleInput.value.trim() || "Your Event Title";
+            }
+            if (previewSchedule) {
+                const d = dateInput ? dateInput.value.trim() : "";
+                const t = timeInput ? timeInput.value.trim() : "";
+                const combined = [d, t].filter(Boolean).join(" · ");
+                previewSchedule.textContent = combined || "Date & time will appear here";
+            }
+            if (previewVenue) {
+                const v = venueInput ? venueInput.value.trim() : "";
+                const l = locationInput ? locationInput.value.trim() : "";
+                const combined = [v, l].filter(Boolean).join(" · ");
+                previewVenue.textContent = combined || "Campus venue or location";
+            }
+            if (descInput && previewDesc) {
+                previewDesc.textContent = descInput.value.trim() || "Event highlights and details will appear here as you type.";
+            }
+            if (purposeInput && previewFundPurpose) {
+                const p = purposeInput.value.trim();
+                previewFundPurpose.textContent = p ? "Purpose: " + p : "Purpose will appear here";
+            }
+            if (previewFundAmounts && (goalInput || collectedInput)) {
+                const g = (goalInput && goalInput.value.trim()) || "0";
+                const c = (collectedInput && collectedInput.value.trim()) || "0";
+                previewFundAmounts.textContent = "Required: ₹" + g + " · Collected: ₹" + c;
+            }
+        }
+
+        [titleInput, dateInput, timeInput, venueInput, locationInput, descInput, purposeInput, goalInput, collectedInput].forEach(function (el) {
+            if (el) el.addEventListener("input", updateTextPreview);
+        });
+        updateTextPreview();
+
+        window.addEventListener("pagehide", releasePreviewUrl);
+    })();
+</script>
 {% endblock %}

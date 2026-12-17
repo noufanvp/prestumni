@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Post | Alumni Portal{% endblock %}
+{% block page_title %}Edit Post{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-post-card { max-width: 600px; padding:24px; border:1px solid var(--border-color); border-radius:12px; background:#fff; }
+    .edit-post-card form { display:grid; gap:14px; }
+    .edit-post-card textarea, .edit-post-card input[type="file"] { width:100%; padding:10px; border:1px solid var(--border-color); border-radius:8px; }
+    .edit-actions { display:flex; gap:10px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="edit-post-card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="edit-actions">
+            <button type="submit" class="action-btn">Save changes</button>
+            <a href="{% url 'reels' %}?tab={{ item.post_type }}" class="tab-pill">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
