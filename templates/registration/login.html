@@ -91,12 +91,11 @@
         }
 
         .auth-brand-mark {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: #102A43;
-            border: 1px solid rgba(212, 175, 55, 0.45);
-            padding: 5px;
+            width: 64px;
+            height: 64px;
+            background: transparent;
+            border: none;
+            padding: 0;
             display: grid;
             place-items: center;
             flex-shrink: 0;
@@ -106,6 +105,11 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
+            filter: brightness(0) saturate(100%) invert(14%) sepia(36%) saturate(1352%) hue-rotate(177deg) brightness(94%) contrast(94%);
+        }
+
+        :root[data-theme="dark"] .auth-brand-mark img {
+            filter: none;
         }
 
         .auth-brand-name {
