@@ -373,7 +373,7 @@
             <span class="hb-hero-tagline">Prestige Public School &middot; One School. One Legacy.</span>
         </div>
         {% if user.is_authenticated %}<span class="hb-hero-role">{{ user_role_label }}</span>{% endif %}
-        <h2 class="hb-hero-title">{% if user.is_authenticated %}Welcome back, {{ user.get_full_name|default:user.username }}{% else %}Welcome to Prestumni{% endif %}</h2>
+        <h2 class="hb-hero-title">{% if user.is_authenticated %}Welcome back, {{ user.get_full_name|default:user.username }}{% else %}Welcome to X-Prest{% endif %}</h2>
         <p class="hb-hero-sub">{{ section.description }}</p>
     </section>
 
