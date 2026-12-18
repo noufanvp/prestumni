@@ -1222,27 +1222,7 @@
                 });
             }
 
-            function setupDropdown(dropdown, trigger) {
-                if (!dropdown || !trigger) return;
-                trigger.addEventListener('click', function (event) {
-                    event.stopPropagation();
-                    const willOpen = !dropdown.classList.contains('open');
-                    closeAllDropdowns();
-                    if (willOpen) {
-                        dropdown.classList.add('open');
-                        trigger.setAttribute('aria-expanded', 'true');
-                    }
-                });
-            }
-
-            setupDropdown(switchRoleDropdown, switchRoleBtn);
-            setupDropdown(notificationDropdown, notificationBtn);
-            setupDropdown(profileDropdown, profileBtn);
-            document.querySelectorAll('.dropdown').forEach(function (dropdown) {
-                if (dropdown === switchRoleDropdown || dropdown === notificationDropdown || dropdown === profileDropdown) return;
-                const trigger = dropdown.querySelector(':scope > button[aria-haspopup="true"], :scope > a[aria-haspopup="true"]');
-                setupDropdown(dropdown, trigger);
-            });
+            // Dropdowns use delegated click handling below so PJAX-loaded pages work too.
 
             if (markAllReadBtn) {
                 markAllReadBtn.addEventListener('click', function () {
@@ -1272,6 +1252,20 @@
             {% endif %}
 
             document.addEventListener('click', function (event) {
+                const trigger = event.target.closest('.dropdown > button[aria-haspopup="true"], .dropdown > a[aria-haspopup="true"]');
+                if (trigger) {
+                    const dropdown = trigger.parentElement;
+                    if (dropdown) {
+                        event.preventDefault();
+                        const willOpen = !dropdown.classList.contains('open');
+                        closeAllDropdowns();
+                        if (willOpen) {
+                            dropdown.classList.add('open');
+                            trigger.setAttribute('aria-expanded', 'true');
+                        }
+                        return;
+                    }
+                }
                 if (!event.target.closest('.dropdown')) {
                     closeAllDropdowns();
                 }
