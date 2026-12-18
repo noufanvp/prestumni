@@ -813,7 +813,7 @@
                     {% if item.video %}
                     <video class="reel-video" src="{{ item.video.url }}" playsinline loop controls preload="metadata"></video>
                     {% elif item.image %}
-                    <img class="reel-image-fallback" src="{{ item.image.url }}" alt="{{ item.caption|truncatechars:60 }}">
+                    <img class="reel-image-fallback" src="{{ item.image.url }}" alt="{{ item.caption|truncatechars:60 }}" loading="lazy" decoding="async">
                     {% else %}
                     <div style="padding: 32px; text-align: center; color: #FFFFFF;">{{ item.caption }}</div>
                     {% endif %}
@@ -952,7 +952,7 @@
 
             {% if item.image %}
             <div class="post-media-box">
-                <img src="{{ item.image.url }}" alt="{{ item.caption|truncatechars:60 }}">
+                <img src="{{ item.image.url }}" alt="{{ item.caption|truncatechars:60 }}" loading="lazy" decoding="async">
             </div>
             {% elif item.video %}
             <div class="post-media-box">
@@ -1025,7 +1025,7 @@
             {% if story.video %}
             <video class="story-card-media" src="{{ story.video.url }}" muted playsinline preload="metadata"></video>
             {% elif story.image %}
-            <img class="story-card-media" src="{{ story.image.url }}" alt="{{ story.caption|truncatechars:40 }}">
+            <img class="story-card-media" src="{{ story.image.url }}" alt="{{ story.caption|truncatechars:40 }}" loading="lazy" decoding="async">
             {% endif %}
             <div class="story-card-overlay">
                 <div class="story-ring-avatar">{{ story.author.get_full_name|default:story.author.username|slice:":1"|upper }}</div>

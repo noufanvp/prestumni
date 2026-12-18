@@ -16,7 +16,7 @@
             </div>
 
             {% if share.reel_post.image %}
-            <img src="{{ share.reel_post.image.url }}" alt="Shared post" style="width: 100%; height: 150px; object-fit: cover; border-radius: var(--radius-sm);">
+            <img src="{{ share.reel_post.image.url }}" alt="Shared post" loading="lazy" decoding="async" style="width: 100%; height: 150px; object-fit: cover; border-radius: var(--radius-sm);">
             {% endif %}
 
             {% if share.reel_post.caption %}

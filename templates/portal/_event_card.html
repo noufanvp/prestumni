@@ -3,7 +3,7 @@
     <div class="lumia-card-media-wrap">
         <a href="{% url 'event_detail' event.id %}" class="lumia-card-media" tabindex="-1" aria-hidden="true">
             {% if event.poster %}
-            <img src="{{ event.poster.url }}" alt="" class="lumia-card-poster">
+            <img src="{{ event.poster.url }}" alt="" class="lumia-card-poster" loading="lazy" decoding="async">
             {% elif event.event_date %}
             <div class="lumia-card-placeholder">
                 <span class="lumia-poster-day">{{ event.event_date|date:"d" }}</span>

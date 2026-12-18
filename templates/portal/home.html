@@ -368,7 +368,7 @@
 
     <!-- Row 1: Hero (8 cols) + Upcoming Event (4 cols) -->
     <section class="hb-hero hb-span-8">
-        <img class="hb-hero-img" src="{% static 'portal/img/home-banner.jpg' %}" alt="Prestige Public School campus">
+        <img class="hb-hero-img" src="{% static 'portal/img/home-banner.webp' %}" alt="Prestige Public School campus">
         <div class="hb-hero-brand">
             <span class="hb-hero-tagline">Prestige Public School &middot; One School. One Legacy.</span>
         </div>
@@ -421,7 +421,7 @@
         <div class="hb-mosaic">
             {% for m in mosaic_memories %}
             <a href="{% url 'memories' %}" title="{{ m.description|truncatechars:60 }}">
-                <img src="{{ m.image.url }}" alt="{{ m.description|truncatechars:50 }}">
+                <img src="{{ m.image.url }}" alt="{{ m.description|truncatechars:50 }}" loading="lazy" decoding="async">
                 {% if forloop.last and memories_extra %}<span class="hb-more">+{{ memories_extra }} more</span>{% endif %}
             </a>
             {% endfor %}

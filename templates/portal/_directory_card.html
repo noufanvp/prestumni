@@ -4,7 +4,7 @@
     <div class="lm-avatar">
         <div class="lm-avatar-inner" style="background: {{ person.avatar_bg|default:'linear-gradient(135deg, #102A43, #1E4E8C)' }};">
             {% if person.photo %}
-            <img src="{{ person.photo }}" alt="{{ person.name }}">
+            <img src="{{ person.photo }}" alt="{{ person.name }}" loading="lazy" decoding="async">
             {% else %}
             <span aria-hidden="true">{{ person.avatar_initials|default:person.name|slice:":1"|upper }}</span>
             {% endif %}

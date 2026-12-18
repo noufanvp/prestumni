@@ -609,7 +609,7 @@
             data-meta="Uploaded by {{ memory.uploaded_by.get_full_name|default:memory.uploaded_by.username }} ({{ memory.uploaded_by.profile.get_role_display }}){% if memory.batch %} · {{ memory.batch }}{% endif %} · {{ memory.created_at|timesince }} ago"
             aria-label="View memory photo"
         >
-            <img src="{{ memory.image.url }}" alt="{{ memory.description|truncatechars:60 }}" class="memory-photo">
+            <img src="{{ memory.image.url }}" alt="{{ memory.description|truncatechars:60 }}" class="memory-photo" loading="lazy" decoding="async">
         </button>
 
         <div class="memory-overlay">
